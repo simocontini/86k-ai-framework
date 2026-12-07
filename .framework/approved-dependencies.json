@@ -1,0 +1,9 @@
+{
+  "dependencies": [
+    { "name": "eslint", "reason": "Lint engine the preset is built on (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
+    { "name": "eslint-plugin-sonarjs", "reason": "Cognitive complexity rule (CPX-1), same plugin proven in Laboria", "approvedBy": "@simocontini", "date": "2026-12-07" },
+    { "name": "typescript", "reason": "Type-aware lint rules (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
+    { "name": "typescript-eslint", "reason": "TypeScript parser, naming-convention and type-aware rules", "approvedBy": "@simocontini", "date": "2026-12-07" },
+    { "name": "yaml", "reason": "Strict workflow parsing (duplicate keys, aliases) for the ci-policy check", "approvedBy": "@simocontini", "date": "2026-12-07" }
+  ]
+}

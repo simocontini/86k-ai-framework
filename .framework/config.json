@@ -1,0 +1,16 @@
+{
+  "baseRef": "origin/main",
+  "docs": {
+    "sourceGlobs": ["eslint/**", "checks/**", "bin/**", "templates/**"],
+    "ignoreGlobs": ["test/**"],
+    "docGlobs": ["docs/**", "standards/**", "skills/**", "CHANGELOG.md", "README.md", "README.it.md"]
+  },
+  "ci": {
+    "requiredCommands": [
+      "pnpm install --frozen-lockfile",
+      "pnpm run lint",
+      "pnpm run test",
+      "node bin/86k-check.mjs all"
+    ]
+  }
+}
