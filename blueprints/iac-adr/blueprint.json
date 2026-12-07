@@ -1,0 +1,1 @@
+{ "description": "Production platform decision: prefilled ADR checklist and infra/ rules. No provider imposed: the IaC tool is chosen in the ADR (INF-2..INF-9)." }

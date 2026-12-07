@@ -1,0 +1,56 @@
+# Flusso di sviluppo
+
+Persone e agenti AI seguono la stessa macchina a stati. Ogni stato si chiude con
+**un risultato verificabile**: uno stato senza il suo risultato non è concluso.
+
+## 1. Classificare il compito
+
+| Classe | Esempi | Stati obbligatori |
+|---|---|---|
+| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente) |
+| **M — funzionalità / correzione** | nuova schermata, nuovo endpoint, correzione di un bug, cambio di comportamento | tutti gli stati 0–9 (il 2 solo se cambiano contratto o specifica) |
+| **L — strutturale** | nuovo modulo o servizio, modifica dello schema, nuova dipendenza, sicurezza/autenticazione, nuova infrastruttura, deroga a un MUST | tutti gli stati + ADR nello stato 2 + revisione del design prima dello stato 4 |
+
+Nel dubbio si sceglie la classe più alta. La classe si indica nel template della PR.
+
+## 2. Stati
+
+```
+0 Presa in carico → 1 Analisi → 2 Specifica → 3 Test prima → 4 Implementazione → 5 Verifica
+   → 6 Documentazione → 7 Review umana → 8 Rilascio → 9 Apprendimento
+                 ↑__________ verifica o review fallita ________|
+```
+
+| # | Stato | Cosa succede | Risultato di uscita (chi lo controlla) |
+|---|---|---|---|
+| 0 | Presa in carico | Riformulare la richiesta, scegliere la classe, elencare i dubbi. Gli agenti chiedono prima di assumere qualcosa di irreversibile. | Issue/task con classe e criteri di accettazione (review) |
+| 1 | Analisi | Leggere codice, docs e ADR pertinenti; individuare i livelli coinvolti; trovare test esistenti e funzionalità simili da cui partire. | Piano breve nella descrizione della PR: file, livelli, rischi (review) |
+| 2 | Specifica | Aggiornare prima il contratto: OpenAPI, piano di migrazione, bozza della pagina di funzionalità, ADR per la classe L. | Diff su `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, controlli CI sul contratto) |
+| 3 | Test prima | Scrivere test che esprimono i criteri di accettazione e che ora falliscono. Bug: un test che lo riproduce. Refactoring: test di caratterizzazione. | Test che falliscono, committati prima dell'implementazione (review dell'ordine dei commit) |
+| 4 | Implementazione | La modifica più piccola che fa passare i test, rispettando livelli, nomi, complessità e commenti. | Codice (eslint, typecheck) |
+| 5 | Verifica | Eseguire tutto in locale, poi in CI: typecheck, lint, test, freschezza del contratto, `86k-check all`. Mai aggirare un controllo (SEC-A3). | CI verde (ci-policy) |
+| 6 | Documentazione | Pagina della funzionalità, CHANGELOG, README/comandi, glossario, stato degli ADR; oppure `Docs-Impact: none - <motivo>` esplicito. | Diff della documentazione (`86k-check docs`) |
+| 7 | Review umana | Una persona revisiona la PR con la checklist del template. Gli agenti non approvano né uniscono mai le proprie PR. | PR approvata (protezione del branch) |
+| 8 | Rilascio | Merge, deploy dalla pipeline, migrazioni dal runner, controllo degli errori. Le azioni in produzione richiedono conferma umana. | Nota di rilascio / log del deploy (review) |
+| 9 | Apprendimento | Ogni sorpresa diventa una regola, un test, un lint, un aggiornamento di skill o una voce in `docs/lessons/`. | PR o issue di follow-up (review) |
+
+## 3. Definition of Done (classe M)
+
+- [ ] I criteri di accettazione dello stato 0 sono coperti da test passati in CI.
+- [ ] Contratto modificato per primo; codice generato rigenerato; compatibilità verificata.
+- [ ] Nessun errore ESLint, nessun nuovo `eslint-disable`, complessità ≤ 15 ovunque.
+- [ ] Nuove funzioni esportate documentate (CMT-1); nomi conformi a NAM.
+- [ ] Autorizzazione testata per i casi non autorizzato e altro tenant.
+- [ ] Nessuna dipendenza nuova senza approvazione (DEP-1); nessun segreto (SEC-3).
+- [ ] Documentazione e CHANGELOG aggiornati (DOC-1/2).
+- [ ] Review umana approvata.
+
+## 4. Come lo usano gli agenti
+
+- Le skill in `skills/` implementano gli stati 1–6 per i compiti ricorrenti
+  (`new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`,
+  `update-docs`, `security-review`, `write-adr`).
+- L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
+  4 falliscono come previsto"), così la persona può fermarlo in tempo.
+- Quando un controllo fallisce, l'agente corregge la causa oppure si ferma e
+  lo segnala. Non indebolisce il controllo.

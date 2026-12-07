@@ -1,0 +1,26 @@
+---
+name: new-endpoint
+description: Add or change an HTTP API operation contract-first (OpenAPI, codegen, validation, authorization, integration tests, docs). Use whenever a request/response shape, route, status code or error changes.
+---
+
+# New or changed endpoint
+
+Rules: `standards/core/10-api-contracts.md`, `07-security.md`, profile backend layout.
+
+1. **Locate** the resource file in `routes/` and the matching service. Read one similar operation fully, including its tests.
+2. **Contract first** — edit `packages/api-spec/openapi.yaml`:
+   - `operationId` verb-first camelCase (`listEmployees`, `createPayslip`);
+   - request schema with formats, `maxLength`, `maxItems`, required fields;
+   - every response: success + 400/401/403/404/409/422 as applicable, all using the common error envelope;
+   - one example per response; pagination for lists;
+   - money in minor units, dates `YYYY-MM-DD`.
+   Breaking change? Use expand/contract or a new version (API-5) and say so in the PR.
+3. **Regenerate**: `pnpm run codegen`. Never edit generated files. Commit contract + generated code together.
+4. **Tests first** (integration, real disposable DB): success, validation error with `details[].path`, unauthenticated, wrong role, other tenant's resource (must be 403/404, never data), not found, conflict. Confirm they fail.
+5. **Implement**:
+   - route: validate with the generated schema → authorize (deny by default, check tenant/owner) → call one service → map to the response DTO;
+   - service: use case, transaction, calls domain + repositories;
+   - repository: parameterized queries only;
+   - errors: typed domain errors mapped to the envelope; no stack traces in responses.
+6. **Verify**: typecheck, lint, tests, contract checks (`check:generated`, compatibility), `86k-check all`.
+7. **Document**: `docs/features/<feature>.md` API section, CHANGELOG entry; if the frontend consumes it, update the page hook.

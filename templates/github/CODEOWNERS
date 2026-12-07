@@ -1,0 +1,8 @@
+# Changes to framework gates and dependency approvals need a tech lead.
+/.framework/                    @OWNER/tech-leads
+/.github/                       @OWNER/tech-leads
+/eslint.config.mjs              @OWNER/tech-leads
+/AGENTS.md                      @OWNER/tech-leads
+**/package.json                 @OWNER/tech-leads
+/pnpm-lock.yaml                 @OWNER/tech-leads
+/packages/db/migrations/        @OWNER/tech-leads

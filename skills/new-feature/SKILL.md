@@ -1,0 +1,46 @@
+---
+name: new-feature
+description: Build a new user-facing feature end to end following the 86k workflow (analyze, contract first, tests first, layered implementation, docs). Use when asked to add a screen, a flow or a capability that spans frontend and/or backend.
+---
+
+# New feature
+
+Follow `docs/methodology/workflow.en.md`. Report the current state number at each step.
+
+## 0. Intake
+1. Restate the request in 2–3 lines and list acceptance criteria as testable sentences.
+2. Classify the task (S/M/L). New dependency, schema change or auth change → class L: stop and propose an ADR (`write-adr`) before coding.
+3. Ask the user about anything ambiguous that would be expensive to undo.
+
+## 1. Analyze
+1. Read `AGENTS.md`, the profile (`standards/profiles/<profile>/README.md`) and the docs of the closest existing feature.
+2. Find the most similar feature in the codebase and use it as the template (structure, naming, tests).
+3. Write the plan: files to create/change per layer, contract changes, migrations, risks.
+
+## 2. Specify
+1. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
+2. Schema involved → run `new-migration`.
+3. Draft `docs/features/<feature>.md`: purpose, roles, rules, edge cases, API operations.
+
+## 3. Test first
+1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).
+2. Endpoints → integration tests: success, validation error, unauthenticated, unauthorized/other tenant, not found, conflict.
+3. Run them and confirm they fail for the expected reason. Commit: `test(<feature>): ...`.
+
+## 4. Implement (frontend layout)
+```
+features/<feature>/
+  domain/<feature>.ts          pure rules (no React/API/browser)
+  hooks/use<Feature>Page.ts    data via generated hooks, URL state, derived values, actions
+  components/*.tsx             props in, markup out
+  <Feature>Page.tsx            compose only (~80 lines)
+```
+Backend: `routes/` thin → `services/` use case → `domain/` rules → `repositories/` data.
+Respect: complexity ≤ 15, JSDoc on exported functions, verb-first names, boolean prefixes, semantic design tokens only.
+
+## 5. Verify
+Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec 86k-check all --base origin/main`.
+Fix causes; never disable a rule or skip a test. If blocked, stop and report.
+
+## 6. Document
+Run the `update-docs` skill. Then open the PR with the template filled (class, states, evidence).

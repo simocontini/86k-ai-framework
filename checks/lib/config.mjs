@@ -1,0 +1,56 @@
+/**
+ * Loads `.framework/config.json` and merges it over the defaults.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+export const CONFIG_FILE = ".framework/config.json";
+
+export const DEFAULT_CONFIG = {
+  baseRef: "origin/main",
+  docs: {
+    sourceGlobs: ["apps/**", "packages/**", "src/**", "lib/**", "services/**"],
+    ignoreGlobs: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/e2e/**", "**/generated/**", "**/__snapshots__/**"],
+    docGlobs: ["docs/**", "CHANGELOG.md", "**/README.md", "**/README.*.md", "**/CHANGELOG.md"],
+  },
+  dependencies: {
+    approvalsFile: ".framework/approved-dependencies.json",
+  },
+  ci: {
+    workflowsDir: ".github/workflows",
+    pinsFile: ".framework/action-pins.json",
+    allowedEvents: ["push", "pull_request"],
+    requiredCommands: [],
+  },
+  adapters: {
+    required: true,
+  },
+  secrets: {
+    ignoreGlobs: ["**/pnpm-lock.yaml", "**/package-lock.json", "**/yarn.lock", "**/*.snap"],
+  },
+};
+
+/**
+ * Reads and parses a JSON file; returns `fallback` when it is missing.
+ * @param {string} file absolute path
+ * @param {unknown} fallback value used when the file does not exist
+ * @returns {any}
+ */
+export function readJson(file, fallback) {
+  if (!fs.existsSync(file)) return fallback;
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+/**
+ * Loads the project configuration (defaults merged one level deep).
+ * @param {string} cwd repository root
+ * @returns {typeof DEFAULT_CONFIG}
+ */
+export function loadConfig(cwd) {
+  const user = readJson(path.join(cwd, CONFIG_FILE), {});
+  const merged = { ...DEFAULT_CONFIG, ...user };
+  for (const key of ["docs", "dependencies", "ci", "secrets", "adapters"]) {
+    merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
+  }
+  return merged;
+}

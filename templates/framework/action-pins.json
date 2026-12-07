@@ -1,0 +1,17 @@
+{
+  "actions/checkout": {
+    "sha": "34e114876b0b11c390a56381ad16ebd13914f8d5",
+    "version": "v4.3.1",
+    "release": "https://github.com/actions/checkout/releases/tag/v4.3.1"
+  },
+  "pnpm/action-setup": {
+    "sha": "41ff72655975bd51cab0327fa583b6e92b6d3061",
+    "version": "v4.2.0",
+    "release": "https://github.com/pnpm/action-setup/releases/tag/v4.2.0"
+  },
+  "actions/setup-node": {
+    "sha": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "version": "v4.4.0",
+    "release": "https://github.com/actions/setup-node/releases/tag/v4.4.0"
+  }
+}

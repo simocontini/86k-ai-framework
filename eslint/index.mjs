@@ -1,0 +1,128 @@
+/**
+ * @86k/ai-framework ESLint preset.
+ *
+ * Usage (eslint.config.mjs of a consumer project):
+ *   import { createConfig } from "@86k/ai-framework/eslint";
+ *   export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname });
+ *
+ * Every rule here maps to a rule ID in standards/ (see standards/README.md).
+ * All rules are "error": the framework is blocking by design (ADR-0002).
+ */
+import sonarjs from "eslint-plugin-sonarjs";
+import tseslint from "typescript-eslint";
+import { layerBoundaries } from "./layers.mjs";
+import { namingRules, typedNamingRules } from "./naming.mjs";
+import filenameCase from "./rules/filename-case.mjs";
+import requireDocComment from "./rules/require-doc-comment.mjs";
+
+export const plugin = {
+  meta: { name: "86k", version: "0.1.0" },
+  rules: { "filename-case": filenameCase, "require-doc-comment": requireDocComment },
+};
+
+export const SOURCE_FILES = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
+export const TEST_FILES = ["**/*.{test,spec}.{ts,tsx,js,jsx,mjs}", "**/{test,tests,__tests__,e2e}/**"];
+export const DEFAULT_IGNORES = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/coverage/**",
+  "**/.next/**",
+  "**/generated/**",
+  "**/*.d.ts",
+];
+
+/** Rules on size and complexity (standard CPX). */
+const complexityRules = {
+  "sonarjs/cognitive-complexity": ["error", 15],
+  "max-depth": ["error", 3],
+  "max-params": ["error", 4],
+  "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+  "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true, IIFEs: true }],
+  "max-nested-callbacks": ["error", 3],
+};
+
+/** Rules on correctness and security that need no type information (standards SEC, QLT). */
+const safetyRules = {
+  eqeqeq: ["error", "always", { null: "ignore" }],
+  "no-var": "error",
+  "prefer-const": "error",
+  "no-eval": "error",
+  "no-implied-eval": "error",
+  "no-new-func": "error",
+  "no-console": ["error", { allow: ["warn", "error"] }],
+  "no-debugger": "error",
+  "no-alert": "error",
+  "no-param-reassign": ["error", { props: false }],
+  "@typescript-eslint/no-explicit-any": "error",
+  "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": "allow-with-description" }],
+  "@typescript-eslint/no-non-null-assertion": "error",
+  "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+};
+
+/** Rules that need type information; enabled with `typed: true`. */
+const typedRules = {
+  "@typescript-eslint/no-floating-promises": "error",
+  "@typescript-eslint/no-misused-promises": "error",
+  "@typescript-eslint/await-thenable": "error",
+  "@typescript-eslint/switch-exhaustiveness-check": "error",
+};
+
+/**
+ * Builds the flat-config array for a project.
+ * @param {object} [options]
+ * @param {boolean} [options.typed=false] enable type-aware rules (needs a tsconfig)
+ * @param {string} [options.tsconfigRootDir] root dir for the TypeScript project service
+ * @param {string[]} [options.ignores] extra ignore globs
+ * @param {boolean} [options.layers=true] enforce the ts-fullstack layer boundaries
+ * @param {import("./layers.mjs").LayerOptions} [options.layerOptions] module lists used by the boundaries
+ * @returns {import("eslint").Linter.Config[]}
+ */
+export function createConfig(options = {}) {
+  const { typed = false, tsconfigRootDir, ignores = [], layers = true, layerOptions = {} } = options;
+  const parserOptions = typed
+    ? { ecmaFeatures: { jsx: true }, projectService: true, tsconfigRootDir }
+    : { ecmaFeatures: { jsx: true } };
+  return [
+    { ignores: [...DEFAULT_IGNORES, ...ignores] },
+    {
+      files: SOURCE_FILES,
+      languageOptions: { parser: tseslint.parser, parserOptions },
+      plugins: { sonarjs, "@typescript-eslint": tseslint.plugin, "86k": plugin },
+      linterOptions: { reportUnusedDisableDirectives: "error" },
+      rules: {
+        ...complexityRules,
+        ...safetyRules,
+        "@typescript-eslint/naming-convention": ["error", ...namingRules, ...(typed ? typedNamingRules : [])],
+        "86k/filename-case": "error",
+        ...(typed ? typedRules : {}),
+      },
+    },
+    {
+      files: ["**/*.{tsx,jsx}"],
+      rules: { "max-lines-per-function": ["error", { max: 150, skipBlankLines: true, skipComments: true }] },
+    },
+    {
+      files: ["**/*.{ts,mts,cts,js,mjs}"],
+      ignores: [...TEST_FILES, "**/*.config.*", "**/scripts/**"],
+      rules: { "86k/require-doc-comment": "error" },
+    },
+    ...(layers ? layerBoundaries(layerOptions) : []),
+    {
+      files: TEST_FILES,
+      rules: {
+        "max-lines-per-function": "off",
+        "max-nested-callbacks": ["error", 5],
+        "max-lines": ["error", { max: 800, skipBlankLines: true, skipComments: true }],
+        "@typescript-eslint/no-non-null-assertion": "off",
+        "no-console": "off",
+      },
+    },
+    {
+      files: ["**/scripts/**", "**/bin/**"],
+      rules: { "no-console": "off" },
+    },
+  ];
+}
+
+export default createConfig;

@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { checkAdapters, DEFAULT_CONFIG } from "../checks/index.mjs";
+import { FRAMEWORK_VERSION, install, readLock, verify } from "../installer/index.mjs";
+import { rewriteFrameworkPaths } from "../installer/plan.mjs";
+
+/**
+ * Creates an empty project directory with a package.json.
+ * @param {Record<string, string>} [files] extra files
+ * @returns {string}
+ */
+function createProject(files = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-init-"));
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-app" }));
+  for (const [file, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), content);
+  }
+  return dir;
+}
+
+const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
+
+describe("86k init", () => {
+  it("installs constitution, vendored rules, skills and adapters for every tool", () => {
+    const dir = createProject();
+    install(dir, {});
+    for (const file of [
+      "AGENTS.md", "CLAUDE.md", ".framework/lock.json", ".framework/standards/core/03-complexity.md",
+      ".framework/methodology/workflow.it.md", ".agents/skills/new-feature/SKILL.md", ".claude/skills/new-feature/SKILL.md",
+      ".cursor/rules/86k-framework.mdc", ".github/copilot-instructions.md", "replit.md", ".github/workflows/ci.yml",
+      "eslint.config.mjs", ".framework/config.json", "docs/glossary.md", "CHANGELOG.md",
+    ]) assert.ok(fs.existsSync(path.join(dir, file)), file);
+    assert.match(read(dir, "AGENTS.md"), /# AGENTS\.md — demo-app/);
+    assert.match(read(dir, "AGENTS.md"), new RegExp(`v${FRAMEWORK_VERSION.replace(/\./g, "\\.")}`));
+    assert.equal(read(dir, "CLAUDE.md").trim(), "@AGENTS.md");
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("points skills to the vendored rules", () => {
+    assert.equal(rewriteFrameworkPaths("Rules: `standards/core/07-security.md`."), "Rules: `.framework/standards/core/07-security.md`.");
+    assert.equal(rewriteFrameworkPaths("see docs/methodology/workflow.en.md"), "see .framework/methodology/workflow.en.md");
+    const dir = createProject();
+    install(dir, { tools: ["codex"] });
+    const skill = read(dir, ".agents/skills/security-review/SKILL.md");
+    assert.match(skill, /`\.framework\/standards\/core\/07-security\.md`/);
+    assert.ok(!fs.existsSync(path.join(dir, ".claude/skills")), "codex only: no Claude skills");
+  });
+
+  it("never overwrites project-owned files and merges Claude settings", () => {
+    const dir = createProject({
+      "AGENTS.md": "# Mine\n",
+      ".claude/settings.json": JSON.stringify({ permissions: { allow: ["Bash(ls)"] } }),
+      "replit.md": "# Existing replit notes\n",
+    });
+    install(dir, {});
+    assert.equal(read(dir, "AGENTS.md"), "# Mine\n");
+    const settings = JSON.parse(read(dir, ".claude/settings.json"));
+    assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });
+    assert.equal(settings.enabledPlugins["86k-guard@86k"], true);
+    assert.match(read(dir, "replit.md"), /^> Read `AGENTS\.md` first.*\n\n# Existing replit notes/);
+    assert.match(read(dir, ".github/copilot-instructions.md"), /# Mine/);
+  });
+
+  it("skips gate files with --no-gates", () => {
+    const dir = createProject();
+    install(dir, { gates: false, tools: ["claude"] });
+    assert.ok(!fs.existsSync(path.join(dir, ".github/workflows/ci.yml")));
+    assert.ok(!fs.existsSync(path.join(dir, "eslint.config.mjs")));
+    assert.equal(readLock(dir).gates, false);
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("detects drift and repairs it with sync", () => {
+    const dir = createProject();
+    install(dir, {});
+    fs.appendFileSync(path.join(dir, ".agents/skills/new-feature/SKILL.md"), "\nlocal tweak\n");
+    fs.writeFileSync(path.join(dir, "AGENTS.md"), "# Changed constitution\n");
+    const errors = verify(dir);
+    assert.ok(errors.some((error) => error.includes(".agents/skills/new-feature/SKILL.md")), errors.join("\n"));
+    assert.ok(errors.some((error) => error.includes(".github/copilot-instructions.md")), errors.join("\n"));
+    install(dir, readLock(dir));
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("reports stale managed files from an older framework version", () => {
+    const dir = createProject();
+    install(dir, {});
+    const lock = readLock(dir);
+    lock.managed[".agents/skills/removed-skill/SKILL.md"] = "x";
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    assert.ok(verify(dir).some((error) => error.includes("removed-skill")));
+  });
+
+  it("rejects unknown tools and profiles", () => {
+    const dir = createProject();
+    assert.throws(() => install(dir, { tools: ["windsurf"] }), /Unknown tool/);
+    assert.throws(() => install(dir, { profile: "java" }), /Unknown profile/);
+  });
+
+  it("is exposed as the adapters check", () => {
+    const dir = createProject();
+    assert.equal(checkAdapters({ cwd: dir, config: DEFAULT_CONFIG }).errors.length, 1);
+    install(dir, {});
+    assert.deepEqual(checkAdapters({ cwd: dir, config: DEFAULT_CONFIG }).errors, []);
+  });
+});
