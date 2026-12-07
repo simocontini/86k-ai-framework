@@ -22,6 +22,9 @@ export const DEFAULT_CONFIG = {
     allowedEvents: ["push", "pull_request"],
     requiredCommands: [],
   },
+  adapters: {
+    required: true,
+  },
   secrets: {
     ignoreGlobs: ["**/pnpm-lock.yaml", "**/package-lock.json", "**/yarn.lock", "**/*.snap"],
   },
@@ -46,7 +49,7 @@ export function readJson(file, fallback) {
 export function loadConfig(cwd) {
   const user = readJson(path.join(cwd, CONFIG_FILE), {});
   const merged = { ...DEFAULT_CONFIG, ...user };
-  for (const key of ["docs", "dependencies", "ci", "secrets"]) {
+  for (const key of ["docs", "dependencies", "ci", "secrets", "adapters"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;

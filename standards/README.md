@@ -27,6 +27,7 @@ A MUST enforced only by `review` is a candidate for automation: open an issue.
 | [core/10-api-contracts.md](core/10-api-contracts.md) | `API` | Contract-first APIs, validation, errors |
 | [core/11-database.md](core/11-database.md) | `DB` | Versioned migrations, expand/contract, data access |
 | [core/12-error-handling.md](core/12-error-handling.md) | `ERR` | Errors, logging, observability |
+| [core/13-infrastructure.md](core/13-infrastructure.md) | `INF` | Dev environments, platform choice, infrastructure as code |
 
 ## Profiles (stack-specific)
 

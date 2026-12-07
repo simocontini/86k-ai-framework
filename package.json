@@ -1,33 +1,40 @@
 {
   "name": "@86k/ai-framework",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Shared development framework for AI coding agents: rules, skills, enforcement and adapters.",
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.26.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "bin": {
+    "86k": "./bin/86k.mjs",
     "86k-check": "./bin/86k-check.mjs"
   },
   "exports": {
     "./eslint": "./eslint/index.mjs",
     "./checks": "./checks/index.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./installer": "./installer/index.mjs"
   },
   "files": [
     "bin",
+    "blueprints",
     "checks",
+    "docs/methodology",
     "eslint",
+    "installer",
+    "plugins",
+    ".claude-plugin",
     "skills",
     "standards",
     "templates"
   ],
   "scripts": {
     "lint": "eslint .",
-    "test": "node --test --test-reporter=spec \"test/**/*.test.mjs\"",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.mjs\" \"blueprints/**/files/**/*.test.ts\"",
     "check": "node bin/86k-check.mjs ci-policy && node bin/86k-check.mjs secrets --all"
   },
   "dependencies": {

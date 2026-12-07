@@ -11,7 +11,9 @@
  *   features/<f>/*Page.tsx    composition: wires the page hook to components
  *
  * ESLint does not merge options of the same rule across config objects,
- * so every layer gets one complete `no-restricted-imports` entry.
+ * so every layer gets one complete `@typescript-eslint/no-restricted-imports` entry.
+ * Type-only imports of API clients and data-access modules are allowed (a type does not fetch
+ * or query); type imports of HTTP or UI frameworks are not (they still couple the layer).
  */
 
 /**
@@ -54,10 +56,11 @@ export function foldersRegex(folders) {
  * Builds one `no-restricted-imports` restriction.
  * @param {string} regex pattern matched against the import specifier
  * @param {string} message explanation shown to the developer
- * @returns {{ regex: string, message: string }}
+ * @param {boolean} [allowTypeImports=false] accept `import type` from the restricted modules
+ * @returns {{ regex: string, message: string, allowTypeImports: boolean }}
  */
-function restrict(regex, message) {
-  return { regex, message: `${message} (standards/core/01-architecture.md)` };
+function restrict(regex, message, allowTypeImports = false) {
+  return { regex, message: `${message} (standards/core/01-architecture.md)`, allowTypeImports };
 }
 
 /**
@@ -67,10 +70,10 @@ function restrict(regex, message) {
  */
 export function layerBoundaries(overrides = {}) {
   const options = { ...DEFAULT_LAYER_OPTIONS, ...overrides };
-  const noData = restrict(modulesRegex(options.dataAccessModules), "Data access belongs in repositories/");
+  const noData = restrict(modulesRegex(options.dataAccessModules), "Data access belongs in repositories/", true);
   const noHttp = restrict(modulesRegex(options.httpFrameworks), "HTTP frameworks belong in routes/ and app wiring");
-  const noApiClient = restrict(modulesRegex(options.apiClientModules), "Data fetching belongs in hooks/");
-  const noApiClientFolder = restrict("(?:^|/)api-client(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/");
+  const noApiClient = restrict(modulesRegex(options.apiClientModules), "Data fetching belongs in hooks/", true);
+  const noApiClientFolder = restrict("(?:^|/)api-client(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true);
   const noUi = restrict(modulesRegex(options.uiModules), "Domain code must not depend on a UI framework");
   const noNodeIo = restrict("^(?:node:)?(?:fs|fs/promises|http|https|net|child_process)$", "Domain code must not perform I/O");
 
@@ -78,7 +81,7 @@ export function layerBoundaries(overrides = {}) {
     {
       files: ["**/domain/**"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
+        "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noUi, noData, noHttp, noApiClient, noApiClientFolder, noNodeIo,
           restrict(foldersRegex(["hooks", "components", "routes", "services", "repositories"]), "Domain code must not import outer layers"),
         ] }],
@@ -90,9 +93,9 @@ export function layerBoundaries(overrides = {}) {
     {
       files: ["**/features/*/components/**", "**/shared/ui/**", "**/features/*/*Page.{tsx,jsx}"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
+        "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData, noHttp, noApiClient, noApiClientFolder,
-          restrict(foldersRegex(["repositories", "services", "routes"]), "Presentation must receive data through props or the page hook"),
+          restrict(foldersRegex(["repositories", "services", "routes"]), "Presentation must receive data through props or the page hook", true),
         ] }],
         "no-restricted-globals": ["error", { name: "fetch", message: "Fetch data in hooks/ (standards/core/01-architecture.md)" }],
       },
@@ -100,16 +103,16 @@ export function layerBoundaries(overrides = {}) {
     {
       files: ["**/routes/**"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
+        "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData,
-          restrict(foldersRegex(["repositories"]), "Routes call services, never repositories"),
+          restrict(foldersRegex(["repositories"]), "Routes call services, never repositories", true),
         ] }],
       },
     },
     {
       files: ["**/services/**"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
+        "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,
           restrict(foldersRegex(["routes", "middlewares"]), "Services must not depend on the HTTP layer"),
         ] }],
@@ -118,7 +121,7 @@ export function layerBoundaries(overrides = {}) {
     {
       files: ["**/repositories/**"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
+        "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,
           restrict(foldersRegex(["routes", "middlewares", "services"]), "Repositories must not depend on outer layers"),
         ] }],

@@ -1,0 +1,1 @@
+{ "description": "Reproducible dev environment: Dev Container (Node 22 + pnpm) with PostgreSQL 16 via docker compose (INF-1)." }

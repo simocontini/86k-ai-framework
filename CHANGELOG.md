@@ -3,6 +3,31 @@
 All notable changes to this framework. Format: Keep a Changelog; versioning: SemVer
 (rule IDs, config keys and CLI flags are the public API).
 
+## [0.3.0] - 2026-12-07
+
+### Added
+- Blueprints (ADR-0005), installed with `86k init --blueprints a,b` or `86k add <name>`, listed by `86k blueprints`, recorded in `.framework/lock.json`:
+  `devcontainer` (Node 22 + PostgreSQL 16), `ci-contract-db` (contract freshness and migrations twice on an empty database), `iac-adr` (production platform decision checklist and `infra/` rules), `ts-fullstack-skeleton` (monorepo with the reference feature `employees` across every layer, lint-clean, tests runnable with `node --test`).
+- Standard INF-1..INF-9 (environments and infrastructure).
+- `86k-guard` asks before `terraform|tofu apply|destroy`, `pulumi up|destroy`, `kubectl apply|delete|replace|patch` (INF-5).
+
+### Changed
+- Requires Node 22.18+ (TypeScript type stripping for the skeleton tests).
+- README plugin install commands use the verified `/plugin marketplace add` + `/plugin install 86k-guard@86k`.
+
+## [0.2.0] - 2026-12-07
+
+### Added
+- `86k init|sync|status` installer (ADR-0004): vendored rules in `.framework/`, skills in `.agents/skills/` and `.claude/skills/`, adapters for Claude Code, Codex, Replit, Cursor and Copilot, `.framework/lock.json` with hashes; `--tools`, `--profile`, `--no-gates`, `--force`, `--dry-run`.
+- `86k-check adapters` gate (part of `all`): fails on missing, edited or stale managed files.
+- Claude Code marketplace `86k` with the `86k-guard` plugin: lint-on-edit, deny rule bypasses / skipped tests / secret and managed-file writes / schema push / `curl | sh`, ask before new dependencies, force pushes and gate-config edits.
+- Standard DOC-9 (managed framework files); templates `CHANGELOG.md` and `docs/glossary.md`.
+
+### Changed
+- Lessons from the first adoption (Laboria, 506 files): layer boundaries use `@typescript-eslint/no-restricted-imports` and accept **type-only** imports of API clients and data-access modules (75 false positives removed; HTTP/UI type imports stay forbidden); `86k/filename-case` accepts React hook files (`useEmployeesPage.ts`) and PascalCase component companions (`AppShell.test.ts`); `eqeqeq` accepts the `== null` idiom.
+- `templates/AGENTS.md` points to the vendored `.framework/` paths and carries project name, profile and version placeholders.
+- Getting-started guides (EN/IT) rewritten around the installer.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

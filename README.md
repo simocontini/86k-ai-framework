@@ -18,18 +18,28 @@ architecture, naming, complexity, security and documentation practices.
 | Layer | Path | Content |
 |---|---|---|
 | Constitution | `templates/AGENTS.md` | Principles and hard rules every project starts from |
-| Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR; profile `ts-fullstack` with FE/BE folder structure |
+| Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
 | Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (ci-policy, dependencies, docs, secrets) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
+| Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
+| Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
+| Blueprints | `blueprints/` | Opt-in starting points: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
 
 ## Quick start
 See [docs/getting-started.en.md](docs/getting-started.en.md).
 
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.1.0" eslint typescript
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
+```
+
+Claude Code guard plugin:
+```
+/plugin marketplace add simocontini/86k-ai-framework
+/plugin install 86k-guard@86k
 ```
 
 ```js
@@ -39,9 +49,10 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 ```
 
 ## Roadmap
-- **v0.1** (this release) — standards, methodology, skills, ESLint preset, `86k-check`, templates.
-- **v0.2** — `86k init` installer; adapters (Claude Code plugin + marketplace with hooks, Codex, Replit, Cursor, Copilot); first adoption on Laboria.
-- **v0.3** — blueprints: devcontainer/docker-compose with Postgres, project template, optional IaC through ADR; contract/migration CI templates.
+- **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
+- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate; first adoption on Laboria.
+- **v0.3** (this release) — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
+- **Next** — typed ESLint by default, ESLint 10, release tags and a changelog-driven `86k sync` report.
 
 ## Development
 ```

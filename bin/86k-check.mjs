@@ -5,6 +5,7 @@
  *   86k-check all [--base <ref>]          run every check
  *   86k-check docs|dependencies|secrets [--base <ref>]
  *   86k-check ci-policy
+ *   86k-check adapters                    installed rules/skills/adapters match the framework version
  *   86k-check secrets --all               scan every tracked file
  *   86k-check dependencies --verify-registry
  *   86k-check dependencies --init         write the baseline approvals file (first adoption)
@@ -12,11 +13,12 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkCiPolicy, checkDependencies, checkDocs, checkSecrets, loadConfig, writeBaselineApprovals } from "../checks/index.mjs";
+import { checkAdapters, checkCiPolicy, checkDependencies, checkDocs, checkSecrets, loadConfig, writeBaselineApprovals } from "../checks/index.mjs";
 import { chooseBaseRef, git, refExists } from "../checks/lib/git.mjs";
 
 const NEEDS_BASE = new Set(["docs", "dependencies", "secrets"]);
 const CHECKS = {
+  adapters: (context) => checkAdapters(context),
   "ci-policy": (context) => checkCiPolicy(context),
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),

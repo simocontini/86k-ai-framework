@@ -1,13 +1,17 @@
 /**
  * Rule `86k/filename-case` (standard NAM-F1).
- * Every dot-separated segment of a file name must be kebab-case.
- * The first segment of a `.tsx`/`.jsx` file may be PascalCase (React components).
+ * Every dot-separated segment of a file name must be kebab-case, with two React conventions:
+ * - the first segment may be PascalCase in `.tsx`/`.jsx` files (components) and in their
+ *   test/spec/stories companions (`AppShell.test.ts`);
+ * - the first segment may be `useCamelCase` (hooks: `useEmployeesPage.ts`).
  */
 import path from "node:path";
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
+const HOOK = /^use[A-Z][A-Za-z0-9]*$/;
 const COMPONENT_EXTENSIONS = new Set([".tsx", ".jsx"]);
+const COMPANION_SEGMENTS = new Set(["test", "spec", "stories"]);
 
 /**
  * Returns the invalid segment of a file name, or null when the name is valid.
@@ -17,10 +21,10 @@ const COMPONENT_EXTENSIONS = new Set([".tsx", ".jsx"]);
 export function findInvalidSegment(filename) {
   const extension = path.extname(filename);
   const segments = path.basename(filename, extension).split(".");
-  const allowsPascal = COMPONENT_EXTENSIONS.has(extension);
+  const allowsPascal = COMPONENT_EXTENSIONS.has(extension) || segments.some((segment) => COMPANION_SEGMENTS.has(segment));
   for (const [index, segment] of segments.entries()) {
-    const isPascalComponent = allowsPascal && index === 0 && PASCAL.test(segment);
-    if (!KEBAB.test(segment) && !isPascalComponent) return segment;
+    const isReactName = index === 0 && ((allowsPascal && PASCAL.test(segment)) || HOOK.test(segment));
+    if (!KEBAB.test(segment) && !isReactName) return segment;
   }
   return null;
 }

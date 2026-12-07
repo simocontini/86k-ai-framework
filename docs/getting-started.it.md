@@ -1,30 +1,42 @@
 # Per iniziare
 
-Adozione del framework in un progetto (v0.1, passi manuali; un comando `init` arriva con la v0.2).
-
-## 1. Installazione
+## 1. Installare il pacchetto
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.1.0" eslint typescript
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
 ```
 La CI deve poter leggere la repo privata (deploy key o token a grana fine).
 
-## 2. Copiare i template
-| Da `node_modules/@86k/ai-framework/templates/` | Nel progetto |
+## 2. Eseguire l'installer
+```
+pnpm exec 86k init                                   # tutti gli strumenti, profilo ts-fullstack, controlli attivi
+pnpm exec 86k init --tools claude,codex,replit       # solo alcuni strumenti
+pnpm exec 86k init --no-gates                        # prima l'adozione, i controlli CI dopo
+pnpm exec 86k init --dry-run                         # mostra cosa cambierebbe
+```
+
+| Creato | Tipo |
 |---|---|
-| `AGENTS.md` | `AGENTS.md` — compilare il paragrafo del progetto e le regole specifiche |
-| `CLAUDE.md` | `CLAUDE.md` |
-| `eslint.config.mjs` | `eslint.config.mjs` |
-| `framework/*` | `.framework/` |
-| `github/workflows/ci.yml` | `.github/workflows/ci.yml` |
-| `github/pull_request_template.md` | `.github/pull_request_template.md` |
-| `github/CODEOWNERS` | `.github/CODEOWNERS` (sostituire `@OWNER/tech-leads`) |
-| `adr/0000-template.md` | `docs/adr/0000-template.md` |
+| `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
+| `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | del progetto, solo con i controlli attivi |
+| `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | gestiti: copia delle regole |
+| `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | gestiti: skill |
+| `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` (generato da AGENTS.md) | gestiti: adattatori |
+| `.claude/settings.json` (chiavi unite), prima riga di `replit.md` | adattatori |
+| `.framework/lock.json` | versione, strumenti e hash dei file gestiti |
 
-Replit: tenere `replit.md` corto, con prima riga `Read AGENTS.md first: it is the project constitution.`
-Skill: copiare `skills/*` in `.agents/skills/` (Replit, Codex) e in `.claude/skills/` (Claude Code) finché non arriva il plugin.
+Poi: compilare in `AGENTS.md` il paragrafo del progetto e le regole specifiche, sostituire `@OWNER/tech-leads`
+in `CODEOWNERS`, aggiungere gli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`, `db:migrate`).
 
-## 3. Aggiungere gli script previsti dal profilo
-`typecheck`, `lint` (`eslint .`), `test`, `test:e2e`, `codegen`, `db:migrate` nel `package.json` radice.
+## 3. Plugin di controllo per Claude Code
+`86k init --tools claude` abilita in `.claude/settings.json` il plugin `86k-guard` del marketplace `86k`.
+Dopo aver accettato la fiducia nella cartella, ogni persona lo installa una volta:
+```
+claude plugin install 86k-guard@86k --scope project
+```
+Hook: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
+saltati, `--no-verify`, push dello schema, `curl | sh`, scritture su `.env`/chiavi e sui file gestiti; richiesta di
+conferma prima di aggiungere dipendenze, di un force push e di modifiche alla configurazione dei controlli.
+Gli altri strumenti si appoggiano ai controlli della CI.
 
 ## 4. Primo avvio su codice esistente
 ```
@@ -32,15 +44,41 @@ pnpm exec 86k-check dependencies --init     # approva le dipendenze attuali come
 pnpm exec 86k-check all --base origin/main
 pnpm run lint
 ```
-Errori di lint sul codice esistente: **non** disattivare le regole. Correggerli (skill `refactor-complexity`)
-oppure aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR con data di scadenza.
+Errori di lint sul codice esistente: **non** disattivare le regole. Correggerli (skill `refactor-complexity`) oppure
+aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR con data di scadenza.
 
-## 5. Proteggere main
+## 5. Aggiornare
+```
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
+pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
+pnpm exec 86k status
+```
+Leggere il `CHANGELOG.md` del framework, rivedere il diff, committare.
+
+## 6. Proteggere main
 Protezione del branch `main`: controllo `CI / verify` obbligatorio, una review approvata, review dei CODEOWNERS.
+
+## 7. Blueprint (punti di partenza opzionali)
+```
+pnpm exec 86k blueprints                                  # elenco
+pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm exec 86k add iac-adr                                 # su un progetto già installato
+```
+
+| Blueprint | Crea | Regole |
+|---|---|---|
+| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con compose), `.env.example` | INF-1 |
+| `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen senza differenze, migrazioni applicate due volte su un Postgres vuoto | API-2, DB-4 |
+| `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
+| `ts-fullstack-skeleton` | monorepo pnpm `apps/api`, `apps/web`, `packages/api-spec`, `packages/db` con la funzionalità di esempio `employees` attraverso tutti i livelli e test eseguibili (`node --test`) | ARC, API, DB, TST |
+
+I file dei blueprint sono **del progetto**: creati una volta, mai sovrascritti senza `--force`, non controllati da `86k sync`.
+I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strumento IaC e il provider si scelgono nell'ADR, non sono imposti.
 
 ## Riferimento dei controlli
 | Comando | Blocca quando |
 |---|---|
+| `86k-check adapters` | i file gestiti dal framework mancano, sono stati modificati o sono di un'altra versione |
 | `86k-check ci-policy` | i workflow usano tag invece di SHA, permessi in più, eventi privilegiati, segreti inoltrati, `continue-on-error`, o manca un comando obbligatorio |
 | `86k-check dependencies` | è stata aggiunta una dipendenza senza approvazione (`--verify-registry` verifica anche che esista su npm) |
 | `86k-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |

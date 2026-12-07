@@ -1,0 +1,1 @@
+{ "description": "Second CI workflow: contract freshness (codegen + no diff) and migrations on an empty Postgres, applied twice (API-2, DB-4)." }

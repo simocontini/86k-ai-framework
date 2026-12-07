@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+/**
+ * 86k: installs and refreshes the framework in a project.
+ *
+ *   86k init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
+ *   86k add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
+ *   86k sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
+ *   86k status                 show installed version, tools and drift
+ *   86k blueprints             list available blueprints
+ *
+ * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
+ * --force overwrites project-owned files created from templates (AGENTS.md, CI…): review the diff!
+ */
+import process from "node:process";
+import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
+
+/**
+ * Parses CLI flags of the form --name value and --flag.
+ * @param {string[]} args arguments after the command
+ * @returns {Record<string, string | boolean>}
+ */
+function parseFlags(args) {
+  const flags = {};
+  for (let index = 0; index < args.length; index += 1) {
+    const name = args[index].replace(/^--/, "");
+    const value = args[index + 1];
+    const hasValue = value !== undefined && !value.startsWith("--");
+    flags[name] = hasValue ? value : true;
+    if (hasValue) index += 1;
+  }
+  return flags;
+}
+
+/**
+ * Prints the install log grouped by action.
+ * @param {{ path: string, action: string }[]} log actions performed
+ * @param {boolean} dryRun whether files were actually written
+ */
+function printLog(log, dryRun) {
+  const changed = log.filter((item) => item.action !== "unchanged");
+  for (const item of changed) console.log(`${dryRun ? "would be " : ""}${item.action.padEnd(9)} ${item.path}`);
+  console.log(`${changed.length} file(s) ${dryRun ? "to change" : "changed"}, ${log.length - changed.length} unchanged. Framework ${FRAMEWORK_VERSION}.`);
+}
+
+/**
+ * Splits a comma-separated flag value.
+ * @param {string | boolean | undefined} value flag value
+ * @returns {string[] | undefined}
+ */
+function listFlag(value) {
+  return typeof value === "string" ? value.split(",").map((item) => item.trim()).filter(Boolean) : undefined;
+}
+
+/**
+ * Runs `init`.
+ * @param {string} cwd project root
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {number}
+ */
+function runInit(cwd, flags) {
+  const profile = typeof flags.profile === "string" ? flags.profile : undefined;
+  const options = { tools: listFlag(flags.tools), profile, blueprints: listFlag(flags.blueprints), gates: !flags["no-gates"] };
+  const log = install(cwd, { ...options, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) });
+  printLog(log, Boolean(flags["dry-run"]));
+  if (!flags["dry-run"]) console.log("Next: fill AGENTS.md, review the diff, run '86k-check all', commit.");
+  return 0;
+}
+
+/**
+ * Runs `sync` with the settings recorded in the lock file.
+ * @param {string} cwd project root
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {number}
+ */
+function runSync(cwd, flags) {
+  const lock = readLock(cwd);
+  if (lock === null) {
+    console.error("Framework not installed here: run '86k init' first.");
+    return 2;
+  }
+  printLog(install(cwd, { ...lock, dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  return 0;
+}
+
+/**
+ * Runs `add`: installs more blueprints with the settings recorded in the lock file.
+ * @param {string} cwd project root
+ * @param {string | undefined} names comma-separated blueprint names
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {number}
+ */
+function runAdd(cwd, names, flags) {
+  const lock = readLock(cwd);
+  if (lock === null || !names) {
+    console.error(lock === null ? "Framework not installed here: run '86k init' first." : "Usage: 86k add <blueprint>[,<blueprint>]");
+    return 2;
+  }
+  const blueprints = [...(lock.blueprints ?? []), ...listFlag(names)];
+  printLog(install(cwd, { ...lock, blueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  return 0;
+}
+
+/**
+ * Runs `blueprints`: prints the available blueprints.
+ * @returns {number}
+ */
+function runListBlueprints() {
+  for (const { name, description } of listBlueprints()) console.log(`${name.padEnd(24)} ${description}`);
+  return 0;
+}
+
+/**
+ * Runs `status`.
+ * @param {string} cwd project root
+ * @returns {number}
+ */
+function runStatus(cwd) {
+  const lock = readLock(cwd);
+  if (lock === null) {
+    console.log("Framework not installed.");
+    return 1;
+  }
+  console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
+  const errors = verify(cwd);
+  for (const error of errors) console.log(`  ✗ ${error}`);
+  if (errors.length === 0) console.log("In sync.");
+  return errors.length === 0 ? 0 : 1;
+}
+
+/**
+ * Entry point.
+ * @returns {number} exit code
+ */
+function main() {
+  const [command, ...rest] = process.argv.slice(2);
+  const cwd = process.cwd();
+  const flags = parseFlags(rest);
+  try {
+    if (command === "init") return runInit(cwd, flags);
+    if (command === "add") return runAdd(cwd, rest[0], parseFlags(rest.slice(1)));
+    if (command === "blueprints") return runListBlueprints();
+    if (command === "sync") return runSync(cwd, flags);
+    if (command === "status") return runStatus(cwd);
+  } catch (error) {
+    console.error(error.message);
+    return 2;
+  }
+  console.error("Usage: 86k <init|add|sync|status|blueprints> [options]");
+  return 2;
+}
+
+process.exitCode = main();

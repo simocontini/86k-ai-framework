@@ -1,14 +1,14 @@
-# AGENTS.md — <Project name>
+# AGENTS.md — {{PROJECT_NAME}}
 
 > Constitution for every human and AI agent working on this repository
-> (Claude Code, Codex, Replit Agent, Cursor, Copilot…). Framework: **86k AI framework v0.1**.
+> (Claude Code, Codex, Replit Agent, Cursor, Copilot…). Framework: **86k AI framework v{{FRAMEWORK_VERSION}}** (rules vendored in `.framework/`, refreshed by `86k sync`).
 > Keep this file ≤ 200 lines; details live in the linked documents.
 
 ## Project in one paragraph
 <What the product does, for whom, main roles. One paragraph.>
 
 ## Stack and layout
-Profile **ts-fullstack** — read `node_modules/@86k/ai-framework/standards/profiles/ts-fullstack/README.md`.
+Profile **{{PROFILE}}** — read `.framework/standards/profiles/{{PROFILE}}/README.md`.
 - `apps/web` frontend · `apps/api` backend · `packages/api-spec` contract · `packages/db` migrations
 - Project specifics: `docs/architecture.md`, glossary in `docs/glossary.md`.
 
@@ -25,7 +25,8 @@ pnpm exec 86k-check all --base origin/main
 ```
 
 ## Non-negotiable principles
-1. **Workflow**: classify the task (S/M/L) and follow the states in `…/docs/methodology/workflow.en.md`. Say which state you are in.
+Rule IDs in brackets refer to `.framework/standards/` (index: `.framework/standards/README.md`).
+1. **Workflow**: classify the task (S/M/L) and follow the states in `.framework/methodology/workflow.en.md`. Say which state you are in.
 2. **Layers**: domain = pure functions; data access only in repositories; routes thin; components get data via props; pages only compose. (ARC)
 3. **Contract first**: change the OpenAPI contract before the code; never edit generated files. (API)
 4. **Tests first** for features and bugs; characterization tests before refactoring; never skip, delete or weaken a test to get green. (TST)
@@ -45,7 +46,7 @@ pnpm exec 86k-check all --base origin/main
 - Lessons learned go to `docs/lessons/` through the PR, not to private memory. (SEC-A8)
 
 ## Skills
-Use the framework skills for recurring tasks: `new-feature`, `new-endpoint`, `new-migration`,
+Installed in `.agents/skills/` (Codex, Replit, Cursor, Copilot) and `.claude/skills/` (Claude Code). Use them for recurring tasks: `new-feature`, `new-endpoint`, `new-migration`,
 `refactor-complexity`, `update-docs`, `security-review`, `write-adr`.
 
 ## Project-specific rules

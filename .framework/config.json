@@ -1,9 +1,12 @@
 {
   "baseRef": "origin/main",
   "docs": {
-    "sourceGlobs": ["eslint/**", "checks/**", "bin/**", "templates/**"],
-    "ignoreGlobs": ["test/**"],
+    "sourceGlobs": ["eslint/**", "checks/**", "bin/**", "installer/**", "plugins/**", "templates/**", "blueprints/**"],
+    "ignoreGlobs": ["test/**", "blueprints/**/docs/**", "blueprints/**/*.md"],
     "docGlobs": ["docs/**", "standards/**", "skills/**", "CHANGELOG.md", "README.md", "README.it.md"]
+  },
+  "adapters": {
+    "required": false
   },
   "ci": {
     "requiredCommands": [
