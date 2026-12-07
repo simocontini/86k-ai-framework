@@ -23,6 +23,8 @@ le stesse pratiche di architettura, nomi, complessità, sicurezza e documentazio
 | Skill | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
 | Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `86k-check` (ci-policy, dependencies, docs, secrets) |
 | Template | `templates/` | Workflow CI, template PR, CODEOWNERS, template ADR, configurazione `.framework/` |
+| Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: copia delle regole, skill e adattatori per Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
+| Plugin Claude | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` con il plugin di hook `86k-guard` |
 
 Le regole (`standards/`), le skill e gli ADR sono in inglese; guide e metodologia in inglese e italiano.
 
@@ -30,13 +32,19 @@ Le regole (`standards/`), le skill e gli ADR sono in inglese; guide e metodologi
 Vedi [docs/getting-started.it.md](docs/getting-started.it.md).
 
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.1.0" eslint typescript
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.2.0" eslint typescript
+pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```
 
+Plugin di controllo per Claude Code:
+```
+/plugin install 86k-guard --marketplace simocontini/86k-ai-framework
+```
+
 ## Roadmap
-- **v0.1** (questa versione) — standard, metodologia, skill, preset ESLint, `86k-check`, template.
-- **v0.2** — installer `86k init`; adattatori (plugin Claude Code + marketplace con hook, Codex, Replit, Cursor, Copilot); prima adozione su Laboria.
+- **v0.1** — standard, metodologia, skill, preset ESLint, `86k-check`, template.
+- **v0.2** (questa versione) — installer `86k init/sync/status`; adattatori per Claude Code, Codex, Replit, Cursor, Copilot; marketplace Claude con il plugin di hook `86k-guard`; controllo `adapters`; prima adozione su Laboria.
 - **v0.3** — blueprint: devcontainer/docker-compose con Postgres, template di progetto, IaC opzionale tramite ADR; template CI per contratto e migrazioni.
 
 ## Sviluppo

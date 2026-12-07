@@ -11,6 +11,7 @@ Documentation is part of the feature, not a follow-up.
 | DOC-5 | The root `AGENTS.md` stays short (≤ 200 lines): principles, commands, pointers. Details go to `docs/` and skills. | review |
 | DOC-6 | Lessons learned (a bug cause, a tool pitfall, a non-obvious constraint) become a rule, a test or a doc entry in `docs/lessons/` within the same PR, not a private note. | review (workflow state 9) |
 | DOC-7 | Docs state facts with dates and versions; claims of "done/verified" link to the test or CI run that proves them. | review |
+| DOC-9 | Framework files installed by `86k init` (`.framework/standards|methodology|templates`, `.agents/skills`, `.claude/skills`, generated adapters) are managed: never edit them in the project; change the framework and run `86k sync`. | `86k-check adapters` + 86k-guard hook |
 | DOC-8 | Language: rules, ADRs and code comments in English; user guides MAY be bilingual (`*.en.md`, `*.it.md`). Both versions change in the same PR. | review |
 
 ## Minimum documentation set of a project

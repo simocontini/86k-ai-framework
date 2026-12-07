@@ -3,6 +3,18 @@
 All notable changes to this framework. Format: Keep a Changelog; versioning: SemVer
 (rule IDs, config keys and CLI flags are the public API).
 
+## [0.2.0] - 2026-12-07
+
+### Added
+- `86k init|sync|status` installer (ADR-0004): vendored rules in `.framework/`, skills in `.agents/skills/` and `.claude/skills/`, adapters for Claude Code, Codex, Replit, Cursor and Copilot, `.framework/lock.json` with hashes; `--tools`, `--profile`, `--no-gates`, `--force`, `--dry-run`.
+- `86k-check adapters` gate (part of `all`): fails on missing, edited or stale managed files.
+- Claude Code marketplace `86k` with the `86k-guard` plugin: lint-on-edit, deny rule bypasses / skipped tests / secret and managed-file writes / schema push / `curl | sh`, ask before new dependencies, force pushes and gate-config edits.
+- Standard DOC-9 (managed framework files); templates `CHANGELOG.md` and `docs/glossary.md`.
+
+### Changed
+- `templates/AGENTS.md` points to the vendored `.framework/` paths and carries project name, profile and version placeholders.
+- Getting-started guides (EN/IT) rewritten around the installer.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

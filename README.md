@@ -23,13 +23,21 @@ architecture, naming, complexity, security and documentation practices.
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
 | Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (ci-policy, dependencies, docs, secrets) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
+| Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
+| Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
 
 ## Quick start
 See [docs/getting-started.en.md](docs/getting-started.en.md).
 
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.1.0" eslint typescript
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.2.0" eslint typescript
+pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
+```
+
+Claude Code guard plugin:
+```
+/plugin install 86k-guard --marketplace simocontini/86k-ai-framework
 ```
 
 ```js
@@ -39,8 +47,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 ```
 
 ## Roadmap
-- **v0.1** (this release) — standards, methodology, skills, ESLint preset, `86k-check`, templates.
-- **v0.2** — `86k init` installer; adapters (Claude Code plugin + marketplace with hooks, Codex, Replit, Cursor, Copilot); first adoption on Laboria.
+- **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
+- **v0.2** (this release) — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate; first adoption on Laboria.
 - **v0.3** — blueprints: devcontainer/docker-compose with Postgres, project template, optional IaC through ADR; contract/migration CI templates.
 
 ## Development
