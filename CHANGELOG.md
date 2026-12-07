@@ -12,6 +12,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - Standard DOC-9 (managed framework files); templates `CHANGELOG.md` and `docs/glossary.md`.
 
 ### Changed
+- Lessons from the first adoption (Laboria, 506 files): layer boundaries use `@typescript-eslint/no-restricted-imports` and accept **type-only** imports of API clients and data-access modules (75 false positives removed; HTTP/UI type imports stay forbidden); `86k/filename-case` accepts React hook files (`useEmployeesPage.ts`) and PascalCase component companions (`AppShell.test.ts`); `eqeqeq` accepts the `== null` idiom.
 - `templates/AGENTS.md` points to the vendored `.framework/` paths and carries project name, profile and version placeholders.
 - Getting-started guides (EN/IT) rewritten around the installer.
 

@@ -55,20 +55,28 @@ describe("eslint preset", () => {
   it("forbids React, ORM and browser globals in domain code", async () => {
     const code = `import { useState } from "react";\nimport { eq } from "drizzle-orm";\n/** Doc. */\nexport function readToken(): string | null {\n  return localStorage.getItem("t") ?? String(useState ?? eq);\n}\n`;
     const ids = await ruleIds("apps/web/src/features/auth/domain/token.ts", code);
-    assert.equal(ids.filter((id) => id === "no-restricted-imports").length, 2, ids.join());
+    assert.equal(ids.filter((id) => id === "@typescript-eslint/no-restricted-imports").length, 2, ids.join());
     assert.ok(ids.includes("no-restricted-globals"), ids.join());
   });
 
   it("forbids data fetching in components and repositories in routes", async () => {
     const component = `import { useQuery } from "@tanstack/react-query";\nexport function EmployeeTable() { return useQuery; }\n`;
-    assert.ok((await ruleIds("apps/web/src/features/hr/components/EmployeeTable.tsx", component)).includes("no-restricted-imports"));
+    assert.ok((await ruleIds("apps/web/src/features/hr/components/EmployeeTable.tsx", component)).includes("@typescript-eslint/no-restricted-imports"));
     const route = `import { findEmployee } from "../repositories/employee-repository";\n/** Doc. */\nexport function handler() { return findEmployee; }\n`;
-    assert.ok((await ruleIds("apps/api/src/routes/employees.ts", route)).includes("no-restricted-imports"));
+    assert.ok((await ruleIds("apps/api/src/routes/employees.ts", route)).includes("@typescript-eslint/no-restricted-imports"));
   });
 
   it("forbids HTTP frameworks in services", async () => {
     const code = `import type { Request } from "express";\n/** Doc. */\nexport function createEmployee(req: Request) { return req; }\n`;
-    assert.ok((await ruleIds("apps/api/src/services/employee-service.ts", code)).includes("no-restricted-imports"));
+    assert.ok((await ruleIds("apps/api/src/services/employee-service.ts", code)).includes("@typescript-eslint/no-restricted-imports"));
+  });
+
+  it("allows type-only imports across layers and the == null idiom", async () => {
+    const component = `import type { Employee } from "@workspace/api-client";
+import type { QueryKey } from "@tanstack/react-query";
+export function EmployeeRow(props: { employee: Employee; queryKey: QueryKey }) { return props.employee.id == null ? null : props.queryKey; }
+`;
+    assert.deepEqual(await ruleIds("apps/web/src/features/hr/components/EmployeeRow.tsx", component), []);
   });
 
   it("forbids any and eval", async () => {
@@ -81,7 +89,7 @@ describe("eslint preset", () => {
 
 describe("filename-case", () => {
   it("accepts kebab-case, dotted suffixes and PascalCase components", () => {
-    for (const name of ["user-service.ts", "user.service.test.ts", "EmployeeTable.tsx", "vite.config.ts", "index.tsx"]) {
+    for (const name of ["user-service.ts", "user.service.test.ts", "EmployeeTable.tsx", "vite.config.ts", "index.tsx", "useEmployeesPage.ts", "AppShell.test.ts"]) {
       assert.equal(findInvalidSegment(name), null, name);
     }
   });
@@ -90,5 +98,6 @@ describe("filename-case", () => {
     assert.equal(findInvalidSegment("userService.ts"), "userService");
     assert.equal(findInvalidSegment("user_service.ts"), "user_service");
     assert.equal(findInvalidSegment("UserService.ts"), "UserService");
+    assert.equal(findInvalidSegment("userHelpers.ts"), "userHelpers");
   });
 });

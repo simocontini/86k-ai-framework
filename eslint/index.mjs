@@ -44,7 +44,7 @@ const complexityRules = {
 
 /** Rules on correctness and security that need no type information (standards SEC, QLT). */
 const safetyRules = {
-  eqeqeq: ["error", "always"],
+  eqeqeq: ["error", "always", { null: "ignore" }],
   "no-var": "error",
   "prefer-const": "error",
   "no-eval": "error",
