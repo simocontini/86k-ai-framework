@@ -104,19 +104,28 @@ function ownedEntries({ frameworkRoot, tools, gates, values }) {
 /**
  * Files of the selected blueprints (owned; a `.tpl` suffix is stripped so that template
  * manifests such as `package.json.tpl` are not mistaken for the framework's own).
+ * A manifest can mark reference files and directories as removable.
  * @param {string} frameworkRoot framework package root
  * @param {string[]} blueprints selected blueprint names
  * @param {Record<string, string>} values placeholder values
- * @returns {{ kind: "owned", path: string, content: string }[]}
+ * @returns {{ kind: "owned", path: string, content: string, blueprint: string, removable: boolean }[]}
  */
 function blueprintEntries(frameworkRoot, blueprints, values) {
   return blueprints.flatMap((name) => {
-    const root = path.join(frameworkRoot, "blueprints", name, "files");
-    return listFiles(root).map((file) => ({
-      kind: "owned",
-      path: file.replace(/\.tpl$/, ""),
-      content: render(fs.readFileSync(path.join(root, file), "utf8"), values),
-    }));
+    const blueprintRoot = path.join(frameworkRoot, "blueprints", name);
+    const root = path.join(blueprintRoot, "files");
+    const manifest = JSON.parse(fs.readFileSync(path.join(blueprintRoot, "blueprint.json"), "utf8"));
+    const removable = Object.values(manifest.removable ?? {}).flat();
+    return listFiles(root).map((file) => {
+      const target = file.replace(/\.tpl$/, "");
+      return {
+        kind: "owned",
+        path: target,
+        content: render(fs.readFileSync(path.join(root, file), "utf8"), values),
+        blueprint: name,
+        removable: removable.some((entry) => entry === target || (entry.endsWith("/") && target.startsWith(entry))),
+      };
+    });
   });
 }
 

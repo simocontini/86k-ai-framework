@@ -9,7 +9,7 @@
  *   86k blueprints             list available blueprints
  *
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
- * --force overwrites project-owned files created from templates (AGENTS.md, CI…): review the diff!
+ * --force overwrites selected project-owned templates. Review the diff.
  */
 import process from "node:process";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
@@ -78,7 +78,7 @@ function runSync(cwd, flags) {
     console.error("Framework not installed here: run '86k init' first.");
     return 2;
   }
-  printLog(install(cwd, { ...lock, dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  printLog(install(cwd, { ...lock, applyBlueprints: [], dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
   return 0;
 }
 
@@ -95,8 +95,9 @@ function runAdd(cwd, names, flags) {
     console.error(lock === null ? "Framework not installed here: run '86k init' first." : "Usage: 86k add <blueprint>[,<blueprint>]");
     return 2;
   }
-  const blueprints = [...(lock.blueprints ?? []), ...listFlag(names)];
-  printLog(install(cwd, { ...lock, blueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  const applyBlueprints = listFlag(names);
+  const blueprints = [...(lock.blueprints ?? []), ...applyBlueprints];
+  printLog(install(cwd, { ...lock, blueprints, applyBlueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
   return 0;
 }
 

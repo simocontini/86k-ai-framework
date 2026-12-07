@@ -1,1 +1,20 @@
-{ "description": "pnpm monorepo skeleton of the ts-fullstack profile with a Notes reference feature spanning the frontend, backend, contract and migration." }
+{
+  "description": "pnpm workspace illustrating the ts-fullstack profile with tenant-scoped notes CRUD and a shared title rule.",
+  "removable": {
+    "notes": [
+      "apps/api/src/domain/",
+      "apps/api/src/integration/",
+      "apps/api/src/lib/http.ts",
+      "apps/api/src/repositories/",
+      "apps/api/src/routes/",
+      "apps/api/src/services/",
+      "apps/web/src/features/notes/",
+      "apps/web/src/shared/api/client.ts",
+      "docs/features/notes.it.md",
+      "docs/features/notes.md",
+      "packages/api-spec/openapi.yaml",
+      "packages/db/migrations/0001_create_notes.sql",
+      "packages/notes-domain/"
+    ]
+  }
+}
