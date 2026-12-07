@@ -11,23 +11,34 @@ import { buildPlan } from "./plan.mjs";
 export const FRAMEWORK_ROOT = path.resolve(import.meta.dirname, "..");
 export const FRAMEWORK_VERSION = JSON.parse(fs.readFileSync(path.join(FRAMEWORK_ROOT, "package.json"), "utf8")).version;
 export const PROFILES = fs.readdirSync(path.join(FRAMEWORK_ROOT, "standards/profiles"));
+export const BLUEPRINTS = fs.readdirSync(path.join(FRAMEWORK_ROOT, "blueprints")).filter((name) => fs.existsSync(path.join(FRAMEWORK_ROOT, "blueprints", name, "blueprint.json")));
+
+/**
+ * Lists blueprints with their description.
+ * @returns {{ name: string, description: string }[]}
+ */
+export function listBlueprints() {
+  return BLUEPRINTS.map((name) => ({ name, description: JSON.parse(fs.readFileSync(path.join(FRAMEWORK_ROOT, "blueprints", name, "blueprint.json"), "utf8")).description }));
+}
 
 /**
  * Validates and normalizes installation options.
- * @param {{ tools?: string[], profile?: string, gates?: boolean }} options raw options
- * @returns {{ tools: string[], profile: string, gates: boolean }}
+ * @param {{ tools?: string[], profile?: string, gates?: boolean, blueprints?: string[] }} options raw options
+ * @returns {{ tools: string[], profile: string, gates: boolean, blueprints: string[] }}
  */
-export function normalizeOptions({ tools = TOOLS, profile = "ts-fullstack", gates = true }) {
-  const unknown = tools.filter((tool) => !TOOLS.includes(tool));
-  if (unknown.length > 0) throw new Error(`Unknown tool(s): ${unknown.join(", ")}. Known: ${TOOLS.join(", ")}`);
+export function normalizeOptions({ tools = TOOLS, profile = "ts-fullstack", gates = true, blueprints = [] }) {
+  const unknownTools = tools.filter((tool) => !TOOLS.includes(tool));
+  if (unknownTools.length > 0) throw new Error(`Unknown tool(s): ${unknownTools.join(", ")}. Known: ${TOOLS.join(", ")}`);
   if (!PROFILES.includes(profile)) throw new Error(`Unknown profile '${profile}'. Known: ${PROFILES.join(", ")}`);
-  return { tools: [...tools].sort(), profile, gates };
+  const unknownBlueprints = blueprints.filter((name) => !BLUEPRINTS.includes(name));
+  if (unknownBlueprints.length > 0) throw new Error(`Unknown blueprint(s): ${unknownBlueprints.join(", ")}. Known: ${BLUEPRINTS.join(", ")}`);
+  return { tools: [...tools].sort(), profile, gates, blueprints: [...new Set(blueprints)].sort() };
 }
 
 /**
  * Reads the lock file of a project, or null when the framework is not installed.
  * @param {string} projectRoot project root
- * @returns {{ framework: string, profile: string, tools: string[], gates: boolean, managed: Record<string, string> } | null}
+ * @returns {{ framework: string, profile: string, tools: string[], gates: boolean, blueprints?: string[], managed: Record<string, string> } | null}
  */
 export function readLock(projectRoot) {
   const text = readText(path.join(projectRoot, LOCK_FILE));
@@ -37,7 +48,7 @@ export function readLock(projectRoot) {
 /**
  * Installs (init) or refreshes (sync) the framework files in a project.
  * @param {string} projectRoot project root
- * @param {{ tools?: string[], profile?: string, gates?: boolean, force?: boolean, dryRun?: boolean }} options
+ * @param {{ tools?: string[], profile?: string, gates?: boolean, blueprints?: string[], force?: boolean, dryRun?: boolean }} options
  * @returns {{ path: string, action: string }[]}
  */
 export function install(projectRoot, options) {

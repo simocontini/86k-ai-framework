@@ -3,6 +3,18 @@
 All notable changes to this framework. Format: Keep a Changelog; versioning: SemVer
 (rule IDs, config keys and CLI flags are the public API).
 
+## [0.3.0] - 2026-12-07
+
+### Added
+- Blueprints (ADR-0005), installed with `86k init --blueprints a,b` or `86k add <name>`, listed by `86k blueprints`, recorded in `.framework/lock.json`:
+  `devcontainer` (Node 22 + PostgreSQL 16), `ci-contract-db` (contract freshness and migrations twice on an empty database), `iac-adr` (production platform decision checklist and `infra/` rules), `ts-fullstack-skeleton` (monorepo with the reference feature `employees` across every layer, lint-clean, tests runnable with `node --test`).
+- Standard INF-1..INF-9 (environments and infrastructure).
+- `86k-guard` asks before `terraform|tofu apply|destroy`, `pulumi up|destroy`, `kubectl apply|delete|replace|patch` (INF-5).
+
+### Changed
+- Requires Node 22.18+ (TypeScript type stripping for the skeleton tests).
+- README plugin install commands use the verified `/plugin marketplace add` + `/plugin install 86k-guard@86k`.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

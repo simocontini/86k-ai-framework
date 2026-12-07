@@ -2,7 +2,7 @@
 
 ## 1. Installare il pacchetto
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.2.0" eslint typescript
+pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
 ```
 La CI deve poter leggere la repo privata (deploy key o token a grana fine).
 
@@ -57,6 +57,23 @@ Leggere il `CHANGELOG.md` del framework, rivedere il diff, committare.
 
 ## 6. Proteggere main
 Protezione del branch `main`: controllo `CI / verify` obbligatorio, una review approvata, review dei CODEOWNERS.
+
+## 7. Blueprint (punti di partenza opzionali)
+```
+pnpm exec 86k blueprints                                  # elenco
+pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm exec 86k add iac-adr                                 # su un progetto già installato
+```
+
+| Blueprint | Crea | Regole |
+|---|---|---|
+| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con compose), `.env.example` | INF-1 |
+| `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen senza differenze, migrazioni applicate due volte su un Postgres vuoto | API-2, DB-4 |
+| `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
+| `ts-fullstack-skeleton` | monorepo pnpm `apps/api`, `apps/web`, `packages/api-spec`, `packages/db` con la funzionalità di esempio `employees` attraverso tutti i livelli e test eseguibili (`node --test`) | ARC, API, DB, TST |
+
+I file dei blueprint sono **del progetto**: creati una volta, mai sovrascritti senza `--force`, non controllati da `86k sync`.
+I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strumento IaC e il provider si scelgono nell'ADR, non sono imposti.
 
 ## Riferimento dei controlli
 | Comando | Blocca quando |
