@@ -1,0 +1,6 @@
+{
+  "name": "86k-guard",
+  "version": "0.2.0",
+  "description": "Enforces 86k AI framework rules inside Claude Code sessions through hooks.",
+  "author": { "name": "simocontini" }
+}

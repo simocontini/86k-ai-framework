@@ -1,0 +1,13 @@
+{
+  "name": "86k",
+  "owner": { "name": "simocontini" },
+  "description": "Plugins of the 86k AI framework.",
+  "plugins": [
+    {
+      "name": "86k-guard",
+      "source": "./plugins/86k-guard",
+      "description": "Hooks that enforce 86k framework rules while Claude Code works: lint every edited file, block rule bypasses, ask before new dependencies.",
+      "version": "0.2.0"
+    }
+  ]
+}
