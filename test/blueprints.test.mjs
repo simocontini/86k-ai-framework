@@ -35,7 +35,8 @@ describe("blueprints", () => {
     const dir = createProject();
     install(dir, { blueprints: ["devcontainer", "ts-fullstack-skeleton"] });
     assert.ok(exists(dir, ".devcontainer/devcontainer.json"));
-    assert.ok(exists(dir, "apps/api/src/domain/employee.ts"));
+    assert.ok(exists(dir, "apps/api/src/domain/note.ts"));
+    assert.ok(exists(dir, "packages/notes-domain/src/domain/note-title.ts"));
     assert.ok(exists(dir, "apps/api/package.json"));
     assert.ok(!exists(dir, "apps/api/package.json.tpl"));
     assert.match(fs.readFileSync(path.join(dir, "apps/api/package.json"), "utf8"), /"@demo-app\/api"/);

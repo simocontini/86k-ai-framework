@@ -3,9 +3,8 @@
 **Status:** Accepted · **Date:** 2026-12-07 · **Deciders:** @simocontini
 
 ## Context
-Agent vendors state that custom instructions guide the agent but are not guaranteed
-(e.g. Replit: "strict requirements aren't guaranteed"). Laboria showed the opposite
-pattern working: cognitive complexity ≤ 15 holds because CI fails above it.
+Agent vendors describe custom instructions as guidance. A linter in required CI
+can enforce a measurable limit such as cognitive complexity ≤ 15.
 
 ## Options
 1. Rules as guidance, warnings in lint — low friction, rules erode.
@@ -18,7 +17,7 @@ Exceptions are configured per path in versioned config with an ADR, never with i
 
 ## Consequences
 - Positive: rules hold regardless of which human or agent writes the code.
-- Negative: adoption on legacy code needs a plan (baseline approvals, path exceptions with expiry, refactoring like Laboria's CPX plan).
+- Negative: adoption on existing code needs a plan for dependency baselines, path-specific exceptions with expiry dates, and refactoring.
 - Verification: the framework lints and checks itself in CI with the same gates.
 
 ## Rules affected

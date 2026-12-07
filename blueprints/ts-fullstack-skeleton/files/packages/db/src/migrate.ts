@@ -1,5 +1,5 @@
 /**
- * Applies pending SQL migrations in name order and records them in schema_migrations (DB-1, DB-4).
+ * Applies versioned SQL migrations in name order and records them in schema_migrations (DB-1, DB-2).
  * Uses psql so the skeleton needs no database driver; swap in your driver of choice via an ADR.
  */
 import { execFileSync } from "node:child_process";

@@ -70,7 +70,7 @@ pnpm exec 86k add iac-adr                                 # su un progetto già 
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con compose), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen senza differenze, migrazioni applicate due volte su un Postgres vuoto | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
-| `ts-fullstack-skeleton` | monorepo pnpm `apps/api`, `apps/web`, `packages/api-spec`, `packages/db` con la funzionalità di esempio `employees` attraverso tutti i livelli e test eseguibili (`node --test`) | ARC, API, DB, TST |
+| `ts-fullstack-skeleton` | Workspace TypeScript con CRUD delle note, isolamento tramite `tenantId` e una regola per il titolo condivisa in `packages/notes-domain`. Include test unitari. | ARC, API, DB, TST |
 
 I file dei blueprint sono **del progetto**: creati una volta, mai sovrascritti senza `--force`, non controllati da `86k sync`.
 I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strumento IaC e il provider si scelgono nell'ADR, non sono imposti.
@@ -82,5 +82,6 @@ I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strum
 | `86k-check ci-policy` | i workflow usano tag invece di SHA, permessi in più, eventi privilegiati, segreti inoltrati, `continue-on-error`, o manca un comando obbligatorio |
 | `86k-check dependencies` | è stata aggiunta una dipendenza senza approvazione (`--verify-registry` verifica anche che esista su npm) |
 | `86k-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
+| `86k-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |
 | `86k-check secrets` | le righe aggiunte sembrano credenziali, o sono committati file di chiavi/env (`--all` analizza tutta la repo) |
 | `eslint` | complessità, dimensioni, nomi, confini fra livelli, JSDoc mancante, costrutti insicuri |

@@ -1,23 +1,29 @@
 /**
- * Authorization rules (pure). Deny by default (SEC-2).
+ * Pure tenant and role rules for Notes (ARC-9, SEC-2).
  */
 
-export type Role = "admin" | "consultant" | "company";
+/** Roles for operations within an assigned tenant. */
+export type Role = "viewer" | "editor" | "admin";
 
+/** Verified session identity and its tenant memberships. */
 export interface SessionUser {
   id: string;
   role: Role;
-  /** Companies the user may access; ignored for admins. */
-  companyIds: readonly string[];
+  tenantIds: readonly string[];
 }
 
+/** Access level needed by each Notes operation. */
+export type NoteAction = "read" | "write" | "delete";
+
+const ROLES_BY_ACTION: Record<NoteAction, readonly Role[]> = {
+  read: ["viewer", "editor", "admin"],
+  write: ["editor", "admin"],
+  delete: ["admin"],
+};
+
 /**
- * Decides whether a user may read data of a company.
- * @param user authenticated user
- * @param companyId company owning the data
- * @returns true only when access is explicitly granted
+ * Grants access when both the tenant membership and role allow the action.
  */
-export function canAccessCompany(user: SessionUser, companyId: string): boolean {
-  if (user.role === "admin") return true;
-  return user.companyIds.includes(companyId);
+export function canAccessNotes(user: SessionUser, tenantId: string, action: NoteAction): boolean {
+  return user.tenantIds.includes(tenantId) && ROLES_BY_ACTION[action].includes(user.role);
 }

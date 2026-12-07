@@ -14,7 +14,7 @@ OWASP Top 10 for Agentic Applications, OWASP "Secure Coding with AI" cheat sheet
 | SEC-6 | Sessions: httpOnly, Secure, SameSite cookies or short-lived tokens; rotate on login and privilege change; server-side revocation. | review |
 | SEC-7 | CORS is same-origin by default; extra origins are an explicit allowlist from configuration, no wildcards with credentials. | review |
 | SEC-8 | Uploads: size limit, type checked by content (magic bytes) not extension, stored outside the web root, parsed in a resource-limited context. | review + tests |
-| SEC-9 | Logs never contain secrets, tokens, passwords or full personal data (mask fiscal codes, IBAN, emails when not required). | review |
+| SEC-9 | Logs never contain secrets, tokens, passwords or full personal data. Mask identifiers and contact details that operators do not need. | review |
 | SEC-10 | Error responses never expose stack traces, SQL or internal identifiers; use the common error envelope (`API-4`). | tests |
 | SEC-11 | Personal data: collect the minimum, define retention, record access to sensitive data in an audit log (GDPR). | review + ADR |
 | SEC-12 | Output of an LLM is untrusted input: validate it with a schema before using it, never execute it, never let it change permissions; human approval before AI-proposed data becomes active. | review |

@@ -6,7 +6,7 @@ This repository **is** the framework. It applies its own rules to itself.
 - `standards/` — rules (English, stable IDs). `core/` is stack-agnostic, `profiles/` stack-specific.
 - `skills/` — Agent Skills (`SKILL.md`), one folder per procedure.
 - `eslint/` — ESLint preset (`createConfig`), custom rules in `eslint/rules/`.
-- `checks/` + `bin/86k-check.mjs` — gates: `adapters`, `ci-policy`, `dependencies`, `docs`, `secrets`.
+- `checks/` + `bin/86k-check.mjs` — gates: `adapters`, `ci-policy`, `dependencies`, `docs`, `rule-ids`, `secrets`.
 - `installer/` + `bin/86k.mjs` — `86k init|sync|status`: installs rules, skills and tool adapters in a project.
 - `.claude-plugin/marketplace.json` + `plugins/86k-guard/` — Claude Code marketplace and guard plugin (hooks).
 - `templates/` — files copied into adopting projects.

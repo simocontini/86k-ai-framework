@@ -10,7 +10,7 @@
 | TST-6 | Calculations with legal or financial impact have golden tests: fixed inputs, expected outputs checked into the repo, compared exactly. | review |
 | TST-7 | Tests MUST NOT be skipped, deleted, weakened or marked as expected failures to make CI green. A flaky test is fixed or quarantined through an issue with an owner and a date. | review (agents: hard rule) |
 | TST-8 | Tests are deterministic: no real network, no shared database, no wall clock (inject `now`), no random without seed. | review |
-| TST-9 | Test names describe behaviour: `it("rejects a payslip when the month is closed")`. | review |
+| TST-9 | Test names describe behaviour: `it("rejects an empty note title")`. | review |
 | TST-10 | The full suite runs in CI on every pull request and blocks the merge. | ci-policy (`requiredCommands`) |
 
 ## Test pyramid

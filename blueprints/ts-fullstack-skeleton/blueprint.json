@@ -1,1 +1,1 @@
-{ "description": "pnpm monorepo skeleton of the ts-fullstack profile with a reference feature (employees) through every FE and BE layer, contract and migration." }
+{ "description": "pnpm monorepo skeleton of the ts-fullstack profile with a Notes reference feature spanning the frontend, backend, contract and migration." }

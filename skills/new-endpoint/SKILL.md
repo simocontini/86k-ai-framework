@@ -9,7 +9,7 @@ Rules: `standards/core/10-api-contracts.md`, `07-security.md`, profile backend l
 
 1. **Locate** the resource file in `routes/` and the matching service. Read one similar operation fully, including its tests.
 2. **Contract first** — edit `packages/api-spec/openapi.yaml`:
-   - `operationId` verb-first camelCase (`listEmployees`, `createPayslip`);
+   - `operationId` verb-first camelCase (`listNotes`, `createNote`);
    - request schema with formats, `maxLength`, `maxItems`, required fields;
    - every response: success + 400/401/403/404/409/422 as applicable, all using the common error envelope;
    - one example per response; pagination for lists;

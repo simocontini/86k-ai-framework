@@ -2,66 +2,110 @@ openapi: 3.1.0
 info:
   title: "{{PROJECT_NAME}} API"
   version: 0.1.0
-  description: Source of truth for the HTTP contract (API-1). Run `pnpm run codegen` after every change.
+  description: Source of truth for the Notes HTTP contract (API-1).
 paths:
-  /api/companies/{companyId}/employees:
+  /api/tenants/{tenantId}/notes:
     parameters:
-      - name: companyId
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: "#/components/parameters/TenantId"
     get:
-      operationId: listEmployees
-      summary: List the employees of a company
+      operationId: listNotes
+      summary: List notes in the tenant
       responses:
         "200":
-          description: Employees of the company
+          description: Notes in the tenant
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: "#/components/schemas/Employee" }
-        "403": { $ref: "#/components/responses/Error" }
+              schema: { $ref: "#/components/schemas/NoteList" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/UnexpectedError" }
     post:
-      operationId: createEmployee
-      summary: Create an employee
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/NewEmployee" }
+      operationId: createNote
+      summary: Create a note in the tenant
+      requestBody: { $ref: "#/components/requestBodies/NoteInput" }
       responses:
-        "201":
-          description: Created employee
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Employee" }
-        "400": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
+        "201": { $ref: "#/components/responses/CreatedNote" }
+        "400": { $ref: "#/components/responses/InvalidInput" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/UnexpectedError" }
+  /api/tenants/{tenantId}/notes/{noteId}:
+    parameters:
+      - $ref: "#/components/parameters/TenantId"
+      - $ref: "#/components/parameters/NoteId"
+    get:
+      operationId: getNote
+      summary: Get a note in the tenant
+      responses:
+        "200": { $ref: "#/components/responses/Note" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/UnexpectedError" }
+    put:
+      operationId: updateNote
+      summary: Replace the title of a note in the tenant
+      requestBody: { $ref: "#/components/requestBodies/NoteInput" }
+      responses:
+        "200": { $ref: "#/components/responses/Note" }
+        "400": { $ref: "#/components/responses/InvalidInput" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/UnexpectedError" }
+    delete:
+      operationId: deleteNote
+      summary: Delete a note in the tenant
+      responses:
+        "204": { description: Note deleted }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/UnexpectedError" }
 components:
+  parameters:
+    TenantId:
+      name: tenantId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+    NoteId:
+      name: noteId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  requestBodies:
+    NoteInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/NoteInput" }
   schemas:
-    NewEmployee:
+    NoteTitle:
+      type: string
+      pattern: '\S'
+      description: Surrounding whitespace is trimmed before saving.
+    NoteInput:
       type: object
       additionalProperties: false
-      required: [firstName, lastName, weeklyHours]
+      required: [title]
       properties:
-        firstName: { type: string, minLength: 1, maxLength: 100 }
-        lastName: { type: string, minLength: 1, maxLength: 100 }
-        weeklyHours: { type: number, minimum: 1, maximum: 60 }
-    Employee:
-      allOf:
-        - $ref: "#/components/schemas/NewEmployee"
-        - type: object
-          required: [id, companyId]
-          properties:
-            id: { type: string }
-            companyId: { type: string }
+        title: { $ref: "#/components/schemas/NoteTitle" }
+    Note:
+      type: object
+      additionalProperties: false
+      required: [id, tenantId, title]
+      properties:
+        id: { type: string, minLength: 1 }
+        tenantId: { type: string, minLength: 1 }
+        title: { $ref: "#/components/schemas/NoteTitle" }
+    NoteList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Note" }
     Error:
       type: object
+      additionalProperties: false
       required: [code, message]
       properties:
         code: { type: string }
@@ -70,13 +114,44 @@ components:
           type: array
           items:
             type: object
+            additionalProperties: false
             required: [path, message]
             properties:
               path: { type: string }
               message: { type: string }
   responses:
-    Error:
-      description: Error envelope (API-4)
+    Note:
+      description: Note in the tenant
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Note" }
+    CreatedNote:
+      description: Note created
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Note" }
+    InvalidInput:
+      description: The request failed validation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: The session lacks tenant access or permission for the operation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: The note does not exist in the tenant
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: A note with the ID already exists in the tenant
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnexpectedError:
+      description: An unexpected error occurred
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }

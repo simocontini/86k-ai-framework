@@ -29,8 +29,8 @@ export function classify(a: number, b: number) {
 
 describe("eslint preset", () => {
   it("accepts a clean domain module", async () => {
-    const code = `/** Sums gross amounts in cents. */\nexport function sumGross(items: { cents: number }[]): number {\n  return items.reduce((total, item) => total + item.cents, 0);\n}\n`;
-    assert.deepEqual(await ruleIds("apps/web/src/features/payroll/domain/payroll-totals.ts", code), []);
+    const code = `/** Sums durations in milliseconds. */\nexport function sumDurations(items: { durationMs: number }[]): number {\n  return items.reduce((total, item) => total + item.durationMs, 0);\n}\n`;
+    assert.deepEqual(await ruleIds("apps/web/src/features/notes/domain/note-stats.ts", code), []);
   });
 
   it("blocks cognitive complexity and nesting", async () => {
@@ -40,9 +40,9 @@ describe("eslint preset", () => {
   });
 
   it("requires JSDoc on exported functions outside tests", async () => {
-    const code = "export const formatCents = (cents: number): string => (cents / 100).toFixed(2);\n";
-    assert.deepEqual(await ruleIds("src/lib/format-cents.ts", code), ["86k/require-doc-comment"]);
-    assert.deepEqual(await ruleIds("src/lib/format-cents.test.ts", code), []);
+    const code = "export const formatSeconds = (durationMs: number): string => (durationMs / 1000).toFixed(2);\n";
+    assert.deepEqual(await ruleIds("src/lib/format-seconds.ts", code), ["86k/require-doc-comment"]);
+    assert.deepEqual(await ruleIds("src/lib/format-seconds.test.ts", code), []);
   });
 
   it("enforces file and identifier naming", async () => {
@@ -60,23 +60,23 @@ describe("eslint preset", () => {
   });
 
   it("forbids data fetching in components and repositories in routes", async () => {
-    const component = `import { useQuery } from "@tanstack/react-query";\nexport function EmployeeTable() { return useQuery; }\n`;
-    assert.ok((await ruleIds("apps/web/src/features/hr/components/EmployeeTable.tsx", component)).includes("@typescript-eslint/no-restricted-imports"));
-    const route = `import { findEmployee } from "../repositories/employee-repository";\n/** Doc. */\nexport function handler() { return findEmployee; }\n`;
-    assert.ok((await ruleIds("apps/api/src/routes/employees.ts", route)).includes("@typescript-eslint/no-restricted-imports"));
+    const component = `import { useQuery } from "@tanstack/react-query";\nexport function NoteList() { return useQuery; }\n`;
+    assert.ok((await ruleIds("apps/web/src/features/notes/components/NoteList.tsx", component)).includes("@typescript-eslint/no-restricted-imports"));
+    const route = `import { findNote } from "../repositories/note-repository";\n/** Doc. */\nexport function handler() { return findNote; }\n`;
+    assert.ok((await ruleIds("apps/api/src/routes/notes.ts", route)).includes("@typescript-eslint/no-restricted-imports"));
   });
 
   it("forbids HTTP frameworks in services", async () => {
-    const code = `import type { Request } from "express";\n/** Doc. */\nexport function createEmployee(req: Request) { return req; }\n`;
-    assert.ok((await ruleIds("apps/api/src/services/employee-service.ts", code)).includes("@typescript-eslint/no-restricted-imports"));
+    const code = `import type { Request } from "express";\n/** Doc. */\nexport function createNote(req: Request) { return req; }\n`;
+    assert.ok((await ruleIds("apps/api/src/services/note-service.ts", code)).includes("@typescript-eslint/no-restricted-imports"));
   });
 
   it("allows type-only imports across layers and the == null idiom", async () => {
-    const component = `import type { Employee } from "@workspace/api-client";
+    const component = `import type { Note } from "@workspace/api-client";
 import type { QueryKey } from "@tanstack/react-query";
-export function EmployeeRow(props: { employee: Employee; queryKey: QueryKey }) { return props.employee.id == null ? null : props.queryKey; }
+export function NoteRow(props: { note: Note; queryKey: QueryKey }) { return props.note.id == null ? null : props.queryKey; }
 `;
-    assert.deepEqual(await ruleIds("apps/web/src/features/hr/components/EmployeeRow.tsx", component), []);
+    assert.deepEqual(await ruleIds("apps/web/src/features/notes/components/NoteRow.tsx", component), []);
   });
 
   it("forbids any and eval", async () => {
@@ -89,7 +89,7 @@ export function EmployeeRow(props: { employee: Employee; queryKey: QueryKey }) {
 
 describe("filename-case", () => {
   it("accepts kebab-case, dotted suffixes and PascalCase components", () => {
-    for (const name of ["user-service.ts", "user.service.test.ts", "EmployeeTable.tsx", "vite.config.ts", "index.tsx", "useEmployeesPage.ts", "AppShell.test.ts"]) {
+    for (const name of ["user-service.ts", "user.service.test.ts", "NoteList.tsx", "vite.config.ts", "index.tsx", "useNotesPage.ts", "AppShell.test.ts"]) {
       assert.equal(findInvalidSegment(name), null, name);
     }
   });

@@ -1,11 +1,11 @@
 /**
- * Minimal API client. Replace with the client generated from packages/api-spec (API-1) once codegen
- * is configured; hooks must not change when that happens.
+ * Transport for the reference UI. The generated client from packages/api-spec (API-2)
+ * can be wired into the page hook when codegen is configured.
  */
 
 /**
  * Fetches JSON from the API and throws on non-2xx responses.
- * @param path API path, e.g. /api/companies/c1/employees
+ * @param path API path, e.g. /api/tenants/tenant-1/notes
  * @returns parsed body
  */
 export async function getJson<Body>(path: string): Promise<Body> {

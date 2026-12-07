@@ -5,6 +5,10 @@ Shared development framework for teams that build software with AI coding agents
 and **blocking gates** so that every project and every tool follows the same
 architecture, naming, complexity, security and documentation practices.
 
+Use 86k for development standards and tooling. Each project chooses its own
+runtime and builds its own starter. The optional blueprints illustrate selected
+patterns and include a small notes reference feature.
+
 🇮🇹 [Versione italiana](README.it.md)
 
 ## Principles
@@ -21,7 +25,7 @@ architecture, naming, complexity, security and documentation practices.
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (ci-policy, dependencies, docs, secrets) |
+| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, ci-policy, dependencies, docs, rule-ids, secrets) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
@@ -50,7 +54,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 
 ## Roadmap
 - **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
-- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate; first adoption on Laboria.
+- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate.
 - **v0.3** (this release) — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
 - **Next** — typed ESLint by default, ESLint 10, release tags and a changelog-driven `86k sync` report.
 

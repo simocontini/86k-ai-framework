@@ -69,7 +69,7 @@ pnpm exec 86k add iac-adr                                 # on an installed proj
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 via compose), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen without diff, migrations applied twice on an empty Postgres | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (decision checklist), `infra/README.md` | INF-2..INF-9 |
-| `ts-fullstack-skeleton` | pnpm monorepo `apps/api`, `apps/web`, `packages/api-spec`, `packages/db` with the reference feature `employees` through every layer, runnable tests (`node --test`) | ARC, API, DB, TST |
+| `ts-fullstack-skeleton` | TypeScript workspace showing notes CRUD, tenant scoping via `tenantId`, and one shared title rule in `packages/notes-domain`. Includes unit tests. | ARC, API, DB, TST |
 
 Blueprint files are **owned**: created once, never overwritten without `--force`, not checked by `86k sync`.
 Existing files (e.g. your `package.json`) are kept. The IaC tool and the provider are chosen in the ADR, not imposed.
@@ -81,5 +81,6 @@ Existing files (e.g. your `package.json`) are kept. The IaC tool and the provide
 | `86k-check ci-policy` | workflows use tags instead of SHAs, extra permissions, privileged events, forwarded secrets, `continue-on-error`, or miss a required command |
 | `86k-check dependencies` | a dependency was added without an approval entry (`--verify-registry` also checks it exists on npm) |
 | `86k-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
+| `86k-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
 | `86k-check secrets` | added lines look like credentials, or key/env files are committed (`--all` scans the whole repo) |
 | `eslint` | complexity, size, naming, layer boundaries, missing JSDoc, unsafe constructs |
