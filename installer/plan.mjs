@@ -102,6 +102,25 @@ function ownedEntries({ frameworkRoot, tools, gates, values }) {
 }
 
 /**
+ * Files of the selected blueprints (owned; a `.tpl` suffix is stripped so that template
+ * manifests such as `package.json.tpl` are not mistaken for the framework's own).
+ * @param {string} frameworkRoot framework package root
+ * @param {string[]} blueprints selected blueprint names
+ * @param {Record<string, string>} values placeholder values
+ * @returns {{ kind: "owned", path: string, content: string }[]}
+ */
+function blueprintEntries(frameworkRoot, blueprints, values) {
+  return blueprints.flatMap((name) => {
+    const root = path.join(frameworkRoot, "blueprints", name, "files");
+    return listFiles(root).map((file) => ({
+      kind: "owned",
+      path: file.replace(/\.tpl$/, ""),
+      content: render(fs.readFileSync(path.join(root, file), "utf8"), values),
+    }));
+  });
+}
+
+/**
  * Tool-specific adapters.
  * @param {{ projectRoot: string, tools: string[], agentsMd: string }} context
  * @returns {object[]}
@@ -117,13 +136,13 @@ function toolEntries({ tools, agentsMd }) {
 
 /**
  * Builds the full plan for a project.
- * @param {{ frameworkRoot: string, projectRoot: string, tools: string[], profile: string, gates: boolean, version: string }} options
+ * @param {{ frameworkRoot: string, projectRoot: string, tools: string[], profile: string, gates: boolean, blueprints?: string[], version: string }} options
  * @returns {object[]} plan entries
  */
-export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, version }) {
+export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, blueprints = [], version }) {
   const manifest = JSON.parse(readText(path.join(projectRoot, "package.json")) ?? "{}");
   const values = { PROJECT_NAME: manifest.name ?? path.basename(projectRoot), PROFILE: profile, FRAMEWORK_VERSION: version };
-  const owned = ownedEntries({ frameworkRoot, tools, gates, values });
+  const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, tools, gates, values })];
   const agentsMd = readText(path.join(projectRoot, "AGENTS.md")) ?? owned.find((entry) => entry.path === "AGENTS.md").content;
   return [...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries({ projectRoot, tools, agentsMd })];
 }

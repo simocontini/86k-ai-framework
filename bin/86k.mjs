@@ -2,15 +2,17 @@
 /**
  * 86k: installs and refreshes the framework in a project.
  *
- *   86k init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--no-gates] [--force] [--dry-run]
+ *   86k init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
+ *   86k add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   86k sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
  *   86k status                 show installed version, tools and drift
+ *   86k blueprints             list available blueprints
  *
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
  * --force overwrites project-owned files created from templates (AGENTS.md, CI…): review the diff!
  */
 import process from "node:process";
-import { FRAMEWORK_VERSION, install, readLock, verify } from "../installer/index.mjs";
+import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
 /**
  * Parses CLI flags of the form --name value and --flag.
@@ -41,15 +43,24 @@ function printLog(log, dryRun) {
 }
 
 /**
+ * Splits a comma-separated flag value.
+ * @param {string | boolean | undefined} value flag value
+ * @returns {string[] | undefined}
+ */
+function listFlag(value) {
+  return typeof value === "string" ? value.split(",").map((item) => item.trim()).filter(Boolean) : undefined;
+}
+
+/**
  * Runs `init`.
  * @param {string} cwd project root
  * @param {Record<string, string | boolean>} flags parsed flags
  * @returns {number}
  */
 function runInit(cwd, flags) {
-  const tools = typeof flags.tools === "string" ? flags.tools.split(",").map((tool) => tool.trim()) : undefined;
   const profile = typeof flags.profile === "string" ? flags.profile : undefined;
-  const log = install(cwd, { tools, profile, gates: !flags["no-gates"], force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) });
+  const options = { tools: listFlag(flags.tools), profile, blueprints: listFlag(flags.blueprints), gates: !flags["no-gates"] };
+  const log = install(cwd, { ...options, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) });
   printLog(log, Boolean(flags["dry-run"]));
   if (!flags["dry-run"]) console.log("Next: fill AGENTS.md, review the diff, run '86k-check all', commit.");
   return 0;
@@ -68,6 +79,33 @@ function runSync(cwd, flags) {
     return 2;
   }
   printLog(install(cwd, { ...lock, dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  return 0;
+}
+
+/**
+ * Runs `add`: installs more blueprints with the settings recorded in the lock file.
+ * @param {string} cwd project root
+ * @param {string | undefined} names comma-separated blueprint names
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {number}
+ */
+function runAdd(cwd, names, flags) {
+  const lock = readLock(cwd);
+  if (lock === null || !names) {
+    console.error(lock === null ? "Framework not installed here: run '86k init' first." : "Usage: 86k add <blueprint>[,<blueprint>]");
+    return 2;
+  }
+  const blueprints = [...(lock.blueprints ?? []), ...listFlag(names)];
+  printLog(install(cwd, { ...lock, blueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  return 0;
+}
+
+/**
+ * Runs `blueprints`: prints the available blueprints.
+ * @returns {number}
+ */
+function runListBlueprints() {
+  for (const { name, description } of listBlueprints()) console.log(`${name.padEnd(24)} ${description}`);
   return 0;
 }
 
@@ -99,13 +137,15 @@ function main() {
   const flags = parseFlags(rest);
   try {
     if (command === "init") return runInit(cwd, flags);
+    if (command === "add") return runAdd(cwd, rest[0], parseFlags(rest.slice(1)));
+    if (command === "blueprints") return runListBlueprints();
     if (command === "sync") return runSync(cwd, flags);
     if (command === "status") return runStatus(cwd);
   } catch (error) {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: 86k <init|sync|status> [options]");
+  console.error("Usage: 86k <init|add|sync|status|blueprints> [options]");
   return 2;
 }
 
