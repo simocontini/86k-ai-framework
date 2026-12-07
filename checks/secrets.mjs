@@ -46,17 +46,22 @@ export function isForbiddenFile(file) {
   return matchesAny(file, FORBIDDEN_FILES) && !matchesAny(file, ALLOWED_FILES);
 }
 
+const HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
+
 /**
- * Parses `git diff -U0` output into added lines with their file.
+ * Parses `git diff -U0` output into added lines with file and line number.
  * @param {string} diff unified diff text
- * @returns {{ file: string, text: string }[]}
+ * @returns {{ file: string, line: number, text: string }[]}
  */
 export function addedLines(diff) {
   const lines = [];
   let file = null;
+  let next = 0;
   for (const raw of diff.split("\n")) {
+    const hunk = HUNK.exec(raw);
     if (raw.startsWith("+++ ")) file = raw.startsWith("+++ b/") ? raw.slice(6) : null;
-    else if (file && raw.startsWith("+")) lines.push({ file, text: raw.slice(1) });
+    else if (hunk) next = Number(hunk[1]);
+    else if (file && raw.startsWith("+")) lines.push({ file, line: next++, text: raw.slice(1) });
   }
   return lines;
 }
@@ -64,7 +69,7 @@ export function addedLines(diff) {
 /**
  * Reads every tracked text file as candidate lines.
  * @param {string} cwd repository root
- * @returns {{ file: string, text: string }[]}
+ * @returns {{ file: string, line: number, text: string }[]}
  */
 function allTrackedLines(cwd) {
   return trackedFiles(cwd).flatMap((file) => {
@@ -72,7 +77,7 @@ function allTrackedLines(cwd) {
     if (!fs.existsSync(absolute) || fs.statSync(absolute).size > MAX_FILE_BYTES) return [];
     const content = fs.readFileSync(absolute, "utf8");
     if (content.includes("\u0000")) return [];
-    return content.split("\n").map((text) => ({ file, text }));
+    return content.split("\n").map((text, index) => ({ file, line: index + 1, text }));
   });
 }
 
@@ -86,10 +91,10 @@ export function checkSecrets({ cwd, base, config, all = false }) {
   const files = all ? trackedFiles(cwd) : git(["diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`], cwd).split("\n").filter(Boolean);
   for (const file of files.filter(isForbiddenFile)) result.errors.push(`Key or env file must not be committed: ${file}`);
   const lines = all ? allTrackedLines(cwd) : addedLines(git(["diff", "-U0", "--no-color", `${base}...HEAD`], cwd));
-  for (const { file, text } of lines) {
+  for (const { file, line, text } of lines) {
     if (matchesAny(file, config.secrets.ignoreGlobs)) continue;
     const ids = findSecrets(text);
-    if (ids.length > 0) result.errors.push(`Possible secret (${ids.join(", ")}) in ${file}. Remove it and rotate it; if it is a known fake add '86k-allow-secret: <reason>' on the line.`);
+    if (ids.length > 0) result.errors.push(`Possible secret (${ids.join(", ")}) at ${file}:${line}. Remove it and rotate it; if it is a known fake add '86k-allow-secret: <reason>' on the line.`);
   }
   result.notes.push(`${lines.length} line(s) scanned${all ? " in all tracked files" : " added since base"}.`);
   return result;

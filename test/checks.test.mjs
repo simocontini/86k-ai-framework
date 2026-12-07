@@ -103,10 +103,12 @@ describe("secrets check", () => {
 
   it("scans only lines added since base", () => {
     const repo = createRepo();
-    repo.write({ "src/config.ts": `export const token = "${fakeGithubToken}";\n`, ".env": "A=1\n" });
+    const leaked = `export const token = "${fakeGithubToken}";\n`; // 86k-allow-secret: runtime-built fake
+    repo.write({ "src/config.ts": `// header\n${leaked}`, ".env": "A=1\n" });
     repo.commit("oops");
     const result = checkSecrets({ cwd: repo.dir, base: repo.base, config });
     assert.equal(result.errors.length, 2);
+    assert.ok(result.errors.some((error) => error.includes("src/config.ts:2")), result.errors.join("\n"));
   });
 });
 
