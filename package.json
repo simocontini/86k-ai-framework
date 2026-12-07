@@ -1,6 +1,6 @@
 {
   "name": "@86k/ai-framework",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared development framework for AI coding agents: rules, skills, enforcement and adapters.",
   "private": true,
   "type": "module",
@@ -10,17 +10,23 @@
     "node": ">=22"
   },
   "bin": {
+    "86k": "./bin/86k.mjs",
     "86k-check": "./bin/86k-check.mjs"
   },
   "exports": {
     "./eslint": "./eslint/index.mjs",
     "./checks": "./checks/index.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./installer": "./installer/index.mjs"
   },
   "files": [
     "bin",
     "checks",
+    "docs/methodology",
     "eslint",
+    "installer",
+    "plugins",
+    ".claude-plugin",
     "skills",
     "standards",
     "templates"

@@ -1,6 +1,7 @@
 /**
  * Public entry point of the framework checks.
  */
+export { checkAdapters } from "./adapters.mjs";
 export { checkCiPolicy } from "./ci-policy.mjs";
 export { checkDependencies, writeBaselineApprovals } from "./dependencies.mjs";
 export { checkDocs } from "./docs.mjs";

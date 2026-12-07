@@ -5,6 +5,9 @@
     "ignoreGlobs": ["test/**"],
     "docGlobs": ["docs/**", "standards/**", "skills/**", "CHANGELOG.md", "README.md", "README.it.md"]
   },
+  "adapters": {
+    "required": false
+  },
   "ci": {
     "requiredCommands": [
       "pnpm install --frozen-lockfile",
