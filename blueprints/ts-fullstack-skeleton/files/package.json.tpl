@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.26.1",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "typecheck": "tsc -p tsconfig.base.json --noEmit",
     "lint": "eslint .",

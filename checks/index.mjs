@@ -5,5 +5,6 @@ export { checkAdapters } from "./adapters.mjs";
 export { checkCiPolicy } from "./ci-policy.mjs";
 export { checkDependencies, writeBaselineApprovals } from "./dependencies.mjs";
 export { checkDocs } from "./docs.mjs";
+export { checkRuleIds } from "./rule-ids.mjs";
 export { checkSecrets } from "./secrets.mjs";
 export { loadConfig, DEFAULT_CONFIG } from "./lib/config.mjs";

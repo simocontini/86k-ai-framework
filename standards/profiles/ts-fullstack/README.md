@@ -2,7 +2,8 @@
 
 TypeScript everywhere, pnpm monorepo, React + Vite frontend, Node HTTP API
 (Express/Fastify/Hono), PostgreSQL, OpenAPI as contract.
-Derived from the structure proven in the Laboria project.
+The profile illustrates a layered application layout. Each project selects and
+configures its runtime and tooling.
 
 ## Monorepo
 
@@ -55,8 +56,9 @@ src/
 | `components/` | render props, hold local UI state (dialog open, row selected) | call the API, read data contexts |
 | `*Page.tsx` | call the page hook and compose | contain rules or direct calls |
 
-The page hook returns **one object** (`EmployeesPageModel`) with data, counts, filters
-and actions; components receive slices of it as props.
+The page hook returns **one object**. The notes example returns query state and
+list rows. Larger features can return filters, counts and actions in the same
+object. Components receive the data they need as props.
 
 Styling: only semantic design tokens (`text-muted`, `bg-surface`), never raw palette
 colours or arbitrary values in feature code. Missing blocks are added to

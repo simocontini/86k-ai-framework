@@ -3,7 +3,7 @@
  * Every dot-separated segment of a file name must be kebab-case, with two React conventions:
  * - the first segment may be PascalCase in `.tsx`/`.jsx` files (components) and in their
  *   test/spec/stories companions (`AppShell.test.ts`);
- * - the first segment may be `useCamelCase` (hooks: `useEmployeesPage.ts`).
+ * - the first segment may be `useCamelCase` (hooks: `useNotesPage.ts`).
  */
 import path from "node:path";
 

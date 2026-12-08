@@ -3,7 +3,7 @@
 | ID | Rule | Enforcement |
 |---|---|---|
 | GIT-1 | `main` is protected: changes arrive only through pull requests with green CI and at least one human approval. | GitHub branch protection |
-| GIT-2 | Branch names: `<type>/<short-topic>` (`feat/payslip-pdf`, `fix/login-redirect`); agents MAY use their tool prefix (`claude/…`, `codex/…`). | review |
+| GIT-2 | Branch names: `<type>/<short-topic>` (`feat/notes-search`, `fix/login-redirect`); agents MAY use their tool prefix (`claude/…`, `codex/…`). | review |
 | GIT-3 | Commit messages follow Conventional Commits: `<type>(<scope>): <imperative summary>`; types `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `ci`, `build`, `revert`. Body explains why. | review |
 | GIT-4 | One logical change per commit; refactoring and behaviour changes are separate commits (`CPX-R1`). | review |
 | GIT-5 | A PR uses the template in `.github/pull_request_template.md`: task class, workflow checklist, docs impact, security impact, test evidence. | review |

@@ -3,11 +3,20 @@
 All notable changes to this framework. Format: Keep a Changelog; versioning: SemVer
 (rule IDs, config keys and CLI flags are the public API).
 
+## [Unreleased]
+
+### Added
+- `86k-check rule-ids` validates references to framework rules in code and documentation.
+- A regression test keeps examples and documentation free of product-specific terms.
+
+### Changed
+- The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
 - Blueprints (ADR-0005), installed with `86k init --blueprints a,b` or `86k add <name>`, listed by `86k blueprints`, recorded in `.framework/lock.json`:
-  `devcontainer` (Node 22 + PostgreSQL 16), `ci-contract-db` (contract freshness and migrations twice on an empty database), `iac-adr` (production platform decision checklist and `infra/` rules), `ts-fullstack-skeleton` (monorepo with the reference feature `employees` across every layer, lint-clean, tests runnable with `node --test`).
+  `devcontainer` (Node 22 + PostgreSQL 16), `ci-contract-db` (contract freshness and migrations twice on an empty database), `iac-adr` (production platform decision checklist and `infra/` rules), `ts-fullstack-skeleton` (monorepo with a reference feature across every layer and tests runnable with `node --test`).
 - Standard INF-1..INF-9 (environments and infrastructure).
 - `86k-guard` asks before `terraform|tofu apply|destroy`, `pulumi up|destroy`, `kubectl apply|delete|replace|patch` (INF-5).
 
@@ -24,7 +33,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 - Standard DOC-9 (managed framework files); templates `CHANGELOG.md` and `docs/glossary.md`.
 
 ### Changed
-- Lessons from the first adoption (Laboria, 506 files): layer boundaries use `@typescript-eslint/no-restricted-imports` and accept **type-only** imports of API clients and data-access modules (75 false positives removed; HTTP/UI type imports stay forbidden); `86k/filename-case` accepts React hook files (`useEmployeesPage.ts`) and PascalCase component companions (`AppShell.test.ts`); `eqeqeq` accepts the `== null` idiom.
+- Layer boundaries use `@typescript-eslint/no-restricted-imports` and accept **type-only** imports of API clients and data-access modules (HTTP/UI type imports stay forbidden); `86k/filename-case` accepts React hook files (`useNotesPage.ts`) and PascalCase component companions (`AppShell.test.ts`); `eqeqeq` accepts the `== null` idiom.
 - `templates/AGENTS.md` points to the vendored `.framework/` paths and carries project name, profile and version placeholders.
 - Getting-started guides (EN/IT) rewritten around the installer.
 
