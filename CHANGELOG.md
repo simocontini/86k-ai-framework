@@ -5,12 +5,35 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
+
 ### Added
+- Fresh consumer CI rehearses all eight AGENTS.md steps on a product-free install, including a failing assertion before implementation. The bilingual Replit checklist specifies the expected results.
+- Bilingual guides document approved installation paths for GitHub Spec Kit, Superpowers and optional BMad Method. Status warns about absent project markers without installing external skills.
+- `86k check tests` requires changed tests related to production changes and a configurable per-file LCOV threshold. The distributed workflow runs the test gate, and an exceptional waiver is read from the pull request body.
+- `86k codegen` generates OpenAPI types, JSON validators and a validated fetch client. `86k check api` checks the contract and examples, generated output, runtime route parity and version compatibility.
+- Root and installed `AGENTS.md` define the eight-step feature procedure. The adapter gate rejects extra instructions or missing pointers.
 - `86k-check rule-ids` validates references to framework rules in code and documentation.
 - A regression test keeps examples and documentation free of product-specific terms.
+- The `consumer-smoke` CI job installs the packed checkout in an empty consumer, applies the TypeScript blueprint, and verifies the regenerated lockfile, typecheck, lint, test suite, OpenAPI examples, migrations, and framework gates.
+- Added a framework-neutral Notes HTTP adapter with server-side session lookup, tenant and role checks, and an allowlisted write DTO.
+- Added the `eslint-disables` gate and a production dependency audit in the distributed workflow.
 
 ### Changed
+- The Notes reference uses versioned paths, bounded cursor pagination and Problem Details. The distributed CI runs the API gate after the integration tests.
+- Init creates the TypeScript profile directories with one-line READMEs, plus generic TypeScript tooling. Status reports missing and unexpected layers.
+- Notes now lives in the repository-only example. The TypeScript blueprint name remains a compatibility alias, and layered ESLint boundaries use the documented paths.
+- Claude Code, Replit, Cursor and Copilot adapters point to `AGENTS.md`. Codex reads it directly. Sync preserves locally edited adapter content and reports the conflict.
 - The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
+- Blueprint manifests can mark reference files as removable. `86k sync` refreshes managed files without recreating example files. `86k add` applies project files only for the selected blueprints. The migration example exits successfully when the checkout has no migration files.
+- The TypeScript skeleton adds missing root package scripts and settings, reports conflicting keys, and keeps the project's values even with `--force`.
+- The installation guides use a pinned Git SSH dependency and explain private CI access, lockfile regeneration, and required human review and checks on `main`.
+- Dependency approvals cover changes to declaration sections and version specs. CI policy requires runnable, blocking commands.
+- The reference migration runner records checksums and checks for zero pending files. CI and the Dev Container explicitly provide the PostgreSQL client.
+
+### Fixed
+- The package, ESLint metadata, Claude Code guard and marketplace all report version `0.4.0`. ESLint reads its version from the package manifest.
+- The reference client validates its JSON with generated schemas. The typed preset picks up the supplied TypeScript project, and the browser E2E command fails clearly until the project configures tests.
 
 ## [0.3.0] - 2026-12-07
 

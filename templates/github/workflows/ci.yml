@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
@@ -31,11 +32,15 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Framework gates (ci-policy, dependencies, docs, secrets)
-        run: pnpm exec 86k-check all
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
       - name: Typecheck
         run: pnpm run typecheck
       - name: Lint (complexity, naming, layers, doc comments)
         run: pnpm run lint
-      - name: Tests
+      - name: Tests, LCOV coverage and route inventory
         run: pnpm run test
+      - name: Install pinned OpenAPI comparison tool
+        run: bash .framework/tooling/install-oasdiff.sh
+      - name: Framework gates
+        run: pnpm exec 86k-check all

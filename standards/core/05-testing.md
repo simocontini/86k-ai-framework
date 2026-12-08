@@ -11,16 +11,22 @@
 | TST-7 | Tests MUST NOT be skipped, deleted, weakened or marked as expected failures to make CI green. A flaky test is fixed or quarantined through an issue with an owner and a date. | review (agents: hard rule) |
 | TST-8 | Tests are deterministic: no real network, no shared database, no wall clock (inject `now`), no random without seed. | review |
 | TST-9 | Test names describe behaviour: `it("rejects an empty note title")`. | review |
-| TST-10 | The full suite runs in CI on every pull request and blocks the merge. | ci-policy (`requiredCommands`) |
+| TST-10 | The full suite and the 86k test gate run in blocking CI steps on every pull request. | ci-policy (`requiredCommands`) |
+| TST-11 | A change to production code in services, domain, routes, repositories or features adds or changes a corresponding test. Use a matching test filename or an explicit source-to-suite mapping. | `86k check tests` |
+| TST-12 | Changed production files meet the project’s per-file line threshold, 80% by default, based on a fresh LCOV report. For an exceptional case, the PR body may include a `Tests-Waiver` line with the reason and evidence for the human reviewer. | `86k check tests` and PR review |
+| TST-13 | UI components have behavioural tests. Database migrations must run twice with zero pending files on the second run. | review and CI |
 
 ## Test pyramid
 
 | Level | Target | Speed | Where |
 |---|---|---|---|
-| Unit | domain functions, parsers, formatters | ms | next to the code |
-| Integration | services + repositories + HTTP, real DB in a container | s | `*.test.ts` in the API package |
+| Unit | pure domain rules, boundaries and invalid inputs | ms | next to the code |
+| Service | orchestration with fake dependencies, deterministic inputs and expected failures | ms | next to the service |
+| Repository | data access and tenant isolation on a disposable database when backed by SQL | s | repository suite |
+| HTTP | real registrations, session absent, insufficient role, different tenant, and status/body contract | s | HTTP integration suite |
+| UI | rendering and user-visible behaviour through props and interactions | ms–s | component or feature suite |
+| Database | empty schema migration, idempotent rerun, applied-file checksum integrity | s | disposable database CI |
 | Contract | OpenAPI examples, generated code freshness, backward compatibility | s | CI |
 | End-to-end | role-based critical flows in a browser | min | `e2e/` |
 
-UI components are tested through their domain functions and hooks; snapshot tests
-of markup are discouraged (they break on every style change and test nothing).
+Assert visible UI behaviour, accessibility roles or text. Keep pure transformation tests and hook tests in their respective layers. Use a fresh LCOV report for each run.

@@ -1,0 +1,9 @@
+{
+  "name": "@86k-example/contracts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}

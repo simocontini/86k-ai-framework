@@ -2,13 +2,9 @@
   "name": "{{PROJECT_NAME}}",
   "dockerComposeFile": "docker-compose.yml",
   "service": "workspace",
-  "workspaceFolder": "/workspaces/{{PROJECT_NAME}}",
+  "workspaceFolder": "/workspaces/{{PROJECT_SCOPE}}",
   "shutdownAction": "stopCompose",
-  "forwardPorts": [5173, 8080, 5432],
-  "containerEnv": {
-    "DATABASE_URL": "postgres://app:app@db:5432/app",
-    "MIGRATION_ACTOR": "devcontainer"
-  },
+  "forwardPorts": [5173, 8080, "db:5432"],
   "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm run db:migrate",
   "customizations": {
     "vscode": {

@@ -1,10 +1,75 @@
 # Per iniziare
 
 ## 1. Installare il pacchetto
+
+Usa Node.js 22.18 o successivo e una chiave SSH con accesso in lettura al
+repository privato del framework. Installa il framework con ESLint 9 e
+TypeScript 5.9 dalla radice del progetto quando sarà pubblicato il tag `v0.4.0`.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+
+Prima della pubblicazione del tag, usa lo stesso URL con lo SHA completo di
+un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-La CI deve poter leggere la repo privata (deploy key o token a grana fine).
+
+### Accesso al repository privato in GitHub Actions
+
+1. Genera una coppia di chiavi Ed25519 con passphrase vuota per questo job di CI.
+   In `86k-ai-framework`, aggiungi la chiave pubblica in **Settings → Deploy keys** e lascia
+   deselezionato **Allow write access**. [Istruzioni GitHub per le deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+2. Nel repository del progetto, salva la chiave privata come segreto
+   `FRAMEWORK_DEPLOY_KEY` in **Settings → Secrets and variables → Actions**.
+   Tieni la chiave e il suo valore fuori da Git e dai log. Usa il segreto
+   soltanto nei job che eseguono codice fidato e tienilo fuori dalle build dei fork.
+   [Istruzioni GitHub per i segreti di Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+3. Copia la voce Ed25519 ufficiale dell'host `github.com` in
+   `.github/ssh/github-known-hosts` nel repository del progetto. Verifica e
+   includi nel commit del workflow questa voce pubblica. [Chiavi host SSH e impronte di GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+Nel job Ubuntu che esegue codice fidato, aggiungi questi passaggi dopo il
+checkout e la configurazione di pnpm. Usano un file temporaneo per la chiave
+privata, verificano la chiave host e tengono il comando obbligatorio di
+installazione in un passaggio dedicato.
+
+```yaml
+- name: Prepare read-only framework access
+  id: framework_ssh
+  shell: bash
+  env:
+    FRAMEWORK_DEPLOY_KEY: ${{ secrets.FRAMEWORK_DEPLOY_KEY }}
+  run: |
+    set +x
+    : "${FRAMEWORK_DEPLOY_KEY:?Configure the FRAMEWORK_DEPLOY_KEY Actions secret}"
+    key=$(mktemp "$RUNNER_TEMP/86k-deploy-key.XXXXXX")
+    trap 'rm -f -- "$key"' ERR
+    chmod 600 "$key"
+    printf '%s\n' "$FRAMEWORK_DEPLOY_KEY" > "$key"
+    ssh_command="ssh -F /dev/null -i \"$key\" \
+      -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+      -o UserKnownHostsFile=\"$PWD/.github/ssh/github-known-hosts\" -o GlobalKnownHostsFile=/dev/null"
+    printf 'command=%s\nkey=%s\n' "$ssh_command" "$key" >> "$GITHUB_OUTPUT"
+- name: Install
+  env:
+    GIT_SSH_COMMAND: ${{ steps.framework_ssh.outputs.command }}
+  run: pnpm install --frozen-lockfile
+- name: Remove temporary deploy key
+  if: ${{ always() }}
+  shell: bash
+  env:
+    FRAMEWORK_TEMP_KEY: ${{ steps.framework_ssh.outputs.key }}
+  run: |
+    if [[ "$FRAMEWORK_TEMP_KEY" == "$RUNNER_TEMP"/86k-deploy-key.* ]]; then
+      rm -f -- "$FRAMEWORK_TEMP_KEY"
+    fi
+```
+
+Il job `consumer-smoke` del framework installa un pacchetto creato dal checkout
+corrente e può quindi essere eseguito prima della pubblicazione del tag.
 
 ## 2. Eseguire l'installer
 ```
@@ -16,16 +81,17 @@ pnpm exec 86k init --dry-run                         # mostra cosa cambierebbe
 
 | Creato | Tipo |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
+| `AGENTS.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
 | `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | del progetto, solo con i controlli attivi |
 | `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | gestiti: copia delle regole |
 | `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | gestiti: skill |
-| `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` (generato da AGENTS.md) | gestiti: adattatori |
+| `CLAUDE.md`, `replit.md`, `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` | adattatori con il solo rimando, per gli strumenti selezionati |
 | `.claude/settings.json` (chiavi unite), prima riga di `replit.md` | adattatori |
 | `.framework/lock.json` | versione, strumenti e hash dei file gestiti |
 
-Poi: compilare in `AGENTS.md` il paragrafo del progetto e le regole specifiche, sostituire `@OWNER/tech-leads`
-in `CODEOWNERS`, aggiungere gli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`, `db:migrate`).
+Codex legge direttamente `AGENTS.md` alla radice. Gli adattatori degli altri strumenti indirizzano gli agenti allo stesso file. `86k-check adapters` e `86k status` segnalano rimandi mancanti e istruzioni aggiuntive negli adattatori. Durante l'aggiornamento, `86k sync` sostituisce gli adattatori generati rimasti intatti. Se segnala istruzioni locali, spostale in `AGENTS.md` e ripristina il rimando mostrato da `86k status`.
+
+Compila la sezione del progetto in `AGENTS.md` e indica il tuo team in `CODEOWNERS`. La [mappa delle cartelle](../standards/profiles/ts-fullstack/structure.md) elenca le directory che `86k init` crea con un README di una riga. L'installer integra gli script di qualità in un `package.json` esistente, segnala i conflitti e conserva i valori del progetto. Configura gli script per test, API e migrazioni in base al runtime scelto. `86k status` segnala le cartelle mancanti come errori e i livelli inattesi come avvisi.
 
 ## 3. Plugin di controllo per Claude Code
 `86k init --tools claude` abilita in `.claude/settings.json` il plugin `86k-guard` del marketplace `86k`.
@@ -49,39 +115,94 @@ aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR 
 
 ## 5. Aggiornare
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
 pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec 86k status
 ```
-Leggere il `CHANGELOG.md` del framework, rivedere il diff, committare.
+Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
+fornisce le nuove versioni del preset ESLint e dei controlli. `86k sync` aggiorna
+regole, skill e adattatori gestiti. Rivedi il diff e salvalo in un commit.
+
+Per una correzione di sicurezza in un blueprint già copiato, installa la nuova
+versione in un progetto temporaneo con lo stesso blueprint. Confronta i file
+interessati, applica la correzione nel tuo progetto insieme al test di regressione
+ed esegui i controlli pertinenti. Conserva le personalizzazioni dell'applicazione
+e lascia intatte le migrazioni già applicate (DB-1).
 
 ## 6. Proteggere main
-Protezione del branch `main`: controllo `CI / verify` obbligatorio, una review approvata, review dei CODEOWNERS.
+Configura una protezione del branch o un ruleset GitHub per `main`. Richiedi
+pull request, almeno una review umana di approvazione e la review dei code owner
+per i percorsi indicati in `CODEOWNERS`. Rendi obbligatorio il job `verify` del
+workflow `CI`. Se usi il blueprint dedicato, richiedi anche `contract-and-db`.
+Per il repository del framework, richiedi anche `Fresh consumer smoke`. Quando
+selezioni i controlli obbligatori, verifica i nomi mostrati nella pull request.
 
 ## 7. Blueprint (punti di partenza opzionali)
 ```
 pnpm exec 86k blueprints                                  # elenco
-pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm exec 86k init --blueprints devcontainer,ci-contract-db
+pnpm install --no-frozen-lockfile
 pnpm exec 86k add iac-adr                                 # su un progetto già installato
 ```
 
 | Blueprint | Crea | Regole |
 |---|---|---|
-| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con compose), `.env.example` | INF-1 |
-| `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen senza differenze, migrazioni applicate due volte su un Postgres vuoto | API-2, DB-4 |
+| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con Compose e client PostgreSQL), `.env.example` | INF-1 |
+| `ci-contract-db` | `.github/workflows/contract-and-db.yml` valida gli esempi di risposta OpenAPI, verifica il codice generato, applica le migrazioni e richiede zero file pendenti al secondo passaggio | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
-| `ts-fullstack-skeleton` | Workspace TypeScript con CRUD delle note, isolamento tramite `tenantId` e una regola per il titolo condivisa in `packages/notes-domain`. Include test unitari. | ARC, API, DB, TST |
 
-I file dei blueprint sono **del progetto**: creati una volta, mai sovrascritti senza `--force`, non controllati da `86k sync`.
-I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strumento IaC e il provider si scelgono nell'ADR, non sono imposti.
+I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
+Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante
+l'installazione normale i file esistenti vengono conservati. Scegli lo
+strumento IaC e il provider nell'ADR.
+
+Dopo l'installazione, rigenera e committa `pnpm-lock.yaml` prima di usare `--frozen-lockfile`. Il nome storico `ts-fullstack-skeleton` resta disponibile come alias della struttura predefinita. L'[esempio Note](../examples/notes/README.md) vive nel sorgente del framework e la CI lo usa esplicitamente. L'installer non lo copia. Nei progetti esistenti, i file già copiati restano codice del progetto. Per creare le cartelle mancanti, riesegui `86k init` con gli strumenti e i controlli originari mostrati da `86k status` e rivedi il diff.
+
+Quando usi `ci-contract-db`, aggiungi `pnpm run codegen --check`,
+`pnpm run db:migrate` e `pnpm run db:migrate --expect-no-pending` a
+`ci.requiredCommands` per renderli obbligatori nel controllo della policy.
+Usa passaggi CI dedicati per i comandi obbligatori sulle pull request verso il
+branch di base configurato.
+
+## 8. Progettare e verificare l'API
+
+1. Scrivi la specifica della funzionalità, poi dichiara le operazioni HTTP in `packages/api-spec/openapi.yaml`. Segui lo [standard API](../standards/core/10-api-contracts.md) per percorsi versionati, autenticazione, paginazione, codici di stato, idempotenza e Problem Details.
+2. Esegui `pnpm exec 86k codegen` prima di scrivere implementazione o test. Committa le dichiarazioni TypeScript, i validatori eseguibili e il client fetch generati in `packages/contracts/src/generated`. Dichiara `ajv` e `ajv-formats` come dipendenze runtime del workspace dei contratti quando importa gli helper dei validatori generati, e registra le relative approvazioni.
+3. Nei test di integrazione, genera `.framework/routes.json` dalle route effettivamente registrate. Il formato è `{ "routes": [{ "method": "GET", "path": "/api/v1/notes/{id}", "operationId": "getNote" }] }`. Usa `writeRouteManifest(cwd, routes)` da `@86k/ai-framework/api` oppure produci lo stesso formato nel tuo adattatore. Aggiungi il file a `.gitignore` ed esegui il test prima del controllo del framework.
+4. Configura il client generato in `apps/web/src/shared/api`. Gli hook delle funzionalità usano quel punto d'ingresso. Il client verifica stato, media type e corpo delle risposte, inclusi gli errori documentati.
+
+Esegui `pnpm exec 86k codegen --check` per verificare i file generati o `pnpm exec 86k check api --base origin/main` per verificare anche contratto, esempi, parità delle route e avanzamento della versione in caso di modifiche incompatibili. Il workflow distribuito installa il binario di confronto fissato e ne controlla lo SHA-256. Per i controlli locali aggiungi oasdiff 1.42.0 al PATH o imposta `FRAMEWORK_OASDIFF` sul binario verificato. Se aggiorni un workflow esistente, copia il nuovo passo di installazione e sposta `86k-check all` dopo i test che scrivono l'inventario. [Release di oasdiff](https://github.com/oasdiff/oasdiff/releases/tag/v1.42.0)
+
+Il profilo incluso usa un singolo file OpenAPI 3.1 con riferimenti interni, corpi JSON e parametri scalari in path, query e header. Registra eventuali altri media type, strutture degli schemi o requisiti di serializzazione in un ADR prima di estendere il profilo del progetto.
+
+## 9. Verificare i test sui file modificati
+
+Esegui i test del progetto con output LCOV e poi `pnpm exec 86k check tests --base origin/main`. Il controllo riguarda le modifiche committate al codice di produzione in services, domain, routes, repositories e features. Richiede un test modificato con lo stesso nome base, accanto al file o sotto una cartella di test, oppure associato a una suite configurata. Ogni file deve raggiungere la soglia configurata sulle proprie righe eseguibili.
+
+Il report predefinito è `coverage/lcov.info` e la soglia minima è 80%. Imposta `tests.coverageReport`, `tests.minLineCoverage` ed eventuali `tests.mappings` in `.framework/config.json`. Una mappatura è un oggetto come `{ "source": "apps/api/src/routes/note-*.ts", "tests": ["apps/api/src/routes/notes-http.test.ts"] }`. Genera copertura e inventario delle route durante i test in CI, tieni gli artefatti di copertura fuori da Git ed esegui poi i controlli del framework.
+
+In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione specifica>` e le prove a supporto nel corpo della PR per il revisore umano. Il runner legge il payload della pull request GitHub. Per riprodurlo localmente, passa `--pr-body <file>`. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
+
+## 10. Verificare le skill consigliate
+
+Alla prima apertura del progetto, leggi la [guida alle skill consigliate](methodology/recommended-skills.it.md). `86k status` emette un avviso quando non rileva un set di skill nei file del progetto. Controlla i plugin dello strumento e chiedi conferma prima di installare. La procedura di sviluppo segue le regole 86k.
+
+La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo e i risultati attesi.
 
 ## Riferimento dei controlli
 | Comando | Blocca quando |
 |---|---|
+| `86k check tests` | un file di produzione modificato non ha un test corrispondente o la copertura minima |
+| `86k check api` | contratto, esempi, file generati, inventario delle route o compatibilità di versione non validi |
 | `86k-check adapters` | i file gestiti dal framework mancano, sono stati modificati o sono di un'altra versione |
-| `86k-check ci-policy` | i workflow usano tag invece di SHA, permessi in più, eventi privilegiati, segreti inoltrati, `continue-on-error`, o manca un comando obbligatorio |
-| `86k-check dependencies` | è stata aggiunta una dipendenza senza approvazione (`--verify-registry` verifica anche che esista su npm) |
+| `86k-check ci-policy` | le impostazioni di sicurezza dei workflow sono invalide o un comando obbligatorio manca, è condizionale o può fallire senza bloccare la CI |
+| `86k-check dependencies` | una dipendenza è stata aggiunta o la sua dichiarazione è cambiata senza approvazione corrispondente (`--verify-registry` verifica su npm i pacchetti distribuiti tramite registry) |
 | `86k-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
+| `86k-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna |
 | `86k-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |
 | `86k-check secrets` | le righe aggiunte sembrano credenziali, o sono committati file di chiavi/env (`--all` analizza tutta la repo) |
 | `eslint` | complessità, dimensioni, nomi, confini fra livelli, JSDoc mancante, costrutti insicuri |
+
+Per una dichiarazione di dipendenza modificata, indica in approvazione `name`,
+`section` e `spec` esatti, oltre al motivo, all'approvatore e alla data. Il
+workflow CI esegue anche `pnpm audit --prod --audit-level high` (SEC-15).

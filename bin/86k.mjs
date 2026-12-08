@@ -6,12 +6,16 @@
  *   86k add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   86k sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
  *   86k status                 show installed version, tools and drift
+ *   86k codegen [--check]      generate or verify OpenAPI artifacts
+ *   86k check <name>          run one or all framework checks
  *   86k blueprints             list available blueprints
  *
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
- * --force overwrites project-owned files created from templates (AGENTS.md, CI…): review the diff!
+ * --force overwrites selected project-owned templates. Package manifests keep existing values.
  */
 import process from "node:process";
+import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
+import { inspectLayout } from "../installer/layout.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
 /**
@@ -33,12 +37,15 @@ function parseFlags(args) {
 
 /**
  * Prints the install log grouped by action.
- * @param {{ path: string, action: string }[]} log actions performed
+ * @param {{ path: string, action: string, conflicts?: string[] }[]} log actions performed
  * @param {boolean} dryRun whether files were actually written
  */
 function printLog(log, dryRun) {
   const changed = log.filter((item) => item.action !== "unchanged");
   for (const item of changed) console.log(`${dryRun ? "would be " : ""}${item.action.padEnd(9)} ${item.path}`);
+  for (const item of log) {
+    for (const key of item.conflicts ?? []) console.warn(`Conflict in ${item.path} (${key}). Keeping the existing value.`);
+  }
   console.log(`${changed.length} file(s) ${dryRun ? "to change" : "changed"}, ${log.length - changed.length} unchanged. Framework ${FRAMEWORK_VERSION}.`);
 }
 
@@ -78,7 +85,7 @@ function runSync(cwd, flags) {
     console.error("Framework not installed here: run '86k init' first.");
     return 2;
   }
-  printLog(install(cwd, { ...lock, dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  printLog(install(cwd, { ...lock, applyBlueprints: [], dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
   return 0;
 }
 
@@ -95,8 +102,9 @@ function runAdd(cwd, names, flags) {
     console.error(lock === null ? "Framework not installed here: run '86k init' first." : "Usage: 86k add <blueprint>[,<blueprint>]");
     return 2;
   }
-  const blueprints = [...(lock.blueprints ?? []), ...listFlag(names)];
-  printLog(install(cwd, { ...lock, blueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
+  const applyBlueprints = listFlag(names);
+  const blueprints = [...(lock.blueprints ?? []), ...applyBlueprints];
+  printLog(install(cwd, { ...lock, blueprints, applyBlueprints, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) }), Boolean(flags["dry-run"]));
   return 0;
 }
 
@@ -121,17 +129,35 @@ function runStatus(cwd) {
     return 1;
   }
   console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
-  const errors = verify(cwd);
+  for (const warning of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  ! ${warning}`);
+  const layout = inspectLayout(cwd, lock.profile);
+  for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
+  const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run '86k init' to create the layout.`)];
   for (const error of errors) console.log(`  ✗ ${error}`);
   if (errors.length === 0) console.log("In sync.");
   return errors.length === 0 ? 0 : 1;
 }
 
 /**
- * Entry point.
- * @returns {number} exit code
+ * Generates or verifies the project contract without changing application code.
+ * @param {string} cwd project root
+ * @param {string[]} args command options
+ * @returns {Promise<number>} exit status
  */
-function main() {
+async function runCodegen(cwd, args) {
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) throw new Error("Usage: 86k codegen [--check]");
+  const { syncContract } = await import("../api/files.mjs");
+  const check = args[0] === "--check";
+  const count = await syncContract(cwd, { check });
+  console.log(`${count} OpenAPI artifact(s) ${check ? "verified" : "generated"}.`);
+  return 0;
+}
+
+/**
+ * Entry point.
+ * @returns {Promise<number>} exit code
+ */
+async function main() {
   const [command, ...rest] = process.argv.slice(2);
   const cwd = process.cwd();
   const flags = parseFlags(rest);
@@ -141,12 +167,14 @@ function main() {
     if (command === "blueprints") return runListBlueprints();
     if (command === "sync") return runSync(cwd, flags);
     if (command === "status") return runStatus(cwd);
+    if (command === "codegen") return await runCodegen(cwd, rest);
+    if (command === "check") return await (await import("../checks/cli.mjs")).runChecks(rest);
   } catch (error) {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: 86k <init|add|sync|status|blueprints> [options]");
+  console.error("Usage: 86k <init|add|sync|status|blueprints|codegen|check> [options]");
   return 2;
 }
 
-process.exitCode = main();
+process.exitCode = await main();

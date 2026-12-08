@@ -48,14 +48,16 @@ export function readLock(projectRoot) {
 /**
  * Installs (init) or refreshes (sync) the framework files in a project.
  * @param {string} projectRoot project root
- * @param {{ tools?: string[], profile?: string, gates?: boolean, blueprints?: string[], force?: boolean, dryRun?: boolean }} options
- * @returns {{ path: string, action: string }[]}
+ * @param {{ tools?: string[], profile?: string, gates?: boolean, blueprints?: string[], force?: boolean, dryRun?: boolean, applyBlueprints?: string[], managed?: Record<string, string> }} options settings or an existing installation lock
+ * @returns {{ path: string, action: string, conflicts?: string[] }[]}
  */
 export function install(projectRoot, options) {
   const settings = normalizeOptions(options);
   const plan = buildPlan({ frameworkRoot: FRAMEWORK_ROOT, projectRoot, ...settings, version: FRAMEWORK_VERSION });
   const lock = { framework: FRAMEWORK_VERSION, ...settings };
-  return applyPlan(plan, { projectRoot, force: options.force, dryRun: options.dryRun, lock });
+  const selected = options.applyBlueprints ?? (options.managed === undefined ? undefined : []);
+  const shouldApply = (entry) => selected === undefined || entry.kind !== "owned" || selected.includes(entry.blueprint);
+  return applyPlan(plan, { projectRoot, force: options.force, dryRun: options.dryRun, lock, previous: readLock(projectRoot)?.managed, shouldApply });
 }
 
 /**
@@ -70,5 +72,5 @@ export function verify(projectRoot) {
   const plan = buildPlan({ frameworkRoot: FRAMEWORK_ROOT, projectRoot, ...settings, version: FRAMEWORK_VERSION });
   const errors = verifyPlan(plan, { projectRoot, lockedPaths: Object.keys(lock.managed ?? {}) });
   if (lock.framework !== FRAMEWORK_VERSION) errors.unshift(`Installed with framework ${lock.framework}, running ${FRAMEWORK_VERSION}.`);
-  return errors.length > 0 ? [...errors, "Run '86k sync' and commit the result."] : [];
+  return errors.length > 0 ? [...errors, "Run '86k sync' for managed files. Restore missing project-owned files explicitly."] : [];
 }

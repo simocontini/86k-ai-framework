@@ -1,20 +1,11 @@
 /**
  * Layer boundaries of the ts-fullstack profile
- * (standards/core/01-architecture.md, standards/profiles/ts-fullstack/structure.md).
+ * (standards/core/01-architecture.md, standards/profiles/ts-fullstack/README.md).
  *
- * Each layer is a folder name found anywhere in the tree:
- *   domain/        pure rules: no framework, no I/O, no browser, no env
- *   repositories/  data access only
- *   services/      use cases: orchestrate domain + repositories, no HTTP
- *   routes/        HTTP adapter: parse, authorize, call a service, map the response
- *   features/<f>/components/  presentation: props in, markup out, no data fetching
- *   features/<f>/*Page.tsx    composition: wires the page hook to components
- *
- * ESLint does not merge options of the same rule across config objects,
- * so every layer gets one complete `@typescript-eslint/no-restricted-imports` entry.
- * Type-only imports of API clients and data-access modules are allowed (a type does not fetch
- * or query); type imports of HTTP or UI frameworks are not (they still couple the layer).
+ * Canonical workspace files use the dependency map and layer-specific external guards.
+ * Conventional paths outside the workspace layout keep the generic folder guards.
  */
+import { CANONICAL_FILES, MAPPED_FILES } from "./workspace-layers.mjs";
 
 /**
  * @typedef {object} LayerOptions
@@ -32,6 +23,8 @@ export const DEFAULT_LAYER_OPTIONS = {
 };
 
 const BROWSER_AND_IO_GLOBALS = ["window", "document", "localStorage", "sessionStorage", "fetch", "process", "navigator"];
+const WEB = "**/apps/web/src";
+const API = "**/apps/api/src";
 
 /**
  * Builds a regex that matches a list of package names and their subpaths.
@@ -64,22 +57,32 @@ function restrict(regex, message, allowTypeImports = false) {
 }
 
 /**
- * Returns the flat-config entries enforcing the layer boundaries.
- * @param {LayerOptions} [overrides]
+ * Creates reusable third-party library and platform restrictions.
+ * @param {Required<LayerOptions>} options external module names
+ * @returns {Record<string, ReturnType<typeof restrict>>}
+ */
+function externalRestrictions(options) {
+  return {
+    noData: restrict(modulesRegex(options.dataAccessModules), "Data access belongs in repositories/", true),
+    noHttp: restrict(modulesRegex(options.httpFrameworks), "HTTP frameworks belong in routes/ and app wiring"),
+    noApiClient: restrict(modulesRegex(options.apiClientModules), "Data fetching belongs in hooks/", true),
+    noApiClientFolder: restrict("(?:^|/)(?:api-client|shared/api)(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true),
+    noUi: restrict(modulesRegex(options.uiModules), "Domain code must not depend on a UI framework"),
+    noNodeIo: restrict("^(?:node:)?(?:fs|fs/promises|http|https|net|child_process)$", "Domain code must not perform I/O"),
+  };
+}
+
+/**
+ * Keeps generic folder-based restrictions for projects outside the canonical layout.
+ * @param {ReturnType<typeof externalRestrictions>} guards third-party and platform restrictions
  * @returns {import("eslint").Linter.Config[]}
  */
-export function layerBoundaries(overrides = {}) {
-  const options = { ...DEFAULT_LAYER_OPTIONS, ...overrides };
-  const noData = restrict(modulesRegex(options.dataAccessModules), "Data access belongs in repositories/", true);
-  const noHttp = restrict(modulesRegex(options.httpFrameworks), "HTTP frameworks belong in routes/ and app wiring");
-  const noApiClient = restrict(modulesRegex(options.apiClientModules), "Data fetching belongs in hooks/", true);
-  const noApiClientFolder = restrict("(?:^|/)api-client(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true);
-  const noUi = restrict(modulesRegex(options.uiModules), "Domain code must not depend on a UI framework");
-  const noNodeIo = restrict("^(?:node:)?(?:fs|fs/promises|http|https|net|child_process)$", "Domain code must not perform I/O");
-
+function genericLayerBoundaries(guards) {
+  const { noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo } = guards;
   return [
     {
       files: ["**/domain/**"],
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noUi, noData, noHttp, noApiClient, noApiClientFolder, noNodeIo,
@@ -92,6 +95,7 @@ export function layerBoundaries(overrides = {}) {
     },
     {
       files: ["**/features/*/components/**", "**/shared/ui/**", "**/features/*/*Page.{tsx,jsx}"],
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData, noHttp, noApiClient, noApiClientFolder,
@@ -102,6 +106,7 @@ export function layerBoundaries(overrides = {}) {
     },
     {
       files: ["**/routes/**"],
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData,
@@ -111,6 +116,7 @@ export function layerBoundaries(overrides = {}) {
     },
     {
       files: ["**/services/**"],
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,
@@ -120,6 +126,7 @@ export function layerBoundaries(overrides = {}) {
     },
     {
       files: ["**/repositories/**"],
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,
@@ -128,4 +135,54 @@ export function layerBoundaries(overrides = {}) {
       },
     },
   ];
+}
+
+/**
+ * Builds a complete external-guard config for the listed workspace paths.
+ * @param {string[]} files files to guard
+ * @param {ReturnType<typeof restrict>[]} patterns restricted import patterns
+ * @param {{ name: string, message: string }[]} [globals] restricted globals
+ * @returns {import("eslint").Linter.Config}
+ */
+function guardLayers(files, patterns, globals = []) {
+  return {
+    files,
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
+      ...(globals.length > 0 ? { "no-restricted-globals": ["error", ...globals] } : {}),
+    },
+  };
+}
+
+/**
+ * Adds external library and platform guards appropriate to each canonical layer.
+ * @param {ReturnType<typeof externalRestrictions>} guards third-party and platform restrictions
+ * @returns {import("eslint").Linter.Config[]}
+ */
+function canonicalLayerBoundaries(guards) {
+  const { noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo } = guards;
+  const pure = [noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo];
+  const pureGlobals = BROWSER_AND_IO_GLOBALS.map((name) => ({ name, message: "Pass this value as a parameter in pure code (ARC-1)." }));
+  const uiGlobals = [{ name: "fetch", message: "Fetch data in hooks through shared/api (ARC-5)." }];
+  return [
+    { files: CANONICAL_FILES, rules: { "86k/layer-imports": "error", "86k/config-env": "error" } },
+    guardLayers([`${API}/{routes,middleware,middlewares}/**`], [noData]),
+    guardLayers([`${API}/{services,config}/**`], [noData, noHttp]),
+    guardLayers([`${API}/repositories/**`], [noHttp]),
+    guardLayers([`${WEB}/app/**`, `${WEB}/features/*/hooks/**`, `${WEB}/shared/api/**`], [noData, noHttp]),
+    guardLayers([
+      `${WEB}/features/*/components/**`, `${WEB}/features/*/{*Page,page}.{tsx,jsx,ts,js}`, `${WEB}/shared/ui/**`,
+    ], [noData, noHttp, noApiClient, noApiClientFolder], uiGlobals),
+    guardLayers([`${API}/domain/**`, `${WEB}/features/*/domain/**`, `${WEB}/shared/lib/**`, "**/packages/domain-shared/**"], pure, pureGlobals),
+  ];
+}
+
+/**
+ * Returns the flat-config entries enforcing generic and canonical layer boundaries.
+ * @param {LayerOptions} [overrides] external module lists
+ * @returns {import("eslint").Linter.Config[]}
+ */
+export function layerBoundaries(overrides = {}) {
+  const guards = externalRestrictions({ ...DEFAULT_LAYER_OPTIONS, ...overrides });
+  return [...genericLayerBoundaries(guards), ...canonicalLayerBoundaries(guards)];
 }
