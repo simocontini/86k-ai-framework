@@ -17,10 +17,11 @@ import configEnv from "./rules/config-env.mjs";
 import filenameCase from "./rules/filename-case.mjs";
 import layerImports from "./rules/layer-imports.mjs";
 import requireDocComment from "./rules/require-doc-comment.mjs";
+import uiTokens from "./rules/ui-tokens.mjs";
 
 export const plugin = {
   meta: { name: "86k", version: manifest.version },
-  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment },
+  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment, "ui-tokens": uiTokens },
 };
 
 export const SOURCE_FILES = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
@@ -43,6 +44,7 @@ const complexityRules = {
   "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
   "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true, IIFEs: true }],
   "max-nested-callbacks": ["error", 3],
+  "sonarjs/no-identical-functions": "error",
 };
 
 /** Rules on correctness and security that need no type information (standards SEC, QLT). */
@@ -111,6 +113,11 @@ export function createConfig(options = {}) {
       rules: { "86k/require-doc-comment": "error" },
     },
     ...(layers ? layerBoundaries(layerOptions) : []),
+    {
+      files: ["**/features/**/*.{tsx,jsx}", "**/app/**/*.{tsx,jsx}"],
+      ignores: TEST_FILES,
+      rules: { "86k/ui-tokens": "error" },
+    },
     {
       files: TEST_FILES,
       rules: {

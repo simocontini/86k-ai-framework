@@ -6,7 +6,7 @@ Documentation is part of the feature, not a follow-up.
 |---|---|---|
 | DOC-1 | A pull request that changes source code MUST change documentation (`docs/`, a `README`, `CHANGELOG.md`) or declare `Docs-Impact: none - <reason>` in a commit message. | `86k-check docs` |
 | DOC-2 | `CHANGELOG.md` gets an entry for every user-visible change, under `Unreleased`, grouped as Added / Changed / Fixed / Removed / Security. | review |
-| DOC-3 | Each feature has a page in `docs/features/<feature>.md` describing behaviour, roles, rules, edge cases and the API operations it uses. | review |
+| DOC-3 | Each feature has a page in `docs/features/<feature>.md` describing behaviour, roles, rules, edge cases and the API operations it uses, with an "Acceptance criteria" list. The spec is committed before or with the first code change of the feature; `docs/features/_template.md` is the starting point. | `86k-check specs` |
 | DOC-4 | Architectural decisions are recorded as ADRs in `docs/adr/NNNN-title.md` (template in `templates/adr/`). ADRs are never edited after acceptance: a new ADR supersedes the old one. | review |
 | DOC-5 | The root `AGENTS.md` stays short (≤ 200 lines): principles, commands, pointers. Details go to `docs/` and skills. | review |
 | DOC-6 | Lessons learned (a bug cause, a tool pitfall, a non-obvious constraint) become a rule, a test or a doc entry in `docs/lessons/` within the same PR, not a private note. | review (workflow state 9) |
