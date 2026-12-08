@@ -6,8 +6,7 @@ procedure e **controlli bloccanti**, perché ogni progetto e ogni strumento segu
 le stesse pratiche di architettura, nomi, complessità, sicurezza e documentazione.
 
 86k fornisce standard e strumenti di sviluppo. Ogni progetto sceglie il proprio
-runtime e costruisce il proprio starter. I blueprint facoltativi illustrano
-alcuni pattern con un piccolo esempio di gestione delle note.
+runtime e costruisce il proprio starter. I blueprint opzionali forniscono strumenti di sviluppo.
 
 🇬🇧 [English version](README.md)
 
@@ -25,13 +24,17 @@ alcuni pattern con un piccolo esempio di gestione delle note.
 | Standard | `standards/` | Regole con ID stabili: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profilo `ts-fullstack` con la struttura delle cartelle FE/BE |
 | Metodologia | `docs/methodology/` | Flusso a stati, classi di compito S/M/L, Definition of Done |
 | Skill | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `86k-check` (adapters, ci-policy, dependencies, docs, eslint-disables, rule-ids, secrets) |
+| Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `86k-check` (adapters, api, ci-policy, dependencies, docs, eslint-disables, rule-ids, secrets, tests) |
 | Template | `templates/` | Workflow CI, template PR, CODEOWNERS, template ADR, configurazione `.framework/` |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: copia delle regole, skill e adattatori per Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Plugin Claude | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` con il plugin di hook `86k-guard` |
-| Blueprint | `blueprints/` | Punti di partenza opzionali: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+| Blueprint | `blueprints/` | Strumenti opzionali: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
 
 Le regole (`standards/`), le skill e gli ADR sono in inglese; guide e metodologia in inglese e italiano.
+
+Consulta le [skill consigliate](docs/methodology/recommended-skills.it.md) quando apri un progetto e chiedi conferma prima di installare skill esterne.
+
+La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene i README delle cartelle e gli strumenti 86k. L’[esempio Note](examples/notes/README.md) resta in questo repository.
 
 ## Avvio rapido
 

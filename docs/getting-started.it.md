@@ -183,6 +183,10 @@ Il report predefinito è `coverage/lcov.info` e la soglia minima è 80%. Imposta
 
 In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione specifica>` e le prove a supporto nel corpo della PR per il revisore umano. Il runner legge il payload della pull request GitHub. Per riprodurlo localmente, passa `--pr-body <file>`. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
 
+## 10. Verificare le skill consigliate
+
+Alla prima apertura del progetto, leggi la [guida alle skill consigliate](methodology/recommended-skills.it.md). `86k status` emette un avviso quando non rileva un set di skill nei file del progetto. Controlla i plugin dello strumento e chiedi conferma prima di installare. La procedura di sviluppo segue le regole 86k.
+
 ## Riferimento dei controlli
 | Comando | Blocca quando |
 |---|---|
