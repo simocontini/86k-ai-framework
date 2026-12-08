@@ -23,7 +23,7 @@ runTestStep([
 ]);
 runTestStep([vitestBin, "run", "--coverage.enabled", "--coverage.provider=v8",
   "--coverage.include=apps/web/src/**/*.tsx", "--coverage.reporter=lcov", "--coverage.reportsDirectory=coverage/ui",
-  "NotesPage.test.tsx",
+  "NotesPage.test.tsx", "NoteList.test.tsx",
 ]);
 writeFileSync("coverage/lcov.info", [backendReport, frontendReport].map((file) => readFileSync(file, "utf8")).join("\n"));
 runTestStep(["scripts/report-routes.mjs"]);
