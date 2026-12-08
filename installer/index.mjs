@@ -49,7 +49,7 @@ export function readLock(projectRoot) {
  * Installs (init) or refreshes (sync) the framework files in a project.
  * @param {string} projectRoot project root
  * @param {{ tools?: string[], profile?: string, gates?: boolean, blueprints?: string[], force?: boolean, dryRun?: boolean, applyBlueprints?: string[], managed?: Record<string, string> }} options settings or an existing installation lock
- * @returns {{ path: string, action: string }[]}
+ * @returns {{ path: string, action: string, conflicts?: string[] }[]}
  */
 export function install(projectRoot, options) {
   const settings = normalizeOptions(options);

@@ -1,6 +1,6 @@
 {
   "name": "@86k/ai-framework",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared development framework for AI coding agents: rules, skills, enforcement and adapters.",
   "private": true,
   "type": "module",
@@ -23,7 +23,8 @@
     "bin",
     "blueprints",
     "checks",
-    "docs/methodology",
+    "CHANGELOG.md",
+    "docs",
     "eslint",
     "installer",
     "plugins",

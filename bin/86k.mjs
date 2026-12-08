@@ -9,7 +9,7 @@
  *   86k blueprints             list available blueprints
  *
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
- * --force overwrites selected project-owned templates. Review the diff.
+ * --force overwrites selected project-owned templates. Package manifests keep existing values.
  */
 import process from "node:process";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
@@ -33,12 +33,15 @@ function parseFlags(args) {
 
 /**
  * Prints the install log grouped by action.
- * @param {{ path: string, action: string }[]} log actions performed
+ * @param {{ path: string, action: string, conflicts?: string[] }[]} log actions performed
  * @param {boolean} dryRun whether files were actually written
  */
 function printLog(log, dryRun) {
   const changed = log.filter((item) => item.action !== "unchanged");
   for (const item of changed) console.log(`${dryRun ? "would be " : ""}${item.action.padEnd(9)} ${item.path}`);
+  for (const item of log) {
+    for (const key of item.conflicts ?? []) console.warn(`Conflict in ${item.path} (${key}). Keeping the existing value.`);
+  }
   console.log(`${changed.length} file(s) ${dryRun ? "to change" : "changed"}, ${log.length - changed.length} unchanged. Framework ${FRAMEWORK_VERSION}.`);
 }
 

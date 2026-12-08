@@ -126,6 +126,50 @@ describe("blueprints", () => {
     assert.deepEqual(verify(dir), []);
   });
 
+  it("merges an existing manifest without overwriting conflicting values, even with force", () => {
+    const dir = createProject();
+    const root = path.join(dir, "package.json");
+    const existing = {
+      name: "@team/demo-app",
+      packageManager: "pnpm@10.27.0",
+      scripts: { lint: "eslint apps", preview: "node preview.mjs" },
+      engines: { pnpm: ">=10" },
+      devDependencies: { "@86k/ai-framework": "file:./framework.tgz", typescript: "~5.9.3" },
+    };
+    fs.writeFileSync(root, JSON.stringify(existing));
+    const args = [BIN, "init", "--blueprints", "ts-fullstack-skeleton", "--force"];
+    const preview = spawnSync(process.execPath, [...args, "--dry-run"], { cwd: dir, encoding: "utf8" });
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.match(preview.stderr, /package\.json.*scripts\.lint/);
+    assert.deepEqual(JSON.parse(fs.readFileSync(root, "utf8")), existing);
+
+    const result = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /package\.json.*packageManager/);
+    assert.match(result.stderr, /package\.json.*devDependencies\.@86k\/ai-framework/);
+    const merged = JSON.parse(fs.readFileSync(root, "utf8"));
+    assert.equal(merged.name, existing.name);
+    assert.equal(merged.packageManager, existing.packageManager);
+    assert.equal(merged.type, "module");
+    assert.equal(merged.scripts.lint, existing.scripts.lint);
+    assert.equal(merged.scripts.preview, existing.scripts.preview);
+    assert.match(merged.scripts.typecheck, /tsc/);
+    assert.deepEqual(merged.engines, { pnpm: ">=10", node: ">=22.18" });
+    assert.equal(merged.devDependencies["@86k/ai-framework"], "file:./framework.tgz");
+    assert.match(merged.devDependencies.eslint, /9\./);
+    const api = JSON.parse(fs.readFileSync(path.join(dir, "apps/api/package.json"), "utf8"));
+    assert.equal(api.name, "@demo-app/api");
+    assert.equal(api.dependencies["@demo-app/notes-domain"], "workspace:*");
+  });
+
+  it("derives a usable package name when the empty project directory has spaces", () => {
+    const dir = path.join(createProject(), "Example App");
+    fs.mkdirSync(dir);
+    install(dir, { blueprints: ["ts-fullstack-skeleton"] });
+    const root = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    assert.equal(root.name, "example-app");
+  });
+
   it("has no pending migrations after the last sample migration disappears from a checkout", () => {
     const dir = createProject();
     install(dir, { blueprints: ["ts-fullstack-skeleton", "ci-contract-db"] });

@@ -32,10 +32,13 @@ patterns and include a small notes reference feature.
 | Blueprints | `blueprints/` | Opt-in starting points: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
 
 ## Quick start
-See [docs/getting-started.en.md](docs/getting-started.en.md).
 
-```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+Use the `v0.4.0` tag once it is published. Until then, replace `v0.4.0` in the
+command with the full SHA of an accessible framework commit that contains the
+changes you need. For private repository access, see the [installation guide](docs/getting-started.en.md).
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```
@@ -55,8 +58,9 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 ## Roadmap
 - **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
 - **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate.
-- **v0.3** (this release) — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
-- **Next** — typed ESLint by default, ESLint 10, release tags and a changelog-driven `86k sync` report.
+- **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
+- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
+- **Next** — ESLint 10 and a changelog-driven `86k sync` report.
 
 ## Development
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "@{{PROJECT_NAME}}/db",
+  "name": "@{{PROJECT_SCOPE}}/db",
   "private": true,
   "type": "module",
   "scripts": {

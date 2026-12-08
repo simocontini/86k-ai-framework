@@ -1,10 +1,61 @@
 # Getting started
 
 ## 1. Install the package
+
+Use Node.js 22.18 or later and an SSH identity with read access to the private
+framework repository. Install the framework with ESLint 9 and TypeScript 5.9
+from the project root once the `v0.4.0` tag is published.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+
+Before the tag is published, pin the same URL to the full commit SHA of a
+framework revision you can fetch. Replace `FULL_COMMIT_SHA` in the command.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-CI needs read access to the private repository (deploy key or fine-grained token).
+
+### Private repository access in GitHub Actions
+
+1. Generate a dedicated Ed25519 key pair with an empty passphrase for this CI job.
+   In `86k-ai-framework`, add the public key under **Settings → Deploy keys** with **Allow write access**
+   unchecked. [GitHub deploy key instructions](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+2. In the consuming repository, store the private key as
+   `FRAMEWORK_DEPLOY_KEY` under **Settings → Secrets and variables → Actions**.
+   Keep the key and its value out of Git and logs. Use the secret only in jobs
+   that run trusted code, and keep it out of fork builds.
+   [GitHub Actions secret instructions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+3. Copy the official `github.com` Ed25519 host key entry into the consuming
+   repository at `.github/ssh/github-known-hosts`. Review and commit that public
+   entry with the workflow. [GitHub SSH host keys and fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+In the trusted Ubuntu job, use this install step after checkout and pnpm setup.
+It writes the private key to a runner-only file for the duration of the step
+and requires a match against the pinned host key.
+
+```yaml
+- name: Install
+  shell: bash
+  env:
+    FRAMEWORK_DEPLOY_KEY: ${{ secrets.FRAMEWORK_DEPLOY_KEY }}
+  run: |
+    set +x
+    : "${FRAMEWORK_DEPLOY_KEY:?Configure the FRAMEWORK_DEPLOY_KEY Actions secret}"
+    key=$(mktemp "$RUNNER_TEMP/86k-deploy-key.XXXXXX")
+    trap 'rm -f -- "$key"' EXIT
+    chmod 600 "$key"
+    printf '%s\n' "$FRAMEWORK_DEPLOY_KEY" > "$key"
+    unset FRAMEWORK_DEPLOY_KEY
+    export GIT_SSH_COMMAND="ssh -F /dev/null -i \"$key\" \
+      -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+      -o UserKnownHostsFile=\"$PWD/.github/ssh/github-known-hosts\" -o GlobalKnownHostsFile=/dev/null"
+    pnpm install --frozen-lockfile
+```
+
+The framework's own `consumer-smoke` job installs a package packed from its
+current checkout, so that job can run before the release tag exists.
 
 ## 2. Run the installer
 ```
@@ -24,8 +75,10 @@ pnpm exec 86k init --dry-run                         # show what would change
 | `.claude/settings.json` (keys merged), first line of `replit.md` | adapters |
 | `.framework/lock.json` | version, tools and hashes of managed files |
 
-Then: fill the project paragraph and project-specific rules in `AGENTS.md`, replace `@OWNER/tech-leads` in
-`CODEOWNERS`, add the scripts the profile expects (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`, `db:migrate`).
+Fill in the project paragraph and project-specific rules in `AGENTS.md` and
+replace `@OWNER/tech-leads` in `CODEOWNERS`. Check that the scripts your profile
+expects are available (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`,
+and `db:migrate`). The `ts-fullstack-skeleton` blueprint provides starter scripts.
 
 ## 3. Claude Code guard plugin
 `86k init --tools claude` enables the `86k-guard` plugin from the `86k` marketplace in `.claude/settings.json`.
@@ -48,7 +101,7 @@ path-scoped exception in `eslint.config.mjs` backed by an ADR with an expiry dat
 
 ## 5. Upgrade
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
 pnpm exec 86k sync        # rewrites managed files; owned files untouched
 pnpm exec 86k status
 ```
@@ -69,6 +122,7 @@ Branch protection on `main`: require the `CI / verify` check, one approving revi
 ```
 pnpm exec 86k blueprints                                  # list
 pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm install --no-frozen-lockfile
 pnpm exec 86k add iac-adr                                 # on an installed project
 ```
 
@@ -82,6 +136,16 @@ pnpm exec 86k add iac-adr                                 # on an installed proj
 Blueprint files belong to the project. Apply them with `init` or `add`. On
 `add`, `--force` applies only to the requested blueprints. Existing files are
 kept during normal installation. Choose an IaC tool and provider in the ADR.
+
+When `ts-fullstack-skeleton` finds a root `package.json`, it merges in missing
+scripts and settings. If both manifests set the same key to different values,
+the installer reports the conflict and keeps the project's value, including
+with `--force`. This also preserves a framework dependency pinned to a commit SHA.
+
+After `init`, or after an `add` that changes the workspace manifests, regenerate
+`pnpm-lock.yaml` with `pnpm install --no-frozen-lockfile` at the project root.
+Review and commit the blueprint changes and the lockfile before running
+`pnpm install --frozen-lockfile` in CI.
 
 To remove the Notes example, use the paths under `removable.notes` in the
 `ts-fullstack-skeleton` manifest. Remove the sample files or replace them with
