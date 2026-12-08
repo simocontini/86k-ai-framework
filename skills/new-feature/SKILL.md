@@ -8,17 +8,17 @@ description: Build a new user-facing feature end to end following the Keel workf
 Follow `docs/methodology/workflow.en.md`. Report the current state number at each step.
 
 ## 0. Intake
-1. Restate the request in 2–3 lines and list acceptance criteria as testable sentences.
+1. Restate the request in 2–3 lines and list acceptance criteria as testable sentences. If the request leaves out who it is for, what success looks like or the rules, run `write-spec` first.
 2. Classify the task (S/M/L). New dependency, schema change or auth change → class L: stop and propose an ADR (`write-adr`) before coding.
 3. Ask the user about anything ambiguous that would be expensive to undo.
 
 ## 1. Analyze
 1. Read `AGENTS.md`, the profile (`standards/profiles/<profile>/README.md`) and the docs of the closest existing feature.
 2. Find the most similar feature in the codebase and use it as the template (structure, naming, tests).
-3. Write the plan: files to create/change per layer, contract changes, migrations, risks.
+3. Plan: files to create/change per layer, contract changes, migrations, risks. For a feature with more than a few steps, run `plan-work`: the plan goes in the spec's `## Plan` section, never in a separate file.
 
 ## 2. Specify
-1. Copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `keel-check specs` fails otherwise (DOC-3).
+1. Write the spec with `write-spec`: copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `keel-check specs` fails otherwise (DOC-3).
 2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
 3. Schema involved → run `new-migration`.
 
@@ -42,8 +42,8 @@ Respect: complexity ≤ 15, JSDoc on exported functions, verb-first names, boole
 UI: compose the components of `shared/ui` (and `docs/design-system` when present); no raw controls, literal or palette colours, or arbitrary Tailwind values in features (UI-3). A missing component goes to `shared/ui` first, with its test. Duplicate functions are extracted and reused (CPX-8).
 
 ## 5. Verify
-Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`.
+Run the `verify-done` skill: `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`, fresh, with every acceptance criterion mapped to a passing test.
 Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. If blocked, stop and report.
 
-## 6. Document
-Run the `update-docs` skill. Then open the PR with the template filled (class, states, evidence).
+## 6. Review and document
+Run the `review-change` skill on the diff and fix its findings, then the `update-docs` skill. Then open the PR with the template filled (class, states, evidence).

@@ -50,10 +50,16 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 ## 4. Come lo usano gli agenti
 
 - Le skill in `skills/` implementano gli stati 1–6 per i compiti ricorrenti
-  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
-  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
+  (`write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`,
+  `tdd`, `debug-systematically`, `verify-done`, `review-change`,
+  `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`,
+  `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
+- Gli stati 0–2 usano `write-spec` per la spec e, per le funzionalità più
+  lunghe, `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
+  usa `verify-done`, che collega ogni criterio di accettazione a una prova
+  aggiornata, e `review-change` rilegge il diff prima della PR.
 - Lo stato 3 segue la skill `tdd`: ogni criterio di accettazione della spec in
   `docs/features/` diventa almeno un test che si vede fallire. La spec resta
   l'unica fonte: nessun piano o elenco di test separato.

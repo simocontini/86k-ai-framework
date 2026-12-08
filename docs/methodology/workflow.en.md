@@ -50,10 +50,16 @@ When in doubt, pick the higher class. The class is written in the PR template.
 ## 4. How agents use this workflow
 
 - The skills in `skills/` implement states 1–6 for the common tasks
-  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
-  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
+  (`write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`,
+  `tdd`, `debug-systematically`, `verify-done`, `review-change`,
+  `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`,
+  `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
+- States 0–2 use `write-spec` for the spec and, for longer features, `plan-work`
+  for the plan in the spec's Plan section. State 5 uses `verify-done`, which
+  maps every acceptance criterion to fresh evidence, and `review-change`
+  reviews the diff before the PR.
 - State 3 follows the `tdd` skill: each acceptance criterion in the spec in
   `docs/features/` becomes at least one test that is watched failing. The spec
   stays the only source: no separate plan or test list.

@@ -1,0 +1,35 @@
+---
+name: review-change
+description: Review your own diff against the spec and the Keel standards (layers, naming, complexity, comments, tests, API contract, UI, security) and fix the findings before opening the pull request. Use after verify-done and before opening or updating any pull request with code changes.
+---
+
+# Review the change before the PR
+
+Rules: `standards/core/` and the profile. The human review still follows: this pass makes it shorter, it does not replace it (GIT-1, SEC-A7).
+
+Read the diff as a reviewer who has not seen your reasoning: `git diff origin/main...HEAD`. Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
+
+## 1. Against the spec
+- Every numbered acceptance criterion in `docs/features/<feature>.md` has a test in the diff or already in the repository; nothing outside the spec was built.
+- The spec, its plan and the code tell the same story; a decision taken while coding is recorded in the spec.
+
+## 2. Against the standards
+- **Architecture** (ARC): domain pure, routes thin, I/O only in repositories, UI components driven by props; imports respect the layer map.
+- **Naming** (NAM): verb-first functions, boolean prefixes, domain names from the glossary, English.
+- **Complexity** (CPX): functions ≤ 15, no duplicated function bodies; over the limit → `refactor-complexity`.
+- **Comments** (CMT): JSDoc on exported functions, no commented-out code.
+- **Tests** (TST): tests written first and seen failing (commit order), behaviour names, no skipped or weakened test, deterministic.
+- **API** (API): contract changed first, generated code not edited and fresh, every response with an example and the problem format.
+- **Database** (DB): versioned, immutable migrations; tenant key and constraints.
+- **UI** (UI): shared components and design tokens only.
+- **Errors** (ERR): typed errors, no swallowed exceptions, no stack traces in responses.
+- **Dependencies** (DEP): no unapproved new package.
+
+## 3. Security
+Run `security-review` for class M and L changes, and whenever the diff touches input, authorization, secrets, uploads, logging or AI calls.
+
+## 4. Fix and recheck
+Fix high and medium findings now, each with its test when it changes behaviour (`tdd`; a bug found here goes through `debug-systematically`). List low findings you leave in the PR. Run `verify-done` again after the fixes, then `update-docs` and open the PR with the findings table in the evidence.
+
+## Red flags
+Reviewing from memory instead of the diff; marking your own finding as accepted risk (that needs an ADR approved by a human); "the human reviewer will catch it".

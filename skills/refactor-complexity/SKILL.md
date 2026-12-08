@@ -12,6 +12,6 @@ Rules: `standards/core/03-complexity.md` (CPX-1…7, CPX-R1…R5).
 3. Pick techniques in this order: guard clauses/early return → named predicates → split by responsibility (one function per phase, linear orchestrator) → declarative tables (handler maps, extractor lists) → schemas with transforms for normalization.
 4. Every new helper is ≤ 15 as well, documented (CMT-1), named verb-first. Do not move complexity into inline callbacks.
 5. Keep public signatures unchanged.
-6. Re-run lint and the tests: outputs must be identical (golden/characterization tests byte-identical).
+6. Re-run lint and the tests with `verify-done`: outputs must be identical (golden/characterization tests byte-identical).
 7. Commit: `refactor(<area>): reduce complexity of <function> (<before> → <after>)`, one function or cohesive group per commit. A bug discovered on the way → `debug-systematically`, then a separate `fix` commit with its regression test.
 8. Docs: usually `Docs-Impact: none - pure refactoring, behaviour unchanged` in the commit body.
