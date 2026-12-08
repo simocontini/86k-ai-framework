@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Write the failing test first, then the smallest code that passes it, then refactor, driven by the acceptance criteria in docs/features/<feature>.md. Use before writing implementation code for any feature, endpoint, behaviour change or bug fix (workflow states 3–4).
+description: Write the failing test first, then the smallest code that passes it, then refactor, driven by the acceptance criteria in docs/features/<feature>.md. Use before writing implementation code for any feature, endpoint or behaviour change (workflow states 3–4), and for the regression test of a bug fix after debug-systematically has found its cause.
 ---
 
 # Test-driven development
