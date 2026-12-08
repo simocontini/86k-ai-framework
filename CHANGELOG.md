@@ -5,13 +5,21 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
+
 ### Added
 - `86k-check rule-ids` validates references to framework rules in code and documentation.
 - A regression test keeps examples and documentation free of product-specific terms.
+- The `consumer-smoke` CI job installs the package packed from the current checkout in a clean Git consumer and runs typed lint and framework gates after framework initialization.
 
 ### Changed
 - The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
 - Blueprint manifests can mark reference files as removable. `86k sync` refreshes managed files without recreating example files. `86k add` applies project files only for the selected blueprints. The migration example exits successfully when the checkout has no migration files.
+- The TypeScript skeleton adds missing root package scripts and settings, reports conflicting keys, and keeps the project's values even with `--force`.
+- The installation guides use a pinned Git SSH dependency and explain private CI access and lockfile regeneration after blueprint installation.
+
+### Fixed
+- The package, ESLint metadata, Claude Code guard and marketplace all report version `0.4.0`. ESLint reads its version from the package manifest.
 
 ## [0.3.0] - 2026-12-07
 

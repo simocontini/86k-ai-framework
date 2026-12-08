@@ -17,6 +17,7 @@ const PATH_REWRITES = [
   [/(^|[\s`(])standards\//g, "$1.framework/standards/"],
   [/(^|[\s`(])templates\/adr\//g, "$1.framework/templates/adr/"],
 ];
+const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
 /**
  * Rewrites framework-relative paths so they point to the vendored copy in `.framework/`.
@@ -108,7 +109,7 @@ function ownedEntries({ frameworkRoot, tools, gates, values }) {
  * @param {string} frameworkRoot framework package root
  * @param {string[]} blueprints selected blueprint names
  * @param {Record<string, string>} values placeholder values
- * @returns {{ kind: "owned", path: string, content: string, blueprint: string, removable: boolean }[]}
+ * @returns {{ kind: "owned", path: string, content: string, blueprint: string, removable: boolean, mergeManifest: boolean }[]}
  */
 function blueprintEntries(frameworkRoot, blueprints, values) {
   return blueprints.flatMap((name) => {
@@ -123,6 +124,7 @@ function blueprintEntries(frameworkRoot, blueprints, values) {
         path: target,
         content: render(fs.readFileSync(path.join(root, file), "utf8"), values),
         blueprint: name,
+        mergeManifest: path.posix.basename(target) === "package.json",
         removable: removable.some((entry) => entry === target || (entry.endsWith("/") && target.startsWith(entry))),
       };
     });
@@ -144,13 +146,26 @@ function toolEntries({ tools, agentsMd }) {
 }
 
 /**
+ * Derives a private workspace scope from a project name or a directory name.
+ * @param {string} name project name
+ * @returns {string} package-safe scope without the leading @
+ */
+function toWorkspaceScope(name) {
+  const leaf = name.slice(name.lastIndexOf("/") + 1);
+  return leaf.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "").slice(0, 120) || "86k-project";
+}
+
+/**
  * Builds the full plan for a project.
  * @param {{ frameworkRoot: string, projectRoot: string, tools: string[], profile: string, gates: boolean, blueprints?: string[], version: string }} options
  * @returns {object[]} plan entries
  */
 export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, blueprints = [], version }) {
   const manifest = JSON.parse(readText(path.join(projectRoot, "package.json")) ?? "{}");
-  const values = { PROJECT_NAME: manifest.name ?? path.basename(projectRoot), PROFILE: profile, FRAMEWORK_VERSION: version };
+  const name = typeof manifest?.name === "string" ? manifest.name : path.basename(projectRoot);
+  const scope = toWorkspaceScope(name);
+  const projectName = PACKAGE_NAME.test(name) ? name : scope;
+  const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
   const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, tools, gates, values })];
   const agentsMd = readText(path.join(projectRoot, "AGENTS.md")) ?? owned.find((entry) => entry.path === "AGENTS.md").content;
   return [...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries({ projectRoot, tools, agentsMd })];

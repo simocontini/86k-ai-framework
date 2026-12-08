@@ -1,10 +1,61 @@
 # Per iniziare
 
 ## 1. Installare il pacchetto
+
+Usa Node.js 22.18 o successivo e una chiave SSH con accesso in lettura al
+repository privato del framework. Installa il framework con ESLint 9 e
+TypeScript 5.9 dalla radice del progetto quando sarà pubblicato il tag `v0.4.0`.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+
+Prima della pubblicazione del tag, usa lo stesso URL con lo SHA completo di
+un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
-La CI deve poter leggere la repo privata (deploy key o token a grana fine).
+
+### Accesso al repository privato in GitHub Actions
+
+1. Genera una coppia di chiavi Ed25519 con passphrase vuota per questo job di CI.
+   In `86k-ai-framework`, aggiungi la chiave pubblica in **Settings → Deploy keys** e lascia
+   deselezionato **Allow write access**. [Istruzioni GitHub per le deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+2. Nel repository del progetto, salva la chiave privata come segreto
+   `FRAMEWORK_DEPLOY_KEY` in **Settings → Secrets and variables → Actions**.
+   Tieni la chiave e il suo valore fuori da Git e dai log. Usa il segreto
+   soltanto nei job che eseguono codice fidato e tienilo fuori dalle build dei fork.
+   [Istruzioni GitHub per i segreti di Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+3. Copia la voce Ed25519 ufficiale dell'host `github.com` in
+   `.github/ssh/github-known-hosts` nel repository del progetto. Verifica e
+   includi nel commit del workflow questa voce pubblica. [Chiavi host SSH e impronte di GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+
+Nel job Ubuntu che esegue codice fidato, usa questo passaggio dopo il checkout
+e la configurazione di pnpm. La chiave privata viene scritta in un file del
+runner per la durata del passaggio e la chiave host deve corrispondere a quella registrata.
+
+```yaml
+- name: Install
+  shell: bash
+  env:
+    FRAMEWORK_DEPLOY_KEY: ${{ secrets.FRAMEWORK_DEPLOY_KEY }}
+  run: |
+    set +x
+    : "${FRAMEWORK_DEPLOY_KEY:?Configure the FRAMEWORK_DEPLOY_KEY Actions secret}"
+    key=$(mktemp "$RUNNER_TEMP/86k-deploy-key.XXXXXX")
+    trap 'rm -f -- "$key"' EXIT
+    chmod 600 "$key"
+    printf '%s\n' "$FRAMEWORK_DEPLOY_KEY" > "$key"
+    unset FRAMEWORK_DEPLOY_KEY
+    export GIT_SSH_COMMAND="ssh -F /dev/null -i \"$key\" \
+      -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+      -o UserKnownHostsFile=\"$PWD/.github/ssh/github-known-hosts\" -o GlobalKnownHostsFile=/dev/null"
+    pnpm install --frozen-lockfile
+```
+
+Il job `consumer-smoke` del framework installa un pacchetto creato dal checkout
+corrente e può quindi essere eseguito prima della pubblicazione del tag.
 
 ## 2. Eseguire l'installer
 ```
@@ -24,8 +75,10 @@ pnpm exec 86k init --dry-run                         # mostra cosa cambierebbe
 | `.claude/settings.json` (chiavi unite), prima riga di `replit.md` | adattatori |
 | `.framework/lock.json` | versione, strumenti e hash dei file gestiti |
 
-Poi: compilare in `AGENTS.md` il paragrafo del progetto e le regole specifiche, sostituire `@OWNER/tech-leads`
-in `CODEOWNERS`, aggiungere gli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`, `db:migrate`).
+Compila in `AGENTS.md` il paragrafo del progetto e le regole specifiche, poi
+sostituisci `@OWNER/tech-leads` in `CODEOWNERS`. Verifica che il progetto disponga
+degli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`,
+`codegen` e `db:migrate`). Il blueprint `ts-fullstack-skeleton` fornisce gli script iniziali.
 
 ## 3. Plugin di controllo per Claude Code
 `86k init --tools claude` abilita in `.claude/settings.json` il plugin `86k-guard` del marketplace `86k`.
@@ -49,7 +102,7 @@ aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR 
 
 ## 5. Aggiornare
 ```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
 pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec 86k status
 ```
@@ -70,6 +123,7 @@ Protezione del branch `main`: controllo `CI / verify` obbligatorio, una review a
 ```
 pnpm exec 86k blueprints                                  # elenco
 pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm install --no-frozen-lockfile
 pnpm exec 86k add iac-adr                                 # su un progetto già installato
 ```
 
@@ -84,6 +138,17 @@ I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
 Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante
 l'installazione normale i file esistenti vengono conservati. Scegli lo
 strumento IaC e il provider nell'ADR.
+
+Se trova un `package.json` nella radice del progetto, `ts-fullstack-skeleton`
+aggiunge gli script e le impostazioni mancanti. Se i due manifest assegnano
+valori diversi alla stessa chiave, l'installer segnala il conflitto e conserva
+il valore del progetto, anche con `--force`. Viene conservato anche il riferimento
+al framework fissato allo SHA di un commit.
+
+Dopo `init`, o dopo un `add` che modifica i manifest del workspace, rigenera
+`pnpm-lock.yaml` con `pnpm install --no-frozen-lockfile` dalla radice del progetto.
+Rivedi e committa le modifiche del blueprint e il lockfile prima di eseguire
+`pnpm install --frozen-lockfile` in CI.
 
 Per rimuovere l'esempio Note, usa i percorsi indicati in `removable.notes` nel
 manifest di `ts-fullstack-skeleton`. Rimuovi i file dell'esempio o sostituiscili

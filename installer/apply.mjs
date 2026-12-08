@@ -3,6 +3,7 @@
  */
 import path from "node:path";
 import { readText, sha256, writeText } from "./files.mjs";
+import { prepareManifest } from "./manifest.mjs";
 
 export const LOCK_FILE = ".framework/lock.json";
 
@@ -47,25 +48,39 @@ export function desiredContent(entry, current, force) {
   return current === null ? `${entry.line}\n` : `${entry.line}\n\n${current}`;
 }
 
+/** Computes the proposed content and the report for one file. */
+function planWrite(entry, current, force) {
+  const { content, conflicts } = entry.mergeManifest && current !== null
+    ? prepareManifest(current, entry.content)
+    : { content: desiredContent(entry, current, force), conflicts: [] };
+  const action = content === null || content === current ? "unchanged" : current === null ? "created" : "updated";
+  const report = { path: entry.path, action };
+  if (conflicts.length > 0) report.conflicts = conflicts;
+  return { content, report };
+}
+
 /**
  * Applies the plan to the project and writes the lock file.
  * @param {object[]} plan entries from buildPlan
  * @param {{ projectRoot: string, force?: boolean, dryRun?: boolean, lock: Record<string, unknown>, shouldApply?: (entry: object) => boolean }} options
- * @returns {{ path: string, action: string }[]} what was done
+ * @returns {{ path: string, action: string, conflicts?: string[] }[]} what was done
  */
 export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lock, shouldApply = () => true }) {
   const log = [];
+  const writes = new Map();
   for (const entry of plan) {
     if (!shouldApply(entry)) continue;
     const file = path.join(projectRoot, entry.path);
-    const current = readText(file);
-    const next = desiredContent(entry, current, force);
-    const action = next === null || next === current ? "unchanged" : current === null ? "created" : "updated";
-    if (action !== "unchanged" && !dryRun) writeText(file, next);
-    log.push({ path: entry.path, action });
+    const current = writes.has(file) ? writes.get(file) : readText(file);
+    const { content, report } = planWrite(entry, current, force);
+    if (report.action !== "unchanged") writes.set(file, content);
+    log.push(report);
   }
   const managed = Object.fromEntries(plan.filter((entry) => entry.kind === "managed").map((entry) => [entry.path, sha256(entry.content)]));
-  if (!dryRun) writeText(path.join(projectRoot, LOCK_FILE), `${JSON.stringify({ ...lock, managed }, null, 2)}\n`);
+  if (!dryRun) {
+    for (const [file, content] of writes) writeText(file, content);
+    writeText(path.join(projectRoot, LOCK_FILE), `${JSON.stringify({ ...lock, managed }, null, 2)}\n`);
+  }
   return log;
 }
 

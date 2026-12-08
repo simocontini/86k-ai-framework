@@ -4,7 +4,7 @@ services:
     image: mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
     command: sleep infinity
     volumes:
-      - ..:/workspaces/{{PROJECT_NAME}}:cached
+      - ..:/workspaces/{{PROJECT_SCOPE}}:cached
     depends_on:
       db:
         condition: service_healthy

@@ -2,7 +2,7 @@
   "name": "{{PROJECT_NAME}}",
   "dockerComposeFile": "docker-compose.yml",
   "service": "workspace",
-  "workspaceFolder": "/workspaces/{{PROJECT_NAME}}",
+  "workspaceFolder": "/workspaces/{{PROJECT_SCOPE}}",
   "shutdownAction": "stopCompose",
   "forwardPorts": [5173, 8080, 5432],
   "containerEnv": {

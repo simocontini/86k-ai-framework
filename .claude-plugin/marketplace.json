@@ -7,7 +7,7 @@
       "name": "86k-guard",
       "source": "./plugins/86k-guard",
       "description": "Hooks that enforce 86k framework rules while Claude Code works: lint every edited file, block rule bypasses, ask before new dependencies.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }
