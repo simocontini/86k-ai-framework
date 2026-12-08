@@ -7,6 +7,23 @@ in this repository. On GitHub open the `Keel-starter` repository,
 choose **Use this template**, name the new repository after the product, and
 open it in your coding agent (Claude Code, Codex, Cursor or Replit Agent).
 
+When you start from a prompt in an empty workspace instead (for example a new
+Replit app), ask the agent to run one command first. It copies the starter into
+the current folder, runs `pnpm install` and prints the next steps for the agent.
+It refuses a folder that already holds a project, and `--ref` picks a starter
+branch or tag:
+
+```sh
+npx --yes --package github:simocontini/Keel 86k new
+```
+
+A prompt that works in Replit Agent and Claude Code:
+
+```text
+Run `npx --yes --package github:simocontini/Keel 86k new` in the project root, then do what it prints.
+I want an admin dashboard for <who uses it>.
+```
+
 The starter already contains the framework installation. On first open the
 agent reads `AGENTS.md`, finds no `.framework/project.json` and runs the
 `bootstrap-mvp` skill. The skill asks:

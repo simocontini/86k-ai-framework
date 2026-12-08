@@ -2,6 +2,8 @@
 /**
  * 86k: installs and refreshes the framework in a project.
  *
+ *   86k new [--ref <branch|tag|commit>] [--no-install]
+ *                              copy the Keel starter into an empty folder, then follow its AGENTS.md
  *   86k init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
  *   86k bootstrap --name <name> --summary <text> [--design 86k-admin-ui|custom] [--accent #hex] [--logo <path>]
  *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--tools a,b] [--force] [--dry-run]
@@ -16,9 +18,11 @@
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
  * --force overwrites selected project-owned templates. Package manifests keep existing values.
  */
+import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
 import { bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
+import { createFromStarter, NEXT_STEPS, STARTER_REPO } from "../installer/create.mjs";
 import { inspectLayout } from "../installer/layout.mjs";
 import { PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
@@ -61,6 +65,24 @@ function printLog(log, dryRun) {
  */
 function listFlag(value) {
   return typeof value === "string" ? value.split(",").map((item) => item.trim()).filter(Boolean) : undefined;
+}
+
+/**
+ * Runs `new`: copies the starter into the current folder and installs its dependencies.
+ * @param {string} cwd empty target folder
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {Promise<number>}
+ */
+async function runNew(cwd, flags) {
+  const ref = stringFlag(flags, "ref") ?? "main";
+  const entries = await createFromStarter(cwd, { ref });
+  console.log(`Copied ${STARTER_REPO}@${ref} into ${cwd} (${entries.length} top-level entries).`);
+  if (!flags["no-install"]) {
+    const result = spawnSync("pnpm", ["install"], { cwd, stdio: "inherit" });
+    if (result.status !== 0) console.warn("pnpm install did not complete: install pnpm 10 (for example 'corepack enable') and run it again.");
+  }
+  console.log(NEXT_STEPS);
+  return 0;
 }
 
 /**
@@ -217,6 +239,7 @@ async function main() {
   const cwd = process.cwd();
   const flags = parseFlags(rest);
   try {
+    if (command === "new") return await runNew(cwd, flags);
     if (command === "init") return runInit(cwd, flags);
     if (command === "bootstrap") return runBootstrap(cwd, flags);
     if (command === "add") return runAdd(cwd, rest[0], parseFlags(rest.slice(1)));
@@ -229,7 +252,7 @@ async function main() {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: 86k <init|bootstrap|add|sync|status|blueprints|codegen|check> [options]");
+  console.error("Usage: 86k <new|init|bootstrap|add|sync|status|blueprints|codegen|check> [options]");
   return 2;
 }
 

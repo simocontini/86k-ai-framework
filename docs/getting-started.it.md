@@ -8,6 +8,23 @@ sviluppare in questa repository. Su GitHub apri la repository
 nome del prodotto e aprila nel tuo agente di sviluppo (Claude Code, Codex,
 Cursor o Replit Agent).
 
+Se invece parti da un prompt in uno spazio di lavoro vuoto (per esempio una
+nuova app Replit), chiedi all'agente di eseguire prima un comando. Il comando
+copia la starter nella cartella corrente, esegue `pnpm install` e stampa i passi
+successivi per l'agente. Si rifiuta di partire in una cartella che contiene già
+un progetto, e `--ref` sceglie un branch o un tag della starter:
+
+```sh
+npx --yes --package github:simocontini/Keel 86k new
+```
+
+Un prompt che funziona con Replit Agent e Claude Code:
+
+```text
+Esegui `npx --yes --package github:simocontini/Keel 86k new` nella radice del progetto, poi fai quello che stampa.
+Voglio una dashboard admin per <chi la usa>.
+```
+
 La starter contiene già l'installazione del framework. Alla prima apertura
 l'agente legge `AGENTS.md`, non trova `.framework/project.json` ed esegue la
 skill `bootstrap-mvp`. La skill chiede:
