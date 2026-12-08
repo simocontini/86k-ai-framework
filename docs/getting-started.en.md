@@ -31,12 +31,13 @@ pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-frame
    repository at `.github/ssh/github-known-hosts`. Review and commit that public
    entry with the workflow. [GitHub SSH host keys and fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
 
-In the trusted Ubuntu job, use this install step after checkout and pnpm setup.
-It writes the private key to a runner-only file for the duration of the step
-and requires a match against the pinned host key.
+In the trusted Ubuntu job, add these steps after checkout and pnpm setup.
+They use a temporary private key file, check the pinned host key, and keep
+the required install command in its own step.
 
 ```yaml
-- name: Install
+- name: Prepare read-only framework access
+  id: framework_ssh
   shell: bash
   env:
     FRAMEWORK_DEPLOY_KEY: ${{ secrets.FRAMEWORK_DEPLOY_KEY }}
@@ -44,14 +45,26 @@ and requires a match against the pinned host key.
     set +x
     : "${FRAMEWORK_DEPLOY_KEY:?Configure the FRAMEWORK_DEPLOY_KEY Actions secret}"
     key=$(mktemp "$RUNNER_TEMP/86k-deploy-key.XXXXXX")
-    trap 'rm -f -- "$key"' EXIT
+    trap 'rm -f -- "$key"' ERR
     chmod 600 "$key"
     printf '%s\n' "$FRAMEWORK_DEPLOY_KEY" > "$key"
-    unset FRAMEWORK_DEPLOY_KEY
-    export GIT_SSH_COMMAND="ssh -F /dev/null -i \"$key\" \
+    ssh_command="ssh -F /dev/null -i \"$key\" \
       -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
       -o UserKnownHostsFile=\"$PWD/.github/ssh/github-known-hosts\" -o GlobalKnownHostsFile=/dev/null"
-    pnpm install --frozen-lockfile
+    printf 'command=%s\nkey=%s\n' "$ssh_command" "$key" >> "$GITHUB_OUTPUT"
+- name: Install
+  env:
+    GIT_SSH_COMMAND: ${{ steps.framework_ssh.outputs.command }}
+  run: pnpm install --frozen-lockfile
+- name: Remove temporary deploy key
+  if: ${{ always() }}
+  shell: bash
+  env:
+    FRAMEWORK_TEMP_KEY: ${{ steps.framework_ssh.outputs.key }}
+  run: |
+    if [[ "$FRAMEWORK_TEMP_KEY" == "$RUNNER_TEMP"/86k-deploy-key.* ]]; then
+      rm -f -- "$FRAMEWORK_TEMP_KEY"
+    fi
 ```
 
 The framework's own `consumer-smoke` job installs a package packed from its
@@ -116,7 +129,12 @@ Preserve existing application customizations and keep applied database migration
 immutable (DB-1).
 
 ## 6. Protect main
-Branch protection on `main`: require the `CI / verify` check, one approving review, CODEOWNERS review.
+Configure a GitHub branch protection rule or ruleset for `main`. Require pull
+requests, at least one approving human review, and code owner review for paths
+covered by `CODEOWNERS`. Make the `verify` job in `CI` a required status check.
+Require `contract-and-db` when you install that blueprint. For the framework
+repository, also require `Fresh consumer smoke`. Review the names shown on a
+pull request when selecting the required checks.
 
 ## 7. Blueprints (optional starting points)
 ```
@@ -128,8 +146,8 @@ pnpm exec 86k add iac-adr                                 # on an installed proj
 
 | Blueprint | Creates | Rules |
 |---|---|---|
-| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 via compose), `.env.example` | INF-1 |
-| `ci-contract-db` | `.github/workflows/contract-and-db.yml`: codegen without diff, migrations applied twice on an empty Postgres | API-2, DB-4 |
+| `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 via Compose, and the PostgreSQL client), `.env.example` | INF-1 |
+| `ci-contract-db` | `.github/workflows/contract-and-db.yml` validates OpenAPI response examples, checks generated code, applies migrations, and requires zero pending files on the second run | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (decision checklist), `infra/README.md` | INF-2..INF-9 |
 | `ts-fullstack-skeleton` | TypeScript workspace showing notes CRUD, tenant scoping via `tenantId`, and one shared title rule in `packages/notes-domain`. Includes unit tests. | ARC, API, DB, TST |
 
@@ -152,17 +170,44 @@ To remove the Notes example, use the paths under `removable.notes` in the
 your own feature and update the links in the project README. If you also delete
 `packages/notes-domain`, remove its references
 from the API and web manifests and update the lockfile. Keep any already applied
-migration (DB-1). A checkout with no migration files has nothing to apply.
-`86k status` accepts missing files marked as removable and `86k sync` leaves
-blueprint files alone.
+migration (DB-1). A checkout with no migration files needs an empty ledger to
+pass the database check.
+Replace the sample codegen script with your project's contract generator when
+you remove the sample. `86k status` accepts missing files marked as removable
+and `86k sync` leaves blueprint files alone.
+
+### Verify the TypeScript reference example
+
+- `pnpm run typecheck` and `pnpm run lint` use the supplied `tsconfig.json`.
+- `pnpm run codegen` validates the OpenAPI examples and regenerates the runtime
+  validators and TypeScript types. `pnpm run codegen --check` verifies that the
+  committed generated files are current.
+- `pnpm run test` exercises the HTTP, domain, and client boundaries. Wire your
+  own browser tests before requiring `pnpm run test:e2e`. The shipped command
+  exits with an explanation until you configure it.
+- Run `pnpm run db:migrate` with `DATABASE_URL` and the PostgreSQL client
+  available. `pnpm run db:migrate --expect-no-pending` fails if a file would
+  still be applied. Migrations record a SHA-256 checksum per SQL file.
+  Review the original applied files before baselining a legacy ledger without
+  checksums.
+
+When using `ci-contract-db`, add `pnpm run codegen --check`, `pnpm run db:migrate`,
+and `pnpm run db:migrate --expect-no-pending` to `ci.requiredCommands` so policy
+validation requires all three. Keep required commands in dedicated CI steps
+for pull requests that target the configured base branch.
 
 ## Gates reference
 | Command | Blocks when |
 |---|---|
 | `86k-check adapters` | managed framework files are missing, edited locally or from another version |
-| `86k-check ci-policy` | workflows use tags instead of SHAs, extra permissions, privileged events, forwarded secrets, `continue-on-error`, or miss a required command |
-| `86k-check dependencies` | a dependency was added without an approval entry (`--verify-registry` also checks it exists on npm) |
+| `86k-check ci-policy` | workflow security settings are invalid or a required command is missing, conditional, or allowed to fail |
+| `86k-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
 | `86k-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
+| `86k-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule |
 | `86k-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
 | `86k-check secrets` | added lines look like credentials, or key/env files are committed (`--all` scans the whole repo) |
 | `eslint` | complexity, size, naming, layer boundaries, missing JSDoc, unsafe constructs |
+
+For a changed dependency declaration, include its exact `name`, `section` and
+`spec` in the approval alongside the reason, approver, and date. The CI
+workflow also runs `pnpm audit --prod --audit-level high` (SEC-15).

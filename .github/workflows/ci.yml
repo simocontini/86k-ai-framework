@@ -35,6 +35,8 @@ jobs:
         run: pnpm run lint
       - name: Tests
         run: pnpm run test
+      - name: Audit production dependencies (SEC-15)
+        run: pnpm audit --prod --audit-level high
       - name: Framework gates
         run: node bin/86k-check.mjs all
 
@@ -42,6 +44,19 @@ jobs:
     name: Fresh consumer smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -52,5 +67,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Exercise packaged framework in an empty repository
-        run: bash .github/scripts/smoke-fresh-consumer.sh
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Exercise packaged framework and blueprint in an empty repository
+        env:
+          DATABASE_URL: postgres://app:app@127.0.0.1:5432/app
+        run: bash .github/scripts/smoke-fresh-consumer.sh --verify-database

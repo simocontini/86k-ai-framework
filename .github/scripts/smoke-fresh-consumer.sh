@@ -39,28 +39,31 @@ NODE
 
 # Make the packaged CLI available for init before creating the consumer lockfile.
 pnpm install --no-lockfile --no-frozen-lockfile
-pnpm exec 86k init
+pnpm exec 86k init --blueprints ts-fullstack-skeleton,ci-contract-db
 [[ "$(cd -- node_modules && pwd -P)" == "$scratch/consumer/node_modules" ]]
 mv -- "$scratch/consumer/node_modules" "$scratch/bootstrap-node-modules"
 pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile
 
-# The generated flat config uses TypeScript's project service, including when linting itself.
-cat > tsconfig.json <<'JSON'
-{
-  "compilerOptions": { "allowJs": true, "module": "NodeNext", "noEmit": true, "strict": true },
-  "include": ["eslint.config.mjs", "apps/smoke/src/**/*.ts"]
-}
-JSON
-mkdir -p apps/smoke/src
-cat > apps/smoke/src/message.ts <<'TS'
-/** Example value for the consumer lint check. */
-export const smokeMessage = "Framework installed";
-TS
-
-git add -- package.json
-pnpm exec 86k-check dependencies --init
 git add -- .
+pnpm exec 86k-check dependencies --init
+git add -- .framework/approved-dependencies.json
 git commit -m "Install framework in the consumer"
+pnpm run typecheck
 pnpm run lint
+pnpm run test
+pnpm run codegen --check
+if [[ "${1:-}" == "--verify-database" ]]; then
+  : "${DATABASE_URL:?The database smoke test requires DATABASE_URL}"
+  pnpm run db:migrate
+  pnpm run db:migrate --expect-no-pending
+  migration="$scratch/consumer/packages/db/migrations/0001_create_notes.sql"
+  mv -- "$migration" "$scratch/applied-notes-migration.sql"
+  if pnpm run db:migrate --expect-no-pending > "$scratch/removed-migration.log" 2>&1; then
+    printf '%s\n' "The migration check accepted a missing applied file." >&2
+    exit 1
+  fi
+  grep -F 'Applied migration is missing: 0001_create_notes.sql.' "$scratch/removed-migration.log"
+  mv -- "$scratch/applied-notes-migration.sql" "$migration"
+fi
 pnpm exec 86k-check all --base "$base"

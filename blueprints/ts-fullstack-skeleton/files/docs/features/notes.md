@@ -32,8 +32,21 @@ The collection path is `/api/tenants/{tenantId}/notes`. Append `/{noteId}` to ad
 
 The service checks tenant membership and role before using the repository. The repository looks up individual notes by tenant and ID, which allows the same ID in different tenants. The web page lists the notes of the selected tenant.
 
-## Demo and tests
+## HTTP adapter and tests
 
-Pass the in-memory repository and an ID generator to `createNoteService`. Then pass that service to `createNoteRoutes` to exercise the handlers with typed requests. The SQL migration shows how to persist the same data in PostgreSQL.
+Pass the in-memory repository and an ID generator to `createNoteService`.
+Pass that service and `findSessionByTokenHash` to `createNotesHttpHandler`
+to handle Web `Request` objects. Your application supplies the session store
+and mounts the handler on the notes paths.
 
-Run `pnpm test` for the shared domain rule, frontend transformations, authorization, service operations, and route responses. The service and route tests exercise the real in-memory repository.
+Issue an opaque session token with 32 random bytes encoded as unpadded base64url.
+Store only its SHA-256 digest and set the `__Host-session` cookie with
+`Secure`, `HttpOnly`, `SameSite`, and `Path=/`. Omit the `Domain` attribute.
+The lookup returns the server-side user, expiry in epoch milliseconds, and
+revocation state. The adapter verifies the session, tenant and role before
+passing a validated title DTO to the service.
+
+Run `pnpm test` for the HTTP boundary, service, view and shared domain tests.
+They cover missing or expired sessions, role and tenant isolation, and
+invalid request and response data. `pnpm run codegen --check` validates the
+OpenAPI examples and checks that the generated validators are current.

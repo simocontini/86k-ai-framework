@@ -67,9 +67,12 @@ describe("blueprints", () => {
       "apps/api/src/domain/access.ts",
       "apps/api/src/domain/errors.ts",
       "apps/api/src/domain/note.ts",
+      "apps/api/src/integration/notes-http.test.ts",
       "apps/api/src/integration/notes-routes.test.ts",
       "apps/api/src/lib/http.ts",
+      "apps/api/src/lib/session.ts",
       "apps/api/src/repositories/note-repository.ts",
+      "apps/api/src/routes/notes-http.ts",
       "apps/api/src/routes/notes.ts",
       "apps/api/src/services/note-service.test.ts",
       "apps/api/src/services/note-service.ts",
@@ -78,8 +81,16 @@ describe("blueprints", () => {
       "apps/web/src/features/notes/domain/note-view.test.ts",
       "apps/web/src/features/notes/domain/note-view.ts",
       "apps/web/src/features/notes/hooks/useNotes.ts",
+      "apps/web/src/shared/api/client.test.ts",
       "apps/web/src/shared/api/client.ts",
       "packages/api-spec/openapi.yaml",
+      "packages/api-spec/scripts/codegen.mjs",
+      "packages/api-spec/scripts/openapi.mjs",
+      "packages/api-spec/src/generated/notes-contract.d.mts",
+      "packages/api-spec/src/generated/notes-contract.mjs",
+      "packages/api-spec/src/notes-schema.test.ts",
+      "packages/api-spec/src/notes-schema.ts",
+      "packages/api-spec/test/contract.test.ts",
       "packages/notes-domain/package.json",
       "packages/notes-domain/src/domain/note-title.test.ts",
       "packages/notes-domain/src/domain/note-title.ts",
@@ -191,12 +202,14 @@ describe("blueprints", () => {
     assert.deepEqual(checkWorkflow(workflow, { pins, allowedEvents: DEFAULT_CONFIG.ci.allowedEvents }, "contract-and-db.yml"), []);
   });
 
-  it("ships a skeleton that is clean under the strict preset", async () => {
+  it("ships a skeleton that is clean under the typed preset", async () => {
     const cwd = path.join(FRAMEWORK_ROOT, "blueprints/ts-fullstack-skeleton/files");
-    const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: createConfig() });
+    const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: createConfig({ typed: true, tsconfigRootDir: cwd }) });
     const results = await eslint.lintFiles(["**/*.{ts,tsx}"]);
     assert.ok(results.length >= 15, `linted ${results.length} files`);
-    const messages = results.flatMap((result) => result.messages.map((message) => `${path.relative(cwd, result.filePath)}:${message.line} ${message.ruleId}`));
+    const messages = results.flatMap((result) => result.messages.map((message) => (
+      `${path.relative(cwd, result.filePath)}:${message.line ?? 0} ${message.ruleId ?? message.message}`
+    )));
     assert.deepEqual(messages, []);
   });
 

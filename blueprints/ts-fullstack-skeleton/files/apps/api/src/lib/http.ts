@@ -14,7 +14,7 @@ export interface HttpRequest<Body = unknown, Params extends Record<string, strin
 
 /** Common API error envelope. */
 export interface ErrorBody {
-  code: DomainErrorCode | "internal_error";
+  code: DomainErrorCode | "unauthorized" | "method_not_allowed" | "internal_error";
   message: string;
   details?: readonly { path: string; message: string }[];
 }
@@ -25,7 +25,7 @@ const STATUS_BY_CODE = { validation_failed: 400, forbidden: 403, not_found: 404,
 export type HttpResponse<Body = unknown> =
   | { status: 200 | 201; body: Body }
   | { status: 204 }
-  | { status: (typeof STATUS_BY_CODE)[DomainErrorCode] | 500; body: ErrorBody };
+  | { status: (typeof STATUS_BY_CODE)[DomainErrorCode] | 401 | 405 | 500; body: ErrorBody };
 
 /**
  * Maps an error to the error envelope; unexpected errors never leak details (SEC-10).

@@ -8,6 +8,7 @@
   "ci": {
     "requiredCommands": [
       "pnpm install --frozen-lockfile",
+      "pnpm audit --prod --audit-level high",
       "pnpm run typecheck",
       "pnpm run lint",
       "pnpm run test",

@@ -1,6 +1,6 @@
 /**
  * Layer boundaries of the ts-fullstack profile
- * (standards/core/01-architecture.md, standards/profiles/ts-fullstack/structure.md).
+ * (standards/core/01-architecture.md, standards/profiles/ts-fullstack/README.md).
  *
  * Each layer is a folder name found anywhere in the tree:
  *   domain/        pure rules: no framework, no I/O, no browser, no env
@@ -73,7 +73,7 @@ export function layerBoundaries(overrides = {}) {
   const noData = restrict(modulesRegex(options.dataAccessModules), "Data access belongs in repositories/", true);
   const noHttp = restrict(modulesRegex(options.httpFrameworks), "HTTP frameworks belong in routes/ and app wiring");
   const noApiClient = restrict(modulesRegex(options.apiClientModules), "Data fetching belongs in hooks/", true);
-  const noApiClientFolder = restrict("(?:^|/)api-client(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true);
+  const noApiClientFolder = restrict("(?:^|/)(?:api-client|shared/api)(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true);
   const noUi = restrict(modulesRegex(options.uiModules), "Domain code must not depend on a UI framework");
   const noNodeIo = restrict("^(?:node:)?(?:fs|fs/promises|http|https|net|child_process)$", "Domain code must not perform I/O");
 

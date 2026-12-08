@@ -3,7 +3,7 @@
 | ID | Rule | Enforcement |
 |---|---|---|
 | API-1 | Contract-first: the OpenAPI document is changed **before** the implementation, in the same PR. | review (workflow state 2) |
-| API-2 | Clients, types and validators are generated from the contract; generated files are never edited by hand and CI fails when they are stale. | CI (regenerate + `git diff --exit-code`) |
+| API-2 | Clients, types and validators are generated from the contract. Change the contract to update generated files. CI checks the examples and fails when generated files are stale. | CI (`pnpm run codegen --check` or equivalent) |
 | API-3 | The server validates every request with the generated schema before the handler runs (after authentication). | tests |
 | API-4 | One error envelope everywhere: `{ code, message, details?: [{ path, message }] }`. Clients branch on `code`, never on `message`. | tests |
 | API-5 | Breaking changes (removed/renamed field, narrower input, new required field, changed meaning) require a new version or an expand/contract migration and a CI compatibility check against the base branch. | CI + review |

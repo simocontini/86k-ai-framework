@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "types": ["node", "react"]
+  },
+  "include": [
+    "eslint.config.mjs",
+    "apps/*/src",
+    "packages/*/src",
+    "packages/*/scripts",
+    "packages/*/test"
+  ]
+}

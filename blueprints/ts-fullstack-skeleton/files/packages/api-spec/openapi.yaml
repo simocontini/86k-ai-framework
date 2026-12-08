@@ -3,6 +3,8 @@ info:
   title: "{{PROJECT_NAME}} API"
   version: 0.1.0
   description: Source of truth for the Notes HTTP contract (API-1).
+security:
+  - SessionCookie: []
 paths:
   /api/tenants/{tenantId}/notes:
     parameters:
@@ -16,6 +18,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/NoteList" }
+              example:
+                items:
+                  - { id: note-1, tenantId: tenant-1, title: First note }
+        "400": { $ref: "#/components/responses/InvalidPath" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
     post:
@@ -25,6 +32,7 @@ paths:
       responses:
         "201": { $ref: "#/components/responses/CreatedNote" }
         "400": { $ref: "#/components/responses/InvalidInput" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
@@ -37,6 +45,8 @@ paths:
       summary: Get a note in the tenant
       responses:
         "200": { $ref: "#/components/responses/Note" }
+        "400": { $ref: "#/components/responses/InvalidPath" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
@@ -47,6 +57,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Note" }
         "400": { $ref: "#/components/responses/InvalidInput" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
@@ -55,10 +66,17 @@ paths:
       summary: Delete a note in the tenant
       responses:
         "204": { description: Note deleted }
+        "400": { $ref: "#/components/responses/InvalidPath" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
 components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-session
   parameters:
     TenantId:
       name: tenantId
@@ -76,7 +94,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/NoteInput" }
+          example: { title: First note }
   schemas:
+    NonEmptyString:
+      type: string
+      pattern: '[\s\S]'
     NoteTitle:
       type: string
       pattern: '\S'
@@ -92,8 +114,8 @@ components:
       additionalProperties: false
       required: [id, tenantId, title]
       properties:
-        id: { type: string, minLength: 1 }
-        tenantId: { type: string, minLength: 1 }
+        id: { $ref: "#/components/schemas/NonEmptyString" }
+        tenantId: { $ref: "#/components/schemas/NonEmptyString" }
         title: { $ref: "#/components/schemas/NoteTitle" }
     NoteList:
       type: object
@@ -125,33 +147,59 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Note" }
+          example: { id: note-1, tenantId: tenant-1, title: First note }
     CreatedNote:
       description: Note created
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Note" }
+          example: { id: note-1, tenantId: tenant-1, title: First note }
     InvalidInput:
-      description: The request failed validation
+      description: The request path or JSON body failed validation
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            InvalidBody:
+              value: { code: validation_failed, message: Invalid note }
+            InvalidPath: { $ref: "#/components/examples/InvalidPath" }
+    InvalidPath:
+      description: The path failed validation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            InvalidPath: { $ref: "#/components/examples/InvalidPath" }
+    Unauthorized:
+      description: No valid session was supplied
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { code: unauthorized, message: A valid session is required }
     Forbidden:
       description: The session lacks tenant access or permission for the operation
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          example: { code: forbidden, message: You cannot access these notes }
     NotFound:
       description: The note does not exist in the tenant
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          example: { code: not_found, message: Note not found }
     Conflict:
       description: A note with the ID already exists in the tenant
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          example: { code: conflict, message: A note with that ID already exists }
     UnexpectedError:
       description: An unexpected error occurred
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+          example: { code: internal_error, message: Unexpected error. Try again or contact support. }
+  examples:
+    InvalidPath:
+      value: { code: validation_failed, message: Invalid note path }

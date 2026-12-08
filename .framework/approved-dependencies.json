@@ -1,5 +1,10 @@
 {
   "dependencies": [
+    { "name": "@tanstack/react-query", "section": "devDependencies", "spec": "^5.108.7", "reason": "Typecheck and lint the generated reference hook in the framework checkout", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
+    { "name": "@types/node", "section": "devDependencies", "spec": "^22.20.7", "reason": "Check Node 22 types in the reference code and tests", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
+    { "name": "@types/react", "section": "devDependencies", "spec": "^19.3.3", "reason": "Check React JSX and component types in the reference code", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
+    { "name": "ajv", "section": "devDependencies", "spec": "^8.20.0", "reason": "Validate OpenAPI 3.1 response examples and generate standalone schema validators", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
+    { "name": "react", "section": "devDependencies", "spec": "^19.3.1", "reason": "Resolve the React JSX runtime and the reference hook's peer dependency during typed checks", "approvedBy": "pending CODEOWNERS review", "date": "2026-12-08" },
     { "name": "eslint", "reason": "Lint engine the preset is built on (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
     { "name": "eslint-plugin-sonarjs", "reason": "Cognitive complexity rule (CPX-1)", "approvedBy": "@simocontini", "date": "2026-12-07" },
     { "name": "typescript", "reason": "Type-aware lint rules (peer + dev)", "approvedBy": "@simocontini", "date": "2026-12-07" },
