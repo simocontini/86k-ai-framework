@@ -9,6 +9,7 @@
 | CPX-5 | Lines per component function (`.tsx`/`.jsx`). | ≤ 150 | eslint |
 | CPX-6 | Lines per file (excluding blanks and comments). | ≤ 400 | eslint `max-lines` |
 | CPX-7 | Nested callbacks. | ≤ 3 | eslint `max-nested-callbacks` |
+| CPX-8 | Identical function bodies: extract one shared function or component and reuse it. | 0 | eslint `sonarjs/no-identical-functions` |
 
 Limits are the same for humans and agents. `eslint-disable` for these rules is
 **not allowed**; if a limit truly cannot be met, write an ADR and configure the

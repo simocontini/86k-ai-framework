@@ -1,4 +1,5 @@
 /** Props-only list for note rows (ARC-5). */
+import { Button } from "../../../shared/ui/Button.tsx";
 import type { NoteRow } from "../domain/note-view.ts";
 
 /** Display state and the action for requesting another page. */
@@ -16,8 +17,8 @@ export function NoteList({ rows, hasNextPage, isFetchingNextPage, fetchNextPage 
       {rows.length === 0 ? <p>No notes yet.</p> : (
         <ul>{rows.map((row) => <li key={row.id}>{row.title}</li>)}</ul>
       )}
-      {hasNextPage && <button type="button" disabled={isFetchingNextPage}
-        onClick={() => { void fetchNextPage(); }}>Load more notes</button>}
+      {hasNextPage && <Button disabled={isFetchingNextPage}
+        onClick={() => { void fetchNextPage(); }}>Load more notes</Button>}
     </>
   );
 }

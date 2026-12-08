@@ -2,7 +2,7 @@
  * 86k-check: runs the framework gates. Exit code 1 when any check fails.
  *
  *   86k-check all [--base <ref>]          run every check
- *   86k-check api|docs|dependencies|secrets [--base <ref>]
+ *   86k-check api|docs|dependencies|secrets|specs [--base <ref>]
  *   86k-check tests [--base <ref>] [--pr-body <file>]
  *   86k-check ci-policy
  *   86k-check adapters                    installed rules/skills/adapters match the framework version
@@ -15,10 +15,10 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkProject, checkRuleIds, checkSecrets, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkProject, checkRuleIds, checkSecrets, checkSpecs, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
-const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "tests"]);
+const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "specs", "tests"]);
 const CHECKS = {
   adapters: checkAdapters,
   api: checkApi,
@@ -29,6 +29,7 @@ const CHECKS = {
   project: checkProject,
   "rule-ids": (context) => checkRuleIds(context),
   secrets: (context) => checkSecrets(context),
+  specs: checkSpecs,
   tests: checkTests,
 };
 

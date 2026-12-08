@@ -20,6 +20,15 @@ A note has an `id`, a `tenantId`, and a title. The `domain-shared` package trims
 | Web component | `apps/web/src/features/notes/components/NoteList.tsx` | ARC-5 |
 | Web page | `apps/web/src/features/notes/NotesPage.tsx` | ARC-6, ARC-7 |
 
+## Acceptance criteria
+
+- Given a title with surrounding spaces, when a note is saved, then the stored title is trimmed.
+- Given a blank title, when an editor creates a note, then the API answers 400 with a field error.
+- Given a viewer of the tenant, when they list notes, then they see only that tenant's notes.
+- Given a viewer, when they try to create a note, then the API answers 403.
+- Given a note ID that does not exist in the tenant, when it is read, then the API answers 404.
+- Given more notes than one page, when the user selects "Load more notes", then the next page is requested.
+
 ## Operations and permissions
 
 The collection path is `/api/tenants/{tenantId}/notes`. Append `/{noteId}` to address a single note. Each role is restricted to the session's listed tenants.

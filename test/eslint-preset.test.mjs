@@ -301,3 +301,40 @@ describe("filename-case", () => {
     assert.equal(findInvalidSegment("userHelpers.ts"), "userHelpers");
   });
 });
+
+describe("feature screens use shared components and tokens (UI-3)", () => {
+  const rule = "86k/ui-tokens";
+  const screen = (body) => `/** Example screen. */\nexport function Example() {\n  return ${body};\n}\n`;
+
+  it("reports raw controls, literal and palette colours and arbitrary values in features and app", async () => {
+    const cases = [
+      '<button type="button">Save</button>',
+      '<div className="bg-blue-500">x</div>',
+      '<div className="hover:text-red-600/50">x</div>',
+      "<div className={`w-[13px] ${'p-2'}`}>x</div>",
+      '<div style={{ color: "#ff0000" }}>x</div>',
+      '<div className={cn("p-2", "border-[rgb(0,0,0)]")}>x</div>',
+    ];
+    for (const body of cases) {
+      const ids = await ruleIds(layers.page, screen(body));
+      assert.ok(ids.includes(rule), `${body}: ${ids.join()}`);
+    }
+    assert.ok((await ruleIds("apps/web/src/app/App.tsx", screen('<input aria-label="x" />'))).includes(rule));
+  });
+
+  it("accepts token utilities, shared components, shared/ui itself and tests", async () => {
+    const tokens = screen('<Button className="bg-surface text-ink border-border-input bg-brand p-4">Save</Button>');
+    assert.deepEqual((await ruleIds(layers.page, tokens)).filter((id) => id === rule), []);
+    const raw = screen('<button type="button" className="bg-blue-500">Save</button>');
+    assert.deepEqual((await ruleIds("apps/web/src/shared/ui/Button.tsx", raw)).filter((id) => id === rule), []);
+    assert.deepEqual((await ruleIds("apps/web/src/features/notes/ExamplePage.test.tsx", raw)).filter((id) => id === rule), []);
+  });
+});
+
+describe("reuse (CPX-8)", () => {
+  it("reports identical function bodies", async () => {
+    const body = "  const total = items.reduce((sum, item) => sum + item, 0);\n  const average = total / items.length;\n  return Math.round(average * 100) / 100;\n";
+    const code = `/** A. */\nexport function first(items: number[]) {\n${body}}\n/** B. */\nexport function second(items: number[]) {\n${body}}\n`;
+    assert.ok((await ruleIds(layers.sharedLib, code)).includes("sonarjs/no-identical-functions"));
+  });
+});

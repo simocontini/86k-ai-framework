@@ -1,4 +1,9 @@
 {
   "description": "React web app with Vite, React Router, Tailwind v4 and shadcn/ui primitives themed with the 86k design tokens (apps/web).",
-  "removable": { "reference": ["apps/web/src/features/home/"] }
+  "removable": {
+    "reference": [
+      "apps/web/src/features/home/",
+      "docs/features/home.md"
+    ]
+  }
 }
