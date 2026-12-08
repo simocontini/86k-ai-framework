@@ -31,6 +31,7 @@ A MUST enforced only by `review` is a candidate for automation: open an issue.
 | [core/11-database.md](core/11-database.md) | `DB` | Versioned migrations, expand/contract, data access |
 | [core/12-error-handling.md](core/12-error-handling.md) | `ERR` | Errors, logging, observability |
 | [core/13-infrastructure.md](core/13-infrastructure.md) | `INF` | Dev environments, platform choice, infrastructure as code |
+| [core/14-ui.md](core/14-ui.md) | `UI` | Design system, tokens and reuse of shared components |
 
 ## Profiles (stack-specific)
 

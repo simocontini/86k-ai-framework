@@ -1,6 +1,6 @@
 /**
- * Check `project` (standard DOC-12): `.framework/project.json`, when present, follows the
- * schema and points to files that exist.
+ * Check `project` (standard DOC-12): `.framework/project.json` follows the schema and points
+ * to files that exist. A missing file fails only when `project.required` is true (the starter sets it).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -16,8 +16,8 @@ import { createResult } from "./result.mjs";
 function missingDesignFiles(cwd, settings) {
   return ["logo", "source"]
     .map((key) => [key, settings.design?.[key]])
-    .filter(([, file]) => typeof file === "string" && !fs.existsSync(path.join(cwd, file)))
-    .map(([key, file]) => `design.${key} points to '${file}', which does not exist.`);
+    .filter(([, file]) => typeof file === "string" && !fs.statSync(path.join(cwd, file), { throwIfNoEntry: false })?.isFile())
+    .map(([key, file]) => `design.${key} points to '${file}', which is not a file in the project.`);
 }
 
 /**
@@ -35,14 +35,16 @@ function parseProjectFile(file) {
 
 /**
  * Runs the project check.
- * @param {{ cwd: string }} context
+ * @param {{ cwd: string, config?: { project?: { required?: boolean } } }} context
  * @returns {import("./result.mjs").CheckResult}
  */
-export function checkProject({ cwd }) {
+export function checkProject({ cwd, config }) {
   const result = createResult("project");
   const file = path.join(cwd, PROJECT_FILE);
   if (!fs.existsSync(file)) {
-    result.notes.push(`${PROJECT_FILE} not found: products started from the 86k starter create it with the bootstrap-mvp skill.`);
+    const message = `${PROJECT_FILE} not found: run the bootstrap-mvp skill to create it.`;
+    if (config?.project?.required) result.errors.push(message);
+    else result.notes.push(message);
     return result;
   }
   const { settings, error } = parseProjectFile(file);

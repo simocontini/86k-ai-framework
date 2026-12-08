@@ -91,12 +91,15 @@ function yesNoFlag(value) {
 }
 
 /**
- * Reads an optional string flag.
- * @param {string | boolean | undefined} value flag value
+ * Reads an optional string flag and rejects a flag given without a value.
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @param {string} name flag name
  * @returns {string | undefined}
  */
-function stringFlag(value) {
-  return typeof value === "string" ? value : undefined;
+function stringFlag(flags, name) {
+  const value = flags[name];
+  if (value === true) throw new Error(`--${name} needs a value.`);
+  return value;
 }
 
 /**
@@ -107,14 +110,14 @@ function stringFlag(value) {
  */
 function runBootstrap(cwd, flags) {
   const answers = {
-    name: stringFlag(flags.name),
-    summary: stringFlag(flags.summary),
-    design: stringFlag(flags.design),
-    accent: stringFlag(flags.accent),
-    logo: stringFlag(flags.logo),
+    name: stringFlag(flags, "name"),
+    summary: stringFlag(flags, "summary"),
+    design: stringFlag(flags, "design"),
+    accent: stringFlag(flags, "accent"),
+    logo: stringFlag(flags, "logo"),
     assistant: yesNoFlag(flags.assistant),
-    locale: stringFlag(flags.locale),
-    source: stringFlag(flags.source),
+    locale: stringFlag(flags, "locale"),
+    source: stringFlag(flags, "source"),
     force: Boolean(flags.force),
   };
   const dryRun = Boolean(flags["dry-run"]);

@@ -141,6 +141,18 @@ describe("86k bootstrap", () => {
     const run = spawnSync(process.execPath, [BIN, "bootstrap", "--name", "Demo", "--summary", "Demo.", "--assistant", "maybe"], { cwd: dir, encoding: "utf8" });
     assert.equal(run.status, 2);
     assert.match(run.stderr, /--assistant takes yes or no/);
+    const empty = spawnSync(process.execPath, [BIN, "bootstrap", "--name", "Demo", "--summary", "Demo.", "--design", "--locale", "en"], { cwd: dir, encoding: "utf8" });
+    assert.equal(empty.status, 2);
+    assert.match(empty.stderr, /--design needs a value/);
+    assert.equal(readProjectSettings(dir), null);
+  });
+
+  it("replaces a malformed project file with --force", () => {
+    const dir = createProject();
+    writeProjectFile(dir, "{ broken");
+    assert.throws(() => bootstrapProject(dir, ANSWERS, { now: NOW }), SyntaxError);
+    bootstrapProject(dir, { ...ANSWERS, force: true }, { now: NOW });
+    assert.equal(readProjectSettings(dir).product.name, "Demo console");
   });
 });
 
@@ -149,6 +161,11 @@ describe("86k-check project", () => {
     const result = checkProject({ cwd: createProject() });
     assert.deepEqual(result.errors, []);
     assert.match(result.notes[0], /bootstrap-mvp/);
+  });
+
+  it("fails on a missing file when the project requires it", () => {
+    const result = checkProject({ cwd: createProject(), config: { project: { required: true } } });
+    assert.match(result.errors[0], /not found/);
   });
 
   it("passes for a bootstrapped project", () => {
@@ -166,5 +183,7 @@ describe("86k-check project", () => {
     const settings = buildProjectSettings({ ...ANSWERS, logo: "design/logo.svg" }, { version: "1.2.3", now: NOW });
     writeProjectFile(dir, JSON.stringify(settings));
     assert.match(checkProject({ cwd: dir }).errors.join("\n"), /design\.logo points to 'design\/logo\.svg'/);
+    fs.mkdirSync(path.join(dir, "design/logo.svg"), { recursive: true });
+    assert.match(checkProject({ cwd: dir }).errors.join("\n"), /is not a file/);
   });
 });

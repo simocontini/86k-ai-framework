@@ -14,7 +14,7 @@ Documentation is part of the feature, not a follow-up.
 | DOC-9 | Framework files installed by `86k init` (`.framework/standards|methodology|templates|tooling`, `.agents/skills`, `.claude/skills`, generated adapters) are managed: never edit them in the project; change the framework and run `86k sync`. | `86k-check adapters` + 86k-guard hook |
 | DOC-8 | Language: rules, ADRs and code comments in English; user guides MAY be bilingual (`*.en.md`, `*.it.md`). Both versions change in the same PR. | review |
 | DOC-11 | `AGENTS.md` is the canonical agent entry point. Framework instruction adapters only refer to that file. | `86k-check adapters` |
-| DOC-12 | A product started from the 86k starter records its product summary and design choices (design system, brand accent, logo, assistant, interface language) in `.framework/project.json`, created by `86k bootstrap`. Agents read it before product or UI work and change it only through a reviewed PR. | `86k-check project` |
+| DOC-12 | A product started from the 86k starter records its product summary and design choices (design system, brand accent, logo, assistant, interface language) in `.framework/project.json`, created by `86k bootstrap`. Agents read it before product or UI work and change it only through a reviewed PR. | `86k-check project` validates the file; a missing file fails when `project.required` is true in `.framework/config.json` (set in the starter) |
 | DOC-10 | Rule IDs cited in code or documentation MUST be declared in the core standards. | `86k-check rule-ids` |
 
 ## Minimum documentation set of a project

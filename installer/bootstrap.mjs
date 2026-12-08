@@ -5,8 +5,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { approveBlueprintDependencies } from "./approvals.mjs";
+import { applyBrand } from "./brand.mjs";
 import { readText } from "./files.mjs";
-import { BLUEPRINTS, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
+import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
 
 /** Package name of the starter template repository; the bootstrap renames it after the product. */
@@ -14,8 +16,8 @@ export const STARTER_NAME = "86k-mvp-starter";
 
 /** Blueprints applied for each design system choice. Entries missing from this framework version are skipped. */
 export const DESIGN_BLUEPRINTS = {
-  "86k-admin-ui": [],
-  custom: [],
+  "86k-admin-ui": ["web-vite-shadcn"],
+  custom: ["web-vite-shadcn"],
 };
 
 /**
@@ -91,14 +93,18 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
 export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, now = new Date() } = {}) {
-  if (isBootstrapped(readProjectSettings(projectRoot)) && !answers.force) {
+  if (!answers.force && isBootstrapped(readProjectSettings(projectRoot))) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
   const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
   const renamed = renameStarter(projectRoot, settings.product.name, dryRun);
-  const log = installForBootstrap(projectRoot, blueprintsForDesign(settings.design.system), { tools, dryRun });
+  const blueprints = blueprintsForDesign(settings.design.system);
+  const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
+  const date = now.toISOString().slice(0, 10);
+  const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
+  const brand = applyBrand(projectRoot, settings.design.accent, dryRun);
   if (!dryRun) writeProjectSettings(projectRoot, settings);
-  return { settings, log: [...renamed, ...log, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
+  return { settings, log: [...renamed, ...log, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }

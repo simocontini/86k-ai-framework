@@ -13,6 +13,7 @@ import { CANONICAL_FILES, MAPPED_FILES } from "./workspace-layers.mjs";
  * @property {string[]} [httpFrameworks] HTTP server packages allowed only in routes/middlewares/app wiring
  * @property {string[]} [apiClientModules] data-fetching packages allowed only in hooks
  * @property {string[]} [uiModules] UI framework packages forbidden in domain code
+ * @property {string[]} [uiPrimitiveModules] headless primitive packages allowed only in shared/ui
  */
 
 export const DEFAULT_LAYER_OPTIONS = {
@@ -20,6 +21,7 @@ export const DEFAULT_LAYER_OPTIONS = {
   httpFrameworks: ["express", "fastify", "koa", "hono", "@nestjs/core", "@nestjs/common"],
   apiClientModules: ["@tanstack/react-query", "axios", "swr", "ky"],
   uiModules: ["react", "react-dom", "vue", "svelte", "@angular/core"],
+  uiPrimitiveModules: ["radix-ui", "@radix-ui", "@base-ui-components/react", "@base-ui/react", "react-aria-components"],
 };
 
 const BROWSER_AND_IO_GLOBALS = ["window", "document", "localStorage", "sessionStorage", "fetch", "process", "navigator"];
@@ -69,6 +71,8 @@ function externalRestrictions(options) {
     noApiClientFolder: restrict("(?:^|/)(?:api-client|shared/api)(?:/|$)|^@[^/]+/api-client", "Data fetching belongs in hooks/", true),
     noUi: restrict(modulesRegex(options.uiModules), "Domain code must not depend on a UI framework"),
     noNodeIo: restrict("^(?:node:)?(?:fs|fs/promises|http|https|net|child_process)$", "Domain code must not perform I/O"),
+    noPrimitiveModules: restrict(modulesRegex(options.uiPrimitiveModules), "UI primitives are wrapped in shared/ui; import the shared component instead (UI-1)"),
+    noPrimitiveFolder: restrict("(?:^|/)shared/ui/primitives(?:/|$)", "shadcn primitives are internal to shared/ui; import the shared component instead (UI-1)", true),
   };
 }
 
@@ -160,8 +164,9 @@ function guardLayers(files, patterns, globals = []) {
  * @returns {import("eslint").Linter.Config[]}
  */
 function canonicalLayerBoundaries(guards) {
-  const { noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo } = guards;
+  const { noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo, noPrimitiveModules, noPrimitiveFolder } = guards;
   const pure = [noData, noHttp, noApiClient, noApiClientFolder, noUi, noNodeIo];
+  const noPrimitives = [noPrimitiveModules, noPrimitiveFolder];
   const pureGlobals = BROWSER_AND_IO_GLOBALS.map((name) => ({ name, message: "Pass this value as a parameter in pure code (ARC-1)." }));
   const uiGlobals = [{ name: "fetch", message: "Fetch data in hooks through shared/api (ARC-5)." }];
   return [
@@ -169,11 +174,12 @@ function canonicalLayerBoundaries(guards) {
     guardLayers([`${API}/{routes,middleware,middlewares}/**`], [noData]),
     guardLayers([`${API}/{services,config}/**`], [noData, noHttp]),
     guardLayers([`${API}/repositories/**`], [noHttp]),
-    guardLayers([`${WEB}/app/**`, `${WEB}/features/*/hooks/**`, `${WEB}/shared/api/**`], [noData, noHttp]),
+    guardLayers([`${WEB}/app/**`, `${WEB}/features/*/hooks/**`, `${WEB}/shared/api/**`], [noData, noHttp, ...noPrimitives]),
     guardLayers([
-      `${WEB}/features/*/components/**`, `${WEB}/features/*/{*Page,page}.{tsx,jsx,ts,js}`, `${WEB}/shared/ui/**`,
-    ], [noData, noHttp, noApiClient, noApiClientFolder], uiGlobals),
-    guardLayers([`${API}/domain/**`, `${WEB}/features/*/domain/**`, `${WEB}/shared/lib/**`, "**/packages/domain-shared/**"], pure, pureGlobals),
+      `${WEB}/features/*/components/**`, `${WEB}/features/*/{*Page,page}.{tsx,jsx,ts,js}`,
+    ], [noData, noHttp, noApiClient, noApiClientFolder, ...noPrimitives], uiGlobals),
+    guardLayers([`${WEB}/shared/ui/**`], [noData, noHttp, noApiClient, noApiClientFolder], uiGlobals),
+    guardLayers([`${API}/domain/**`, `${WEB}/features/*/domain/**`, `${WEB}/shared/lib/**`, "**/packages/domain-shared/**"], [...pure, ...noPrimitives], pureGlobals),
   ];
 }
 

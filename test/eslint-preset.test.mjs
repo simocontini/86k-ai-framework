@@ -244,6 +244,49 @@ export function NoteRow(props: { note: Note; queryKey: QueryKey }) { return prop
   });
 });
 
+describe("UI primitives (UI-1)", () => {
+  const restricted = "@typescript-eslint/no-restricted-imports";
+  const code = 'import { Slot } from "radix-ui";\nimport { Button } from "../../../shared/ui/primitives/button.tsx";\nexport function Example() { return [Slot, Button]; }\n';
+
+  it("keeps primitives out of features, pages and app wiring", async () => {
+    for (const file of [layers.components, layers.page, "apps/web/src/app/App.tsx", "apps/web/src/features/notes/hooks/useExample.tsx"]) {
+      const ids = await ruleIds(file, code);
+      assert.equal(ids.filter((id) => id === restricted).length, 2, `${file}: ${ids.join()}`);
+    }
+  });
+
+  it("lets shared/ui wrap primitives", async () => {
+    const wrapper = 'import { Slot } from "radix-ui";\nimport { Button } from "./primitives/button.tsx";\nexport function Example() { return [Slot, Button]; }\n';
+    assert.ok(!(await ruleIds("apps/web/src/shared/ui/Example.tsx", wrapper)).includes(restricted));
+  });
+});
+
+describe("typed boolean naming (NAM-3)", () => {
+  it("accepts destructured props named by their contract and rejects other unprefixed booleans", async () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "86k-naming-"));
+    const file = "src/lib/toggle.ts";
+    fs.mkdirSync(path.join(cwd, "src/lib"), { recursive: true });
+    fs.writeFileSync(path.join(cwd, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true }, include: ["src/**/*.ts"] }));
+    fs.writeFileSync(path.join(cwd, file), [
+      "/**",
+      " * Toggles a value.",
+      " * @param props options",
+      " * @returns the result",
+      " */",
+      "export function toggle({ disabled = false, open }: { disabled?: boolean; open: boolean }): boolean {",
+      "  const visible = open && !disabled;",
+      "  return visible;",
+      "}",
+      "",
+    ].join("\n"));
+    const typed = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: createConfig({ typed: true, tsconfigRootDir: cwd }) });
+    const [result] = await typed.lintFiles([file]);
+    const naming = result.messages.filter(({ ruleId }) => ruleId === "@typescript-eslint/naming-convention");
+    assert.equal(naming.length, 1, JSON.stringify(result.messages));
+    assert.match(naming[0].message, /visible/);
+  });
+});
+
 describe("filename-case", () => {
   it("accepts kebab-case, dotted suffixes and PascalCase components", () => {
     for (const name of ["user-service.ts", "user.service.test.ts", "NoteList.tsx", "vite.config.ts", "index.tsx", "useNotesPage.ts", "AppShell.test.ts"]) {

@@ -17,7 +17,10 @@ skill `bootstrap-mvp`. La skill chiede:
    il colore del brand, il logo, se il prodotto ha un assistente IA e la lingua
    dell'interfaccia.
 
-Poi esegue il comando deterministico e registra le risposte (DOC-12):
+Poi esegue il comando deterministico. Il comando rinomina il progetto, installa
+l'app web `web-vite-shadcn` (React, Vite, Tailwind v4, primitive shadcn/ui sui
+token 86k), applica il colore del brand, pre-approva le dipendenze esatte del
+blueprint e registra le risposte (DOC-12):
 
 ```sh
 pnpm exec 86k bootstrap --name "Acme console" --summary "Back office per gli operatori Acme" \
@@ -34,7 +37,8 @@ pnpm exec 86k bootstrap --name "Acme console" --summary "Back office per gli ope
 | `--tools`, `--dry-run`, `--force` | come per `86k init`; `--force` sostituisce un file di progetto esistente | |
 
 `86k status` avvisa finché il file di progetto manca, e `86k-check project`
-fallisce quando il file non rispetta lo schema o punta a file inesistenti.
+fallisce quando il file non rispetta lo schema o punta a file inesistenti. Nella starter `project.required` vale
+true in `.framework/config.json`, quindi il controllo fallisce anche finché il file manca.
 Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente.
 
 ## 1. Installare il pacchetto
@@ -187,6 +191,7 @@ pnpm exec 86k add iac-adr                                 # su un progetto già 
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con Compose e client PostgreSQL), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml` valida gli esempi di risposta OpenAPI, verifica il codice generato, applica le migrazioni e richiede zero file pendenti al secondo passaggio | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
+| `web-vite-shadcn` | `apps/web`: React, Vite, React Router, Tailwind v4, primitive shadcn/ui in `shared/ui/primitives`, token 86k e personalizzazione del brand, Vitest con LCOV nella radice. Applicato da `86k bootstrap`. | UI-1, UI-2, ARC-5, TST-1 |
 
 I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
 Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante

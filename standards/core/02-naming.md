@@ -19,7 +19,7 @@ keep the original word; record each such term once in the project glossary
 |---|---|---|
 | NAM-1 | Variables and functions: `camelCase`. Types, interfaces, classes, enums, React components: `PascalCase`. Module-level constants: `UPPER_SNAKE_CASE`. | eslint `naming-convention` |
 | NAM-2 | Functions start with a verb that states the effect: `get`/`find`/`list` (read, `find` may return nothing), `create`/`update`/`delete` (write), `calculate`/`compute` (pure computation), `parse`/`format`/`to<X>` (conversion), `validate`/`assert` (check), `build`/`make` (construct), `handle<Event>` (event handlers), `use<Thing>` (React hooks). | review |
-| NAM-3 | Booleans start with `is`, `has`, `can`, `should`, `was`, `will`, `did`, `needs` or `allows`: `isActive`, `hasNotes`. | eslint (typed mode) |
+| NAM-3 | Booleans start with `is`, `has`, `can`, `should`, `was`, `will`, `did`, `needs` or `allows`: `isActive`, `hasNotes`. Destructured parameters and variables keep the names of the contract they unpack, such as component props that follow DOM and React conventions (`disabled`, `open`, `asChild`). | eslint (typed mode) |
 | NAM-4 | Names state meaning **and unit or scale** when ambiguous: `fileSizeBytes`, `timeoutMs`, `completionPercent` (0–100), `completionRatio` (0–1). | review |
 | NAM-5 | No abbreviations except universal ones (`id`, `url`, `api`, `db`, `i18n`) and domain acronyms listed in the glossary. No single-letter names except `i/j` loop indexes and `_` for ignored values. | review |
 | NAM-6 | Collections are plural (`notes`), maps say what they map (`notesById`). | review |
