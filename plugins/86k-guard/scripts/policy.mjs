@@ -62,7 +62,7 @@ export function decideEdit({ filePath, texts }) {
   const file = filePath.split("\\").join("/");
   const added = texts.join("\n");
   if (SECRET_FILE.test(file)) return { decision: "deny", reason: "Env and key files must not be written by agents (SEC-3, SEC-A4)." };
-  if (MANAGED_PATHS.test(file)) return { decision: "deny", reason: "This file is managed by the framework: change it upstream in 86k-ai-framework, then run '86k sync'." };
+  if (MANAGED_PATHS.test(file)) return { decision: "deny", reason: "This file is managed by the framework: change it upstream in the framework repository (simocontini/Keel), then run '86k sync'." };
   if (DISABLE_DIRECTIVE.test(added)) return { decision: "deny", reason: "Do not disable lint or type checks (SEC-A3, CPX). Fix the cause; exceptions are configured by a human in eslint.config.mjs with an ADR." };
   if (TEST_FILE.test(file) && SKIPPED_TEST.test(added)) return { decision: "deny", reason: "Do not skip, focus or stub tests (TST-7)." };
   if (GATE_CONFIG.test(file)) return { decision: "ask", reason: "This file configures the framework gates: a human must approve the change." };

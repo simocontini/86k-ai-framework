@@ -3,7 +3,7 @@
 ## 0. Start a new product from the starter
 
 For a new product (MVP), do not install the framework by hand and do not build
-in this repository. On GitHub open the private `86k-mvp-starter` repository,
+in this repository. On GitHub open the `Keel-starter` repository,
 choose **Use this template**, name the new repository after the product, and
 open it in your coding agent (Claude Code, Codex, Cursor or Replit Agent).
 
@@ -53,14 +53,14 @@ fetches it over HTTPS with no SSH key, deploy key or CI secret. Install the
 framework with ESLint 9 and TypeScript 5.9 from the project root.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 To try an unreleased revision, pin the same URL to the full commit SHA of a
 framework revision you can fetch. Replace `FULL_COMMIT_SHA` in the command.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 The lockfile records the commit behind the tag, so `pnpm install --frozen-lockfile`
@@ -114,7 +114,7 @@ path-scoped exception in `eslint.config.mjs` backed by an ADR with an expiry dat
 
 ## 5. Upgrade
 ```
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
 pnpm exec 86k sync        # rewrites managed files; owned files untouched
 pnpm exec 86k status
 ```

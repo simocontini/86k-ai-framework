@@ -5,6 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Changed
+- The repositories are renamed: the framework is `simocontini/Keel` and the starter template is `Keel-starter`. Install commands, the `package.json` template, the Claude Code marketplace source (`FRAMEWORK_REPO`), the guard plugin message and the guides use the new names. The starter's package name stays `86k-mvp-starter`, which `86k bootstrap` still recognises. GitHub redirects the old URLs.
+
 ### Added
 - The starter's own template repository can keep CI green before the bootstrap. `86k-check project` accepts a missing `.framework/project.json` when `FRAMEWORK_TEMPLATE_REPOSITORY` is `true`, and `ci-policy` accepts that variable only as `${{ github.event.repository.is_template }}`, so products created from the template still need the file (DOC-12). `86k bootstrap` removes the starter's placeholder `test` script (`STARTER_TEST_SCRIPT`) so the web blueprint installs the real one.
 
