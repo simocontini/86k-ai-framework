@@ -1,0 +1,25 @@
+<!-- @dsCard group="Overlay" height=520 subtitle="Pannello laterale per modificare o vedere un record" -->
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Drawer — anteprima</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div id="root">
+<div class="k-overlay k-overlay--drawer" style="height:520px">
+  <aside class="k-drawer" role="dialog" aria-modal="true" aria-labelledby="drt">
+    <div class="k-drawer__head"><div><h2 class="k-drawer__title" id="drt">Modifica utente</h2><p class="k-drawer__sub">Anna Neri · <span class="k-mono">usr_01HZY0C5</span></p></div><button class="k-icon-btn" aria-label="Chiudi"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="k-drawer__body"><div class="k-form">
+      <div class="k-field"><label class="k-field__label" for="d1">Nome completo</label><input class="k-input" id="d1" value="Anna Neri"></div>
+      <div class="k-field"><label class="k-field__label" for="d2">Email</label><input class="k-input" id="d2" value="anna.neri@esempio.it"></div>
+      <div class="k-field"><label class="k-field__label" for="d3">Ruolo</label><select class="k-select" id="d3"><option>Seleziona un ruolo</option><option>Amministratore</option><option>Editor</option><option>Lettore</option></select><span class="k-field__help">Senza ruolo l'utente non può accedere.</span></div>
+      <div class="k-setting" style="border:0;padding:0"><div class="k-choice__text"><span style="font-weight:500;font-size:13.5px">Account sospeso</span><span class="k-choice__help">Blocca l'accesso senza eliminare i dati.</span></div><input class="k-switch" type="checkbox" role="switch" aria-label="Account sospeso" checked></div>
+    </div></div>
+    <div class="k-drawer__foot"><button class="k-btn k-btn--ghost k-btn--sm">Annulla</button><button class="k-btn k-btn--primary k-btn--sm">Salva modifiche</button></div>
+  </aside>
+</div>
+</div>
+</body>
+</html>

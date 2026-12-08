@@ -1,0 +1,27 @@
+<!-- @dsCard group="Form" height=330 subtitle="Input, select, textarea con etichetta, aiuto ed errore" -->
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>FormField — anteprima</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div id="root">
+<div class="k-stage k-stage--col">
+<form class="k-form" onsubmit="return false">
+  <div class="k-form__row">
+    <div class="k-field"><label class="k-field__label" for="fn">Nome</label><input class="k-input" id="fn" value="Giulia"></div>
+    <div class="k-field"><label class="k-field__label" for="ln">Cognome</label><input class="k-input" id="ln" value="Verdi"></div>
+  </div>
+  <div class="k-field is-invalid"><label class="k-field__label" for="em">Email</label><input class="k-input" id="em" value="giulia.verdi@" aria-invalid="true" aria-describedby="em-err"><span class="k-field__error" id="em-err"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> Inserisci un'email nel formato nome@esempio.it</span></div>
+  <div class="k-form__row">
+    <div class="k-field"><label class="k-field__label" for="ro">Ruolo</label><select class="k-select" id="ro"><option>Editor</option><option>Amministratore</option><option>Lettore</option></select><span class="k-field__help">Decide cosa può vedere e modificare.</span></div>
+    <div class="k-field"><label class="k-field__label" for="ex">ID esterno <span class="k-field__opt">(facoltativo)</span></label><input class="k-input k-input--mono" id="ex" placeholder="EXT-000123"></div>
+  </div>
+  <div class="k-form__actions"><button class="k-btn k-btn--ghost k-btn--sm" type="button">Annulla</button><button class="k-btn k-btn--primary k-btn--sm" type="submit">Salva utente</button></div>
+</form>
+</div>
+</div>
+</body>
+</html>

@@ -39,7 +39,7 @@ pnpm exec 86k bootstrap --name "<product name>" --summary "<one sentence>" \
 # logo provided:          --logo design/logo.svg
 ```
 
-The command installs the framework layout and the web app (`web-vite-shadcn`), applies the brand colour, approves the blueprint's dependencies, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
+The command installs the framework layout and the web app (`web-vite-shadcn`); with `86k-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
 
 ## 5. Record
 1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
@@ -52,4 +52,4 @@ The command installs the framework layout and the web app (`web-vite-shadcn`), a
 
 ## 7. Hand over
 1. Commit on a branch (`chore: bootstrap <product>`) and open a PR for human review.
-2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature.
+2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature. With `86k-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.

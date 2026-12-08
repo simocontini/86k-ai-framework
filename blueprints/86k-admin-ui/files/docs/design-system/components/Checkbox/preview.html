@@ -1,0 +1,25 @@
+<!-- @dsCard group="Form" height=170 subtitle="Casella, gruppo radio, stato indeterminato" -->
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Checkbox — anteprima</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div id="root">
+<div class="k-stage k-stage--top" style="gap:48px">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <label class="k-choice"><input class="k-check" type="checkbox" checked><span>Invia email di benvenuto</span></label>
+    <label class="k-choice"><input class="k-check" type="checkbox" id="ind"><span>Seleziona tutti (2 di 4)</span></label>
+    <label class="k-choice"><input class="k-check" type="checkbox" disabled><span class="k-muted">Richiedi SSO (piano Enterprise)</span></label>
+  </div>
+  <fieldset class="k-fieldset"><legend>Visibilità</legend>
+    <label class="k-choice"><input class="k-radio" type="radio" name="v" checked><span class="k-choice__text">Privata<span class="k-choice__help">Solo i membri invitati</span></span></label>
+    <label class="k-choice"><input class="k-radio" type="radio" name="v"><span class="k-choice__text">Organizzazione<span class="k-choice__help">Tutti i membri di Acme</span></span></label>
+  </fieldset>
+  <script>document.getElementById('ind').indeterminate = true;</script>
+</div>
+</div>
+</body>
+</html>

@@ -57,3 +57,22 @@ export function applyBrand(projectRoot, accent, dryRun) {
   if (!dryRun) fs.writeFileSync(target, content);
   return [{ path: BRAND_FILE, action: "updated" }];
 }
+
+export const INDEX_FILE = "apps/web/index.html";
+
+/**
+ * Sets the document language of the web app from the interface locale, so components pick their copy.
+ * @param {string} projectRoot project root
+ * @param {string} locale design.locale (it-tu, it-lei or en)
+ * @param {boolean} dryRun report without writing
+ * @returns {{ path: string, action: string }[]}
+ */
+export function applyLanguage(projectRoot, locale, dryRun) {
+  const target = path.join(projectRoot, INDEX_FILE);
+  if (!fs.existsSync(target)) return [];
+  const current = fs.readFileSync(target, "utf8");
+  const content = current.replace(/<html lang="[^"]*"/, `<html lang="${locale.slice(0, 2)}"`);
+  if (current === content) return [];
+  if (!dryRun) fs.writeFileSync(target, content);
+  return [{ path: INDEX_FILE, action: "updated" }];
+}
