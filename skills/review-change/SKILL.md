@@ -26,7 +26,7 @@ Commit everything the PR will contain first, new files included, and check that 
 - **Dependencies** (DEP): no unapproved new package.
 
 ## 3. Security
-Run `security-review` for class M and L changes, and whenever the diff touches input, authorization, secrets, uploads, logging or AI calls.
+Run `security-review` with the same `<base>` for class M and L changes, and whenever the diff touches input, authorization, secrets, uploads, logging or AI calls.
 
 ## 4. Fix and recheck
 Fix high and medium findings now, each with its test when it changes behaviour (`tdd`; a bug found here goes through `debug-systematically`). List low findings you leave in the PR. Then run `update-docs` and commit. Review the fix and documentation commit again from step 1 with the same base (only its new changes need fresh findings), fixing and committing until a pass finds no high or medium finding, and run the final `verify-done` on that commit before opening the PR with the findings table in the evidence.
