@@ -106,9 +106,10 @@ export function checkSpecs({ cwd, base, config }) {
   const commits = features.size > 0 ? commitFiles(base, cwd) : [];
   const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, name, files, specsDir, commits, changed })).filter((error) => error !== null);
   const waiver = featureErrors.length > 0 ? findSpecWaiver(commitMessages(base, cwd)) : null;
-  result.errors.push(...specErrors);
+  const errors = new Set(specErrors);
   if (waiver !== null) result.notes.push(`Feature specs waived by commit trailer: ${waiver}`);
-  else result.errors.push(...featureErrors);
+  else featureErrors.forEach((error) => errors.add(error));
+  result.errors.push(...errors);
   if (result.errors.length === 0) result.notes.push(features.size === 0 ? "No feature code changed." : `${features.size} feature(s) checked against ${specsDir}/: ${[...features.keys()].join(", ")}.`);
   return result;
 }

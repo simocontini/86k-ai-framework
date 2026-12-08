@@ -20,6 +20,15 @@ Una nota ha un `id`, un `tenantId` e un titolo. Il pacchetto `domain-shared` rim
 | Componente | `apps/web/src/features/notes/components/NoteList.tsx` | ARC-5 |
 | Pagina | `apps/web/src/features/notes/NotesPage.tsx` | ARC-6, ARC-7 |
 
+## Criteri di accettazione
+
+- Dato un titolo con spazi iniziali o finali, quando la nota viene salvata, allora il titolo salvato è senza spazi.
+- Dato un titolo vuoto, quando un editor crea una nota, allora l'API risponde 400 con un errore sul campo.
+- Dato un lettore del tenant, quando elenca le note, allora vede solo le note di quel tenant.
+- Dato un lettore, quando prova a creare una nota, allora l'API risponde 403.
+- Dato un ID di nota che non esiste nel tenant, quando viene letto, allora l'API risponde 404.
+- Date più note di una pagina, quando l'utente sceglie "Load more notes", allora viene richiesta la pagina successiva.
+
 ## Operazioni e permessi
 
 Il percorso della collezione è `/api/tenants/{tenantId}/notes`. Aggiungi `/{noteId}` per accedere a una singola nota. Ogni ruolo può operare solo nei tenant elencati nella sessione.
