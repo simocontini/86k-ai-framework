@@ -7,7 +7,7 @@ description: Update dependencies safely, one package at a time, with its changel
 
 Rules: `standards/core/08-dependencies.md` (DEP-1…DEP-6), `07-security.md`.
 
-The commands use pnpm. A project adopted on npm or Yarn (`adopt-keel`) uses its own manager and lockfile instead: `npm outdated`, `npm audit`, `npm install <package>@<target>`, `npm ls <package>` and `overrides` in `package.json` (Yarn: `yarn outdated`, `yarn npm audit`, `yarn up`, `yarn why`, `resolutions`), then commits its own lockfile.
+The commands use pnpm. A project adopted on npm or Yarn (`adopt-keel`) uses its own manager and lockfile instead: `npm outdated`, `npm audit`, `npm install <package>@<target>`, `npm ls <package>` and `overrides` in `package.json` (Yarn 1: `yarn outdated`, `yarn audit`, `yarn upgrade`, `yarn why`, `resolutions`; Yarn 2 and later: `yarn upgrade-interactive` to list updates, `yarn npm audit --all --recursive`, `yarn up`, `yarn why`, `resolutions`), then commits its own lockfile.
 
 One package (or one set that must move together, like `react` and `react-dom`) per commit; a major version is its own PR (DEP-5). Never add a new package here: that needs the user's approval first (SEC-A2, DEP-2).
 
