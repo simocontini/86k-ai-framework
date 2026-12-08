@@ -5,11 +5,11 @@
  *   managed  — owned by the framework, rewritten by `86k sync`, hash-checked by `86k-check adapters`
  *   owned    — created once from a template, then owned by the project (never overwritten without --force)
  *   json     — JSON keys merged into an existing file (e.g. .claude/settings.json)
- *   pointer  — a first line ensured at the top of a file the project owns (e.g. replit.md)
+ *   adapter  — instruction pointer, replaced only when the previous installed content is intact
  */
 import fs from "node:fs";
 import path from "node:path";
-import { claudeSettingsFragment, copilotInstructions, cursorRule, REPLIT_POINTER, skillDirsFor } from "./adapters.mjs";
+import { claudeSettingsFragment, instructionEntries, skillDirsFor } from "./adapters.mjs";
 import { listFiles, readText } from "./files.mjs";
 
 const PATH_REWRITES = [
@@ -77,10 +77,10 @@ function skillEntries(frameworkRoot, tools) {
 
 /**
  * Files created once from templates (owned by the project afterwards).
- * @param {{ frameworkRoot: string, tools: string[], gates: boolean, values: Record<string, string> }} context
+ * @param {{ frameworkRoot: string, gates: boolean, values: Record<string, string> }} context
  * @returns {{ kind: "owned", path: string, content: string }[]}
  */
-function ownedEntries({ frameworkRoot, tools, gates, values }) {
+function ownedEntries({ frameworkRoot, gates, values }) {
   const template = (file) => render(fs.readFileSync(path.join(frameworkRoot, "templates", file), "utf8"), values);
   const entries = [
     ["AGENTS.md", "AGENTS.md"],
@@ -88,7 +88,6 @@ function ownedEntries({ frameworkRoot, tools, gates, values }) {
     ["docs/glossary.md", "docs/glossary.md"],
     [".github/pull_request_template.md", "github/pull_request_template.md"],
   ];
-  if (tools.includes("claude")) entries.push(["CLAUDE.md", "CLAUDE.md"]);
   if (gates) {
     entries.push(
       ["eslint.config.mjs", "eslint.config.mjs"],
@@ -133,15 +132,12 @@ function blueprintEntries(frameworkRoot, blueprints, values) {
 
 /**
  * Tool-specific adapters.
- * @param {{ projectRoot: string, tools: string[], agentsMd: string }} context
+ * @param {string[]} tools selected tools
  * @returns {object[]}
  */
-function toolEntries({ tools, agentsMd }) {
-  const entries = [];
+function toolEntries(tools) {
+  const entries = instructionEntries(tools);
   if (tools.includes("claude")) entries.push({ kind: "json", path: ".claude/settings.json", fragment: claudeSettingsFragment() });
-  if (tools.includes("cursor")) entries.push({ kind: "managed", path: ".cursor/rules/86k-framework.mdc", content: cursorRule() });
-  if (tools.includes("copilot")) entries.push({ kind: "managed", path: ".github/copilot-instructions.md", content: copilotInstructions(agentsMd) });
-  if (tools.includes("replit")) entries.push({ kind: "pointer", path: "replit.md", line: REPLIT_POINTER });
   return entries;
 }
 
@@ -166,7 +162,6 @@ export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, b
   const scope = toWorkspaceScope(name);
   const projectName = PACKAGE_NAME.test(name) ? name : scope;
   const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
-  const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, tools, gates, values })];
-  const agentsMd = readText(path.join(projectRoot, "AGENTS.md")) ?? owned.find((entry) => entry.path === "AGENTS.md").content;
-  return [...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries({ projectRoot, tools, agentsMd })];
+  const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, gates, values })];
+  return [...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools)];
 }

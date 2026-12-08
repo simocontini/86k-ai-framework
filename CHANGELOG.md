@@ -8,6 +8,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
+- Root and installed `AGENTS.md` define the eight-step feature procedure. The adapter gate rejects extra instructions or missing pointers.
 - `86k-check rule-ids` validates references to framework rules in code and documentation.
 - A regression test keeps examples and documentation free of product-specific terms.
 - The `consumer-smoke` CI job installs the packed checkout in an empty consumer, applies the TypeScript blueprint, and verifies the regenerated lockfile, typecheck, lint, test suite, OpenAPI examples, migrations, and framework gates.
@@ -15,6 +16,7 @@ Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [No
 - Added the `eslint-disables` gate and a production dependency audit in the distributed workflow.
 
 ### Changed
+- Claude Code, Replit, Cursor and Copilot adapters point to `AGENTS.md`. Codex reads it directly. Sync preserves locally edited adapter content and reports the conflict.
 - The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
 - Blueprint manifests can mark reference files as removable. `86k sync` refreshes managed files without recreating example files. `86k add` applies project files only for the selected blueprints. The migration example exits successfully when the checkout has no migration files.
 - The TypeScript skeleton adds missing root package scripts and settings, reports conflicting keys, and keeps the project's values even with `--force`.

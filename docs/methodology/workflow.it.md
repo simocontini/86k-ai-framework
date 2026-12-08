@@ -3,6 +3,8 @@
 Persone e agenti AI seguono la stessa macchina a stati. Ogni stato si chiude con
 **un risultato verificabile**: uno stato senza il suo risultato non è concluso.
 
+Segui gli otto passi di `AGENTS.md` alla radice del progetto. Scrivi i criteri di accettazione, definisci il contratto OpenAPI e genera gli artefatti prima di scrivere i test che devono fallire. Questa guida dettaglia la classificazione e la revisione.
+
 ## 1. Classificare il compito
 
 | Classe | Esempi | Stati obbligatori |
@@ -25,7 +27,7 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 |---|---|---|---|
 | 0 | Presa in carico | Riformulare la richiesta, scegliere la classe, elencare i dubbi. Gli agenti chiedono prima di assumere qualcosa di irreversibile. | Issue/task con classe e criteri di accettazione (review) |
 | 1 | Analisi | Leggere codice, docs e ADR pertinenti; individuare i livelli coinvolti; trovare test esistenti e funzionalità simili da cui partire. | Piano breve nella descrizione della PR: file, livelli, rischi (review) |
-| 2 | Specifica | Aggiornare prima il contratto: OpenAPI, piano di migrazione, bozza della pagina di funzionalità, ADR per la classe L. | Diff su `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, controlli CI sul contratto) |
+| 2 | Specifica | Scrivere la specifica, poi aggiornare OpenAPI e rigenerare gli artefatti. Includere il piano di migrazione e l’ADR dove applicabili. | Diff su `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, controlli CI sul contratto) |
 | 3 | Test prima | Scrivere test che esprimono i criteri di accettazione e che ora falliscono. Bug: un test che lo riproduce. Refactoring: test di caratterizzazione. | Test che falliscono, committati prima dell'implementazione (review dell'ordine dei commit) |
 | 4 | Implementazione | La modifica più piccola che fa passare i test, rispettando livelli, nomi, complessità e commenti. | Codice (eslint, typecheck) |
 | 5 | Verifica | Eseguire tutto in locale, poi in CI: typecheck, lint, test, freschezza del contratto, `86k-check all`. Mai aggirare un controllo (SEC-A3). | CI verde (ci-policy) |

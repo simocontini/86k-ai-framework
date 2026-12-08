@@ -81,15 +81,17 @@ pnpm exec 86k init --dry-run                         # mostra cosa cambierebbe
 
 | Creato | Tipo |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
+| `AGENTS.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
 | `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | del progetto, solo con i controlli attivi |
 | `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | gestiti: copia delle regole |
 | `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | gestiti: skill |
-| `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` (generato da AGENTS.md) | gestiti: adattatori |
+| `CLAUDE.md`, `replit.md`, `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` | adattatori con il solo rimando, per gli strumenti selezionati |
 | `.claude/settings.json` (chiavi unite), prima riga di `replit.md` | adattatori |
 | `.framework/lock.json` | versione, strumenti e hash dei file gestiti |
 
-Compila in `AGENTS.md` il paragrafo del progetto e le regole specifiche, poi
+Codex legge direttamente `AGENTS.md` alla radice. Gli adattatori degli altri strumenti indirizzano gli agenti allo stesso file. `86k-check adapters` e `86k status` segnalano rimandi mancanti e istruzioni aggiuntive negli adattatori. Durante l'aggiornamento, `86k sync` sostituisce gli adattatori generati rimasti intatti. Se segnala istruzioni locali, spostale in `AGENTS.md` e ripristina il rimando mostrato da `86k status`.
+
+Compila in `AGENTS.md` la sezione del progetto, poi
 sostituisci `@OWNER/tech-leads` in `CODEOWNERS`. Verifica che il progetto disponga
 degli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`,
 `codegen` e `db:migrate`). Il blueprint `ts-fullstack-skeleton` fornisce gli script iniziali.

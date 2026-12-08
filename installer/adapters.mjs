@@ -20,7 +20,7 @@ export const SKILL_DIRS = {
 export const MARKETPLACE_NAME = "86k";
 export const GUARD_PLUGIN = "86k-guard";
 export const FRAMEWORK_REPO = "simocontini/86k-ai-framework";
-export const REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.";
+export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.";
 
 /**
  * Returns the distinct skill directories needed by the selected tools.
@@ -42,22 +42,24 @@ export function cursorRule() {
     "alwaysApply: true",
     "---",
     "",
-    "<!-- Managed by 86k sync: do not edit. -->",
-    "Follow `AGENTS.md` (project constitution). Rules with IDs are in `.framework/standards/`,",
-    "the workflow in `.framework/methodology/workflow.en.md`, procedures in `.agents/skills/`.",
-    "Never disable a lint rule, skip a test or add a dependency without approval.",
+    "Read and follow [AGENTS.md](../../AGENTS.md).",
     "",
   ].join("\n");
 }
 
 /**
- * Content of the Copilot instructions, generated from AGENTS.md so they never drift.
- * @param {string} agentsMd current AGENTS.md text
- * @returns {string}
+ * Instruction adapters for selected tools. Codex loads the root AGENTS.md directly.
+ * @param {string[]} tools selected tool names
+ * @returns {object[]} reference-only files
  */
-export function copilotInstructions(agentsMd) {
-  const header = "<!-- Generated from AGENTS.md by `86k sync`: edit AGENTS.md, then run `86k sync`. -->\n\n";
-  return `${header}${agentsMd.trimEnd()}\n`;
+export function instructionEntries(tools) {
+  const entries = {
+    claude: { path: "CLAUDE.md", content: "@AGENTS.md\n" },
+    cursor: { path: ".cursor/rules/86k-framework.mdc", content: cursorRule() },
+    copilot: { path: ".github/copilot-instructions.md", content: "Read and follow [AGENTS.md](../AGENTS.md).\n" },
+    replit: { path: "replit.md", content: "Read and follow [AGENTS.md](AGENTS.md).\n", legacy: LEGACY_REPLIT_POINTER },
+  };
+  return tools.filter((tool) => Object.hasOwn(entries, tool)).map((tool) => ({ kind: "adapter", ...entries[tool] }));
 }
 
 /**

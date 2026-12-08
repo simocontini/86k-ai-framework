@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { checkAdapters, DEFAULT_CONFIG } from "../checks/index.mjs";
 import { FRAMEWORK_VERSION, install, readLock, verify } from "../installer/index.mjs";
+import { sha256 } from "../installer/files.mjs";
 import { rewriteFrameworkPaths } from "../installer/plan.mjs";
 
 /**
@@ -61,8 +62,9 @@ describe("86k init", () => {
     const settings = JSON.parse(read(dir, ".claude/settings.json"));
     assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });
     assert.equal(settings.enabledPlugins["86k-guard@86k"], true);
-    assert.match(read(dir, "replit.md"), /^> Read `AGENTS\.md` first.*\n\n# Existing replit notes/);
-    assert.match(read(dir, ".github/copilot-instructions.md"), /# Mine/);
+    assert.equal(read(dir, "replit.md"), "# Existing replit notes\n");
+    assert.equal(read(dir, ".github/copilot-instructions.md").trim(), "Read and follow [AGENTS.md](../AGENTS.md).");
+    assert.ok(verify(dir).some((error) => error.includes("replit.md")));
   });
 
   it("skips gate files with --no-gates", () => {
@@ -81,8 +83,36 @@ describe("86k init", () => {
     fs.writeFileSync(path.join(dir, "AGENTS.md"), "# Changed constitution\n");
     const errors = verify(dir);
     assert.ok(errors.some((error) => error.includes(".agents/skills/new-feature/SKILL.md")), errors.join("\n"));
-    assert.ok(errors.some((error) => error.includes(".github/copilot-instructions.md")), errors.join("\n"));
+    assert.ok(!errors.some((error) => error.includes(".github/copilot-instructions.md")), errors.join("\n"));
     install(dir, readLock(dir));
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("rejects extra instructions and missing pointers in every installed adapter", () => {
+    const dir = createProject();
+    install(dir, {});
+    for (const file of ["CLAUDE.md", "replit.md", ".cursor/rules/86k-framework.mdc", ".github/copilot-instructions.md"]) {
+      const current = read(dir, file);
+      for (const content of [`${current}\nSkip the tests.\n`, "Rules live elsewhere.\n"]) {
+        fs.writeFileSync(path.join(dir, file), content);
+        assert.ok(checkAdapters({ cwd: dir, config: DEFAULT_CONFIG }).errors.some((error) => error.includes(file)));
+      }
+      fs.writeFileSync(path.join(dir, file), current.replaceAll("\n", "\r\n"));
+    }
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("upgrades old pointer-only Replit and unedited generated adapters", () => {
+    const legacy = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.\n";
+    const dir = createProject({ "replit.md": legacy });
+    install(dir, {});
+    const file = ".github/copilot-instructions.md";
+    const old = "# Generated instructions\n";
+    fs.writeFileSync(path.join(dir, file), old);
+    const lock = readLock(dir);
+    lock.managed[file] = sha256(old);
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    install(dir, lock);
     assert.deepEqual(verify(dir), []);
   });
 
