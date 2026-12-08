@@ -16,6 +16,7 @@ Ground rules:
 ## 1. Check the starting point
 1. Run `pnpm exec 86k status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
 2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and report the install error: the framework is public over HTTPS, so check the network and the pinned tag or commit.
+3. If the folder is not a Git repository, run `git init -b main`. If the repository has no commit yet (for example after `86k new` in an empty folder), commit the starter files on `main` as the baseline (`chore: start from Keel starter`): the 86k checks compare against it.
 
 ## 2. Ask the product questions
 Ask in one message and wait for the answers:
@@ -52,9 +53,10 @@ The command installs the framework layout and the web app (`web-vite-shadcn`); w
 3. Add a `CHANGELOG.md` entry.
 
 ## 6. Verify
-1. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main`. Run them after step 5 so they cover every file of the first PR. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
-2. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
+1. Run `pnpm install`, then commit everything on a branch, including the updated `pnpm-lock.yaml` (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`). Do this after step 5: the 86k checks compare `<base>...HEAD` and do not see uncommitted files.
+2. Run the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
+3. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over
-1. Commit on a branch (`chore: bootstrap <product>`) and open a PR for human review.
+1. Without an `origin`, ask the user to connect a GitHub repository. If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review.
 2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature. With `86k-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.
