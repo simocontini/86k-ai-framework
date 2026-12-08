@@ -3,6 +3,7 @@
  *
  *   86k-check all [--base <ref>]          run every check
  *   86k-check api|docs|dependencies|secrets [--base <ref>]
+ *   86k-check tests [--base <ref>] [--pr-body <file>]
  *   86k-check ci-policy
  *   86k-check adapters                    installed rules/skills/adapters match the framework version
  *   86k-check rule-ids                    validate rule citations in tracked paths and text
@@ -13,10 +14,10 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkRuleIds, checkSecrets, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkRuleIds, checkSecrets, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
-const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets"]);
+const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "tests"]);
 const CHECKS = {
   adapters: checkAdapters,
   api: checkApi,
@@ -26,18 +27,18 @@ const CHECKS = {
   "eslint-disables": (context) => checkEslintDisables(context),
   "rule-ids": (context) => checkRuleIds(context),
   secrets: (context) => checkSecrets(context),
+  tests: checkTests,
 };
 
 /**
  * Parses argv into a command and flags.
  * @param {string[]} argv arguments after the script name
- * @returns {{ command: string, base?: string, flags: Set<string> }}
+ * @returns {{ command: string, base?: string, prBodyFile?: string, flags: Set<string> }}
  */
 function parseArgs(argv) {
   const [command = "all", ...rest] = argv;
-  const baseIndex = rest.indexOf("--base");
-  const base = baseIndex === -1 ? undefined : rest[baseIndex + 1];
-  return { command, base, flags: new Set(rest.filter((arg) => arg.startsWith("--"))) };
+  const valueAfter = (flag) => rest.includes(flag) ? rest[rest.indexOf(flag) + 1] : undefined;
+  return { command, base: valueAfter("--base"), prBodyFile: valueAfter("--pr-body"), flags: new Set(rest.filter((arg) => arg.startsWith("--"))) };
 }
 
 /**
@@ -62,7 +63,11 @@ function report(result) {
  * @returns {Promise<number>} process exit code
  */
 export async function runChecks(argv) {
-  const { command, base: cliBase, flags } = parseArgs(argv);
+  const { command, base: cliBase, flags, prBodyFile } = parseArgs(argv);
+  if (flags.has("--pr-body") && (!prBodyFile || prBodyFile.startsWith("--"))) {
+    console.error("Provide a PR body file after --pr-body.");
+    return 2;
+  }
   const cwd = git(["rev-parse", "--show-toplevel"], process.cwd());
   const config = loadConfig(cwd);
   if (command === "dependencies" && flags.has("--init")) {
@@ -80,7 +85,7 @@ export async function runChecks(argv) {
     console.error(`Base ref '${base}' not found. Fetch it (checkout with fetch-depth: 0) or pass --base <ref>.`);
     return 2;
   }
-  const context = { cwd, base, config, all: flags.has("--all"), verifyRegistry: flags.has("--verify-registry") };
+  const context = { cwd, base, config, prBodyFile, all: flags.has("--all"), verifyRegistry: flags.has("--verify-registry") };
   const results = await Promise.all(names.map((name) => CHECKS[name](context)));
   return results.map(report).every(Boolean) ? 0 : 1;
 }

@@ -175,9 +175,18 @@ Esegui `pnpm exec 86k codegen --check` per verificare i file generati o `pnpm ex
 
 Il profilo incluso usa un singolo file OpenAPI 3.1 con riferimenti interni, corpi JSON e parametri scalari in path, query e header. Registra eventuali altri media type, strutture degli schemi o requisiti di serializzazione in un ADR prima di estendere il profilo del progetto.
 
+## 9. Verificare i test sui file modificati
+
+Esegui i test del progetto con output LCOV e poi `pnpm exec 86k check tests --base origin/main`. Il controllo riguarda le modifiche committate al codice di produzione in services, domain, routes, repositories e features. Richiede un test modificato con lo stesso nome base, accanto al file o sotto una cartella di test, oppure associato a una suite configurata. Ogni file deve raggiungere la soglia configurata sulle proprie righe eseguibili.
+
+Il report predefinito è `coverage/lcov.info` e la soglia minima è 80%. Imposta `tests.coverageReport`, `tests.minLineCoverage` ed eventuali `tests.mappings` in `.framework/config.json`. Una mappatura è un oggetto come `{ "source": "apps/api/src/routes/note-*.ts", "tests": ["apps/api/src/routes/notes-http.test.ts"] }`. Genera copertura e inventario delle route durante i test in CI, tieni gli artefatti di copertura fuori da Git ed esegui poi i controlli del framework.
+
+In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione specifica>` e le prove a supporto nel corpo della PR per il revisore umano. Il runner legge il payload della pull request GitHub. Per riprodurlo localmente, passa `--pr-body <file>`. Gli altri controlli vengono eseguiti. Vedi lo [standard sui test](../standards/core/05-testing.md).
+
 ## Riferimento dei controlli
 | Comando | Blocca quando |
 |---|---|
+| `86k check tests` | un file di produzione modificato non ha un test corrispondente o la copertura minima |
 | `86k check api` | contratto, esempi, file generati, inventario delle route o compatibilità di versione non validi |
 | `86k-check adapters` | i file gestiti dal framework mancano, sono stati modificati o sono di un'altra versione |
 | `86k-check ci-policy` | le impostazioni di sicurezza dei workflow sono invalide o un comando obbligatorio manca, è condizionale o può fallire senza bloccare la CI |

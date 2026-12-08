@@ -1,0 +1,10 @@
+[
+  {
+    "source": "apps/api/src/{domain/access.ts,domain/errors.ts,repositories/note-repository.ts,routes/note-pagination.ts,routes/notes.ts}",
+    "tests": ["apps/api/src/routes/notes-http.test.ts"]
+  },
+  {
+    "source": "apps/web/src/features/notes/components/NoteList.tsx",
+    "tests": ["apps/web/src/features/notes/NotesPage.test.tsx"]
+  }
+]

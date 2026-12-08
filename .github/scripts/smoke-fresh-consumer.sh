@@ -21,7 +21,7 @@ git config user.name "86k CI"
 git config user.email "ci@86k.invalid"
 git commit --allow-empty -m "Create consumer baseline"
 base="$(git rev-parse HEAD)"
-printf 'node_modules/\n.framework/routes.json\n' > .gitignore
+printf 'node_modules/\ncoverage/\n.framework/routes.json\n' > .gitignore
 
 node --input-type=module - "$framework_root/package.json" <<'NODE'
 import fs from "node:fs";

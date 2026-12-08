@@ -1,7 +1,7 @@
 /**
  * HTTP adapters for the Notes operations in packages/api-spec/openapi.yaml (ARC-3).
  */
-import type { Note } from "../domain/note.ts";
+import type { Note } from "../domain/note.d.ts";
 import { toErrorResponse, type HttpRequest, type HttpResponse } from "../middleware/http.ts";
 import type { NoteInput, NoteService } from "../services/note-service.ts";
 

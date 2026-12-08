@@ -16,6 +16,8 @@ pnpm test
 pnpm run test:routes
 ```
 
+The test suite includes React rendering and combines coverage from the Node test runner and Vitest into `coverage/lcov.info`. `test-mappings.json` lists the shared suites used for the changed-file gate when framework CI applies this fixture.
+
 For a local PostgreSQL database, set `DATABASE_URL` and run `pnpm run db:migrate`. The `devcontainer` blueprint provides a local database.
 
 [Notes reference feature](docs/features/notes.md) · [Funzionalità di riferimento Note](docs/features/notes.it.md)
