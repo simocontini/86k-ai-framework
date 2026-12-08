@@ -23,7 +23,7 @@ Before the steps, list the files to create or change per layer, following the pr
 - Write names, signatures and values the steps depend on; leave the obvious to the implementer.
 
 ## 4. Work the plan
-Follow the steps in order with `tdd`. After each step run the step-level check of `verify-done` (working-tree checks and that step's criteria), then commit the code, its tests and the tick (`- [x]`) together. Review, docs and the PR come once, after the last step. A step that turns out wrong is rewritten in the plan before the code changes. When resuming, read the spec and the plan and continue from the first unticked step.
+Follow the steps in order with `tdd`. For each step, commit its failing tests first (`test(<feature>): …`); then implement, run the step-level check of `verify-done` (working-tree checks and that step's criteria), and commit the code with the tick (`- [x]`). Review, docs and the PR come once, after the last step. A step that turns out wrong is rewritten in the plan before the code changes. When resuming, read the spec and the plan and continue from the first unticked step.
 
 ## Red flags
 A plan in another file; steps with no criterion; a criterion with no step; steps like "implement the backend"; changing course without updating the plan.

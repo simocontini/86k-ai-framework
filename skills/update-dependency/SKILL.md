@@ -18,12 +18,12 @@ One package (or one set that must move together, like `react` and `react-dom`) p
 Run `verify-done` on the current branch so you know the baseline is green. Read the package's changelog or release notes from the current version to the target: breaking changes, deprecations, new peer dependencies, licence changes.
 
 ## 3. Update one
-1. `pnpm up -r <package>@<target>` (exact target, no `latest`). Check `pnpm-lock.yaml` changed only where expected.
-2. Update the approval entry in `.framework/approved-dependencies.json` with `section` and `spec` together, copied from the manifest (`devDependencies`, `^19.1.0`), plus `reason`, `approvedBy` and `date` (DEP-1). A name-only baseline entry does not approve a changed spec.
+1. `pnpm up -r <package>@<target>` (exact target, no `latest`). For `@keel/ai-framework`, which is a Git dependency, use the full spec instead: `pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#<tag-or-commit>"`. Check `pnpm-lock.yaml` changed only where expected.
+2. Update `.framework/approved-dependencies.json`: one entry for each changed declaration, with its `section` and `spec` together copied from the manifest (`devDependencies`, `^19.1.0`), plus `reason`, `approvedBy` and `date` (DEP-1). A package declared in two sections or two workspaces needs one entry per distinct section and spec. A name-only baseline entry approves none of them.
 3. For `@keel/ai-framework`, run `pnpm exec keel sync` and the migration steps of the framework's CHANGELOG now, and commit them with the update.
 4. Run the working-tree checks of `verify-done` (typecheck, lint, tests, build).
 5. A failure → `debug-systematically`. Adapt the code to the new API with tests (`tdd`), or revert this one package and report why. Never pin around a failing test or disable a rule to get green.
-6. Commit: `chore(deps): update <package> <from> → <to>` with the reason and the changelog notes that mattered. Then run `pnpm exec keel-check dependencies --base origin/main --verify-registry`, which only sees committed changes.
+6. Commit: `chore(deps): update <package> <from> → <to>` with the reason and the changelog notes that mattered. Then, with a clean working tree (the check reads the manifests on disk), run `pnpm exec keel-check dependencies --base <base> --verify-registry`.
 
 ## 4. Next
 Repeat for the next package. At the end run `update-docs` (CHANGELOG "Security" or "Changed" when users or operators notice it), commit, run the full `verify-done` on that commit and open the PR with the list of updates, the reasons and the evidence. 

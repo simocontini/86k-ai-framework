@@ -7,7 +7,7 @@ description: Review your own diff against the spec and the Keel standards (layer
 
 Rules: `standards/core/` and the profile. The human review still follows: this pass makes it shorter, it does not replace it (GIT-1, SEC-A7).
 
-Read the diff as a reviewer who has not seen your reasoning: `git diff <base>...HEAD`, where `<base>` is the PR's base branch, resolved like `keel-check` does (`--base`, then `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
+Commit everything the PR will contain first, new files included, and check that `git status` is clean. Then read the diff as a reviewer who has not seen your reasoning: `git diff <base>...HEAD`, where `<base>` is the PR's base branch, resolved like `keel-check` does (`--base`, then `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
 
 ## 1. Against the spec
 - Every numbered acceptance criterion in `docs/features/<feature>.md` has a test in the diff or already in the repository; nothing outside the spec was built.

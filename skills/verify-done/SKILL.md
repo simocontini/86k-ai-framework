@@ -26,10 +26,10 @@ pnpm run build       # when declared
 Read each output: exit code, number of failures, warnings. These checks see uncommitted files, so they are the step-level check.
 
 ## 2. Committed gate
-The Keel checks compare `<base>...HEAD` and only see committed changes. Commit first, then run:
+The Keel checks compare `<base>...HEAD`, where `<base>` is the PR's base branch, resolved like `keel-check` does (`--base`, then `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Commit everything and check that `git status` is clean, so the result describes the commit, then run:
 
 ```sh
-pnpm exec keel-check all --base origin/main   # --base main when origin/main does not resolve
+pnpm exec keel-check all --base <base>   # e.g. origin/main; main when origin/main does not resolve
 ```
 
 Any change after this run (a fix, a docs edit, a plan tick) needs a new commit and a new run before you claim the gate passes.
@@ -47,7 +47,7 @@ When no feature spec applies (a class S change, a dependency update, a fix to to
 | Delegated work done | the diff shows the change and the checks pass | the sub-agent said so |
 
 ## 4. When to run what
-- **One plan step** (`plan-work`): section 1 and the criteria that step covers. Then commit the code, its tests and the plan tick together. No review, docs or PR yet.
+- **One plan step** (`plan-work`): its failing tests are already committed; run section 1 and the criteria that step covers, then commit the code with the plan tick. No review, docs or PR yet.
 - **Before the PR**: run `review-change` and `update-docs` and commit their results first, then sections 1, 2 and 3 on that final commit.
 - **Before telling the user something is fixed or done**: the checks that prove that claim, in this session.
 

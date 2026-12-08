@@ -15,7 +15,7 @@ Before `keel init` this skill is not in the project yet: read it from `node_modu
 3. Read two or three representative features end to end to learn the real conventions: folders, naming, error handling, test style.
 
 ## 2. Install the framework
-List every package the guide's install command would add or change (`@keel/ai-framework` and, when missing or older, `eslint` and `typescript`) and ask the user to approve them all before running it (SEC-A2). Then follow the guide: install them with the framework pinned to a release, run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
+List every package the guide's install command would add or change (`@keel/ai-framework` and, when missing or older, `eslint` and `typescript`) and ask the user to approve them all before running it (SEC-A2). Then follow the guide: install them with the framework pinned to a release that contains the `keel` commands and this skill (later than v0.4.0, which still used the `86k` names; until that release exists, pin the full commit SHA of the framework's `main`), run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
 
 ## 3. Write the map
 1. Create `docs/architecture.md`: components and their responsibility, directory map, data flow of one request, where business rules live today, external services, how to run, test and deploy. Only facts you read, each with its path; mark guesses as questions.
@@ -30,11 +30,11 @@ pnpm exec keel status
 pnpm exec keel-check all --base origin/main
 pnpm run lint
 ```
-`--init` rewrites `.framework/approved-dependencies.json` with name-only entries: run it once, when the file holds no approvals yet. If it already has entries (a second adoption run, an earlier upgrade), keep them and add the missing packages by hand with `update-dependency` step 3.2.
+`--init` rewrites `.framework/approved-dependencies.json` with name-only entries: run it once, when the file holds no approvals yet. If it already has entries (a second adoption run, an earlier upgrade), keep them and add the missing packages by hand with `update-dependency` step 3.2. In both cases, a package the install changed (for example `eslint` from `^8` to `^9.39.5`) also needs an exact entry with `section` and `spec`, because a name-only entry does not approve a changed declaration.
 
 Record what fails. Lint errors on legacy code are never silenced with disables: list them for `refactor-complexity`, or propose a path-scoped exception backed by an ADR with an expiry date (`write-adr`).
 
 ## 5. Hand over
 Adoption does not create `.framework/project.json`, which describes a product started from the starter; `AGENTS.md` routes a codebase that predates Keel here, not to `bootstrap-mvp`.
 
-Commit, push and open a PR with the map, the gaps and the check results. Propose the order for closing the gaps, each as its own feature or refactor with `write-spec` or `refactor-complexity`. Existing features get a spec in `docs/features/` when they are next changed (DOC-3), not all at once.
+Commit everything, run `pnpm exec keel-check all --base <base>` again on that commit with a clean working tree (the earlier run did not see the adoption changes), then push and open a PR with the map, the gaps and these check results. Propose the order for closing the gaps, each as its own feature or refactor with `write-spec` or `refactor-complexity`. Existing features get a spec in `docs/features/` when they are next changed (DOC-3), not all at once.
