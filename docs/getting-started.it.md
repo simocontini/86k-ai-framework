@@ -19,8 +19,10 @@ skill `bootstrap-mvp`. La skill chiede:
 
 Poi esegue il comando deterministico. Il comando rinomina il progetto, installa
 l'app web `web-vite-shadcn` (React, Vite, Tailwind v4, primitive shadcn/ui sui
-token 86k), applica il colore del brand, pre-approva le dipendenze esatte del
-blueprint e registra le risposte (DOC-12):
+token 86k), aggiunge i componenti 86k Admin UI e la loro documentazione quando
+si sceglie quel design system, applica il colore del brand e la lingua
+dell'interfaccia, pre-approva le dipendenze esatte del blueprint e registra le
+risposte (DOC-12):
 
 ```sh
 pnpm exec 86k bootstrap --name "Acme console" --summary "Back office per gli operatori Acme" \
@@ -192,6 +194,7 @@ pnpm exec 86k add iac-adr                                 # su un progetto già 
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml` valida gli esempi di risposta OpenAPI, verifica il codice generato, applica le migrazioni e richiede zero file pendenti al secondo passaggio | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
 | `web-vite-shadcn` | `apps/web`: React, Vite, React Router, Tailwind v4, primitive shadcn/ui in `shared/ui/primitives`, token 86k e personalizzazione del brand, Vitest con LCOV nella radice. Applicato da `86k bootstrap`. | UI-1, UI-2, ARC-5, TST-1 |
+| `86k-admin-ui` | Il design system predefinito: 30 componenti in `apps/web/src/shared/ui` (AppShell, DataTable, Dialog, Drawer, FormField, Toast e gli altri) con i test, e la documentazione in `docs/design-system`. Applicato da `86k bootstrap --design 86k-admin-ui`. | UI-1, UI-2, ARC-5 |
 
 I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
 Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante

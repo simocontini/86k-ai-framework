@@ -27,7 +27,7 @@ const exists = (dir, file) => fs.existsSync(path.join(dir, file));
 
 describe("blueprints", () => {
   it("lists every blueprint with a description", () => {
-    assert.deepEqual(BLUEPRINTS, ["ci-contract-db", "devcontainer", "iac-adr", "ts-fullstack-skeleton", "web-vite-shadcn"]);
+    assert.deepEqual(BLUEPRINTS, ["86k-admin-ui", "ci-contract-db", "devcontainer", "iac-adr", "ts-fullstack-skeleton", "web-vite-shadcn"]);
     for (const { description } of listBlueprints()) assert.ok(description.length > 20);
   });
 

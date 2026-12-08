@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { APPROVALS_FILE, blueprintDeclarations, missingApprovals } from "../installer/approvals.mjs";
 import { bootstrapProject } from "../installer/bootstrap.mjs";
-import { BRAND_FILE, buildBrandCss } from "../installer/brand.mjs";
+import { BRAND_FILE, buildBrandCss, INDEX_FILE } from "../installer/brand.mjs";
 import { FRAMEWORK_ROOT } from "../installer/index.mjs";
 
 const WEB = path.join(FRAMEWORK_ROOT, "blueprints/web-vite-shadcn/files/apps/web");
@@ -87,5 +87,49 @@ describe("blueprint dependency approvals", () => {
     assert.ok(approvals.every((entry) => entry.date === "2026-12-08" && entry.approvedBy.startsWith("86k framework v")));
     const scripts = JSON.parse(read(path.join(dir, "package.json"))).scripts;
     assert.equal(scripts.test, "pnpm -r --if-present run test");
+  });
+});
+
+describe("86k-admin-ui blueprint", () => {
+  const UI = path.join(FRAMEWORK_ROOT, "blueprints/86k-admin-ui/files/apps/web/src/shared/ui");
+  const DOCS = path.join(FRAMEWORK_ROOT, "blueprints/86k-admin-ui/files/docs/design-system");
+
+  it("implements every component documented by the design system", () => {
+    const documented = fs.readdirSync(path.join(DOCS, "components")).filter((name) => fs.statSync(path.join(DOCS, "components", name)).isDirectory());
+    assert.ok(documented.length >= 30, `${documented.length} documented components`);
+    const implemented = new Set(fs.readdirSync(UI).map((file) => file.replace(/\.tsx$/, "")));
+    const reference = new Set(["Cover"]);
+    for (const name of documented.filter((entry) => !reference.has(entry))) assert.ok(implemented.has(name), name);
+  });
+
+  it("styles components with the design system bundle and tokens only", () => {
+    const css = read(path.join(UI, "admin-ui.css"));
+    assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\b|rgba?\(/i);
+    for (const file of fs.readdirSync(UI).filter((name) => /^[A-Z].*\.tsx$/.test(name))) {
+      const source = read(path.join(UI, file));
+      assert.match(source, /^import "\.\/admin-ui\.css";/, file);
+      assert.doesNotMatch(source, /#[0-9a-f]{6}\b/i, file);
+    }
+  });
+
+  it("adds no dependency beyond the web app", () => {
+    assert.deepEqual(blueprintDeclarations(FRAMEWORK_ROOT, "86k-admin-ui"), []);
+  });
+
+  it("is installed with the web app for the default design system and sets the page language", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-admin-"));
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "86k-mvp-starter" }));
+    const { log } = bootstrapProject(dir, { name: "Demo console", summary: "Back office for demo operators.", locale: "en" }, { now: NOW });
+    for (const file of ["apps/web/src/shared/ui/DataTable.tsx", "apps/web/src/shared/ui/admin-ui.css", "docs/design-system/README.md"]) {
+      assert.ok(fs.existsSync(path.join(dir, file)), file);
+    }
+    assert.match(read(path.join(dir, INDEX_FILE)), /<html lang="en"/);
+    assert.ok(log.some((entry) => entry.path === INDEX_FILE));
+    const custom = fs.mkdtempSync(path.join(os.tmpdir(), "86k-custom-"));
+    fs.mkdirSync(path.join(custom, "design"));
+    bootstrapProject(custom, { name: "Demo console", summary: "Back office for demo operators.", design: "custom", source: "design/" }, { now: NOW });
+    assert.ok(fs.existsSync(path.join(custom, "apps/web/src/shared/ui/theme.css")));
+    assert.ok(!fs.existsSync(path.join(custom, "apps/web/src/shared/ui/DataTable.tsx")));
+    assert.match(read(path.join(custom, INDEX_FILE)), /<html lang="it"/);
   });
 });

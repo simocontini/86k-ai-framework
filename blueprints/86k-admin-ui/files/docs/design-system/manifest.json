@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 3,
+  "name": "86k Admin UI",
+  "namespace": "Admin86k",
+  "files": [
+    "components/AppShell/README.md",
+    "components/AssistantInsight/README.md",
+    "components/Banner/README.md",
+    "components/BulkActionBar/README.md",
+    "components/Button/README.md",
+    "components/Checkbox/README.md",
+    "components/ContextSwitcher/README.md",
+    "components/DataTable/README.md",
+    "components/DescriptionList/README.md",
+    "components/Dialog/README.md",
+    "components/Drawer/README.md",
+    "components/EmptyState/README.md",
+    "components/FormField/README.md",
+    "components/IconButton/README.md",
+    "components/KpiStrip/README.md",
+    "components/Menu/README.md",
+    "components/PageHeader/README.md",
+    "components/Pagination/README.md",
+    "components/ProfileMenu/README.md",
+    "components/SearchField/README.md",
+    "components/SegmentedControl/README.md",
+    "components/Sidebar/README.md",
+    "components/Skeleton/README.md",
+    "components/SortMenu/README.md",
+    "components/StatusBadge/README.md",
+    "components/Switch/README.md",
+    "components/Tabs/README.md",
+    "components/Toast/README.md",
+    "components/Tooltip/README.md",
+    "components/Topbar/README.md",
+    "components/bundle.css",
+    "components/index.d.ts",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "AppShell",
+      "group": "Layout",
+      "summary": "La composizione di una pagina d'amministrazione: shell (Topbar + Sidebar sullo stesso shell-bg) e pannello contenuti surface con bordo panel-border e radius-xl…",
+      "page": true
+    },
+    {
+      "name": "AssistantInsight",
+      "group": "Assistente",
+      "summary": "Il modo in cui un assistente IA del prodotto segnala qualcosa nella pagina: cosa ha trovato, perché conta, cosa fare."
+    },
+    {
+      "name": "Banner",
+      "group": "Feedback",
+      "summary": "Messaggio di sistema dentro la pagina, sopra il contenuto a cui si riferisce: info, successo, avviso, errore."
+    },
+    {
+      "name": "BulkActionBar",
+      "group": "Dati",
+      "summary": "Compare al posto della toolbar della DataTable quando si spunta almeno una riga; sparisce con \"Deseleziona\" o dopo l'azione."
+    },
+    {
+      "name": "Button",
+      "group": "Azioni",
+      "summary": "Pulsante con etichetta che inizia con un verbo, in sentence case."
+    },
+    {
+      "name": "Checkbox",
+      "group": "Form",
+      "summary": "Casella di spunta e radio per scelte che si confermano con un pulsante (form, filtri, selezione righe)."
+    },
+    {
+      "name": "ContextSwitcher",
+      "group": "Controlli",
+      "summary": "Il contesto di lavoro: quale organizzazione, workspace, cliente o progetto sto gestendo."
+    },
+    {
+      "name": "DataTable",
+      "group": "Dati",
+      "summary": "La vista predefinita di ogni elenco (utenti, organizzazioni, ordini, log…)."
+    },
+    {
+      "name": "DescriptionList",
+      "group": "Dati",
+      "summary": "Coppie etichetta–valore per la pagina o il drawer di dettaglio di un record, dentro una Card con section-title."
+    },
+    {
+      "name": "Dialog",
+      "group": "Overlay",
+      "summary": "Finestra modale per confermare un'azione distruttiva o irreversibile, o per un form brevissimo (1–3 campi)."
+    },
+    {
+      "name": "Drawer",
+      "group": "Overlay",
+      "summary": "Pannello che scorre da destra per modificare o ispezionare un record senza lasciare l'elenco."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Dati",
+      "summary": "Dentro la card della tabella (o al posto del contenuto) quando non c'è niente da mostrare: titolo che dice cosa è successo, una riga su cosa provare, un'azione…"
+    },
+    {
+      "name": "FormField",
+      "group": "Form",
+      "summary": "Etichetta visibile + controllo + testo d'aiuto o errore: l'unità di ogni form."
+    },
+    {
+      "name": "IconButton",
+      "group": "Azioni",
+      "summary": "Pulsante solo icona per azioni secondarie ricorrenti (altre azioni di riga, scelta colonne, paginazione, chiudi)."
+    },
+    {
+      "name": "KpiStrip",
+      "group": "Dati",
+      "summary": "Una striscia unica (surface-subtle, bordo border, radius-lg) con 3–4 numeri che riassumono la pagina."
+    },
+    {
+      "name": "Menu",
+      "group": "Overlay",
+      "summary": "Elenco di azioni che si apre da un IconButton \"…\" (azioni di riga) o da un Button con chevron (azioni di pagina)."
+    },
+    {
+      "name": "PageHeader",
+      "group": "Layout",
+      "summary": "L'intestazione di ogni pagina dentro il pannello: breadcrumb (solo se la pagina è sotto un'altra), titolo page-title (un solo H1), una riga di descrizione in t…"
+    },
+    {
+      "name": "Pagination",
+      "group": "Dati",
+      "summary": "Nel piede della DataTable: a sinistra \"24 di 128 utenti\", a destra righe per pagina (25 / 50 / 100), posizione in mono (\"1 / 6\") e frecce precedente/successiva…"
+    },
+    {
+      "name": "ProfileMenu",
+      "group": "Shell",
+      "summary": "Si apre dal pulsante profilo nella topbar, allineato a destra (z-profile), largo 260px."
+    },
+    {
+      "name": "SearchField",
+      "group": "Controlli",
+      "summary": "Campo di ricerca della toolbar di tabella: lente, etichetta nascosta ma presente per gli screen reader, segnaposto che dice su cosa si cerca (\"Nome, email o ID…"
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Controlli",
+      "summary": "Binario surface-muted con 2–5 opzioni; quella attiva è surface con shadow-segment-on."
+    },
+    {
+      "name": "Sidebar",
+      "group": "Shell",
+      "summary": "Solo navigazione, larga sidebar-width, sullo stesso fondo della topbar."
+    },
+    {
+      "name": "Skeleton",
+      "group": "Dati",
+      "summary": "Segnaposto grigi (surface-sunken con riflesso surface-muted) che anticipano la forma del contenuto mentre carica."
+    },
+    {
+      "name": "SortMenu",
+      "group": "Dati",
+      "summary": "Si apre cliccando la doppia freccia di un'intestazione di colonna; si ancora sotto l'intestazione (a destra per le colonne numeriche)."
+    },
+    {
+      "name": "StatusBadge",
+      "group": "Stato",
+      "summary": "Pillola che dice lo stato di una riga con pallino + parola, mai solo col colore."
+    },
+    {
+      "name": "Switch",
+      "group": "Form",
+      "summary": "Interruttore per un'impostazione che ha effetto subito, senza pulsante \"Salva\" (\"Notifiche email\", \"Autenticazione a due fattori\")."
+    },
+    {
+      "name": "Tabs",
+      "group": "Controlli",
+      "summary": "Divide una pagina di dettaglio o di impostazioni in sezioni allo stesso livello (\"Profilo\", \"Accessi\", \"Attività\")."
+    },
+    {
+      "name": "Toast",
+      "group": "Feedback",
+      "summary": "Conferma breve dell'esito di un'azione appena fatta, in basso a destra, sopra tutto (z-toast)."
+    },
+    {
+      "name": "Tooltip",
+      "group": "Feedback",
+      "summary": "Etichetta breve che compare al passaggio del mouse o al focus da tastiera, per pulsanti solo icona e valori troncati."
+    },
+    {
+      "name": "Topbar",
+      "group": "Shell",
+      "summary": "La fascia alta della shell, alta topbar-height, sullo stesso fondo della sidebar (shell-bg), senza bordo inferiore: la separazione la dà il pannello contenuti…"
+    }
+  ],
+  "assetGroups": []
+}
