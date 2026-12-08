@@ -1,32 +1,40 @@
-# AGENTS.md — 86k AI framework (this repository)
+# AGENTS.md — 86k AI framework
 
-This repository **is** the framework. It applies its own rules to itself.
+## First open
 
-## Layout
-- `standards/` — rules (English, stable IDs). `core/` is stack-agnostic, `profiles/` stack-specific.
-- `skills/` — Agent Skills (`SKILL.md`), one folder per procedure.
-- `eslint/` — ESLint preset (`createConfig`), custom rules in `eslint/rules/`.
-- `checks/` + `bin/86k-check.mjs` — gates: `adapters`, `ci-policy`, `dependencies`, `docs`, `eslint-disables`, `rule-ids`, `secrets`.
-- `installer/` + `bin/86k.mjs` — `86k init|sync|status`: installs rules, skills and tool adapters in a project.
-- `.claude-plugin/marketplace.json` + `plugins/86k-guard/` — Claude Code marketplace and guard plugin (hooks).
-- `templates/` — files copied into adopting projects.
-- `docs/` — methodology and guides (`*.en.md` + `*.it.md`), ADRs in `docs/adr/` (English).
-- `test/` — `node:test` suites; check tests build disposable git repos.
+- Check whether the recommended external skills are installed. Tell the user about missing skills, offer the documented install commands, and obtain confirmation before installing any. Follow the 86k standards if external instructions conflict. (DOC-5, SEC-A2)
+- In a consumer project, run `86k init` from its root if the project layout is missing, then inspect `86k status`. This framework source repository already has its own layout. (ARC-7, DOC-9)
 
-## Commands
-```
+## Required feature workflow
+
+1. Write a short spec with testable acceptance criteria in `docs/features/<feature>.md`. (DOC-3, TST-2)
+2. Define or update the OpenAPI contract in `packages/api-spec` before writing code. For a feature with no API impact, record the reason in the spec. (API-1, API-6, ARC-8)
+3. Generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
+4. Write tests and see them fail for the new behaviour. Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5)
+5. Implement by layer using the profile's directory and dependency map. Keep domain functions pure, routes thin, I/O in repositories and UI components driven by props. (ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6)
+6. Run lint, typecheck, tests and all 86k checks. Resolve failures before opening the PR. (TST-10, SEC-A3)
+7. Update the bilingual guides, feature docs, CHANGELOG and any ADR required by the change. (DOC-1, DOC-2, DOC-4, DOC-8)
+8. Open a PR with the completed checklist and verification evidence. A human reviews it. (GIT-1, GIT-5, SEC-A7)
+
+## Prohibited shortcuts
+
+- Skipping or weakening tests, including during refactoring. (TST-3, TST-7)
+- Writing endpoint implementation before the contract or editing generated code. (API-1, API-2)
+- Putting business logic in routes or UI components. (ARC-1, ARC-3, ARC-5, ARC-6)
+- Disabling ESLint without a justified exception permitted by the security standard. (SEC-A3)
+
+## Working on the framework
+
+This repository publishes standards, procedure skills, lint rules, checks, the installer and platform adapters. Use the same feature workflow for framework changes and record API steps as inapplicable when the change has no API contract.
+
+- Rule changes update the rule, its automated enforcement where practicable, tests, and CHANGELOG. Every new MUST needs a gate or explicit human review with a reason. (DOC-2, DOC-4)
+- Keep stable rule IDs and config and CLI interfaces. Breaking changes require a major version and migration notes. Keep the package, marketplace and plugin versions aligned; use `claude plugin validate .` for marketplace changes.
+- Follow the code limits, exported JSDoc and filename rules. Never commit real secrets in tests. New dependencies need approval and a matching entry in `.framework/approved-dependencies.json`. (CPX-1, CMT-1, NAM-1, SEC-A4, DEP-1)
+- Use the [standards index](standards/README.md) and [development workflow](docs/methodology/workflow.en.md). Keep both versions of user guides aligned. (DOC-8)
+
+```sh
 pnpm install --frozen-lockfile
 pnpm run lint
 pnpm run test
 node bin/86k-check.mjs all --base origin/main
 ```
-
-## Rules for changes here
-1. Every rule change updates: the standard file, the enforcement (eslint/checks) when automatable, tests, and `CHANGELOG.md`.
-2. A new MUST needs either an automated check or an explicit `review` enforcement and a reason why it cannot be automated.
-3. Code follows the same limits it imposes (complexity ≤ 15, JSDoc on exports, kebab-case files).
-4. Zero new runtime dependencies without an entry in `.framework/approved-dependencies.json`.
-5. Bilingual guides change in both languages in the same commit.
-6. Breaking changes to rule IDs, config keys or CLI flags → major version and migration notes.
-7. Plugin, marketplace and `package.json` versions move together (a test checks it). Validate with `claude plugin validate .`.
-8. Never weaken a gate to make CI green (SEC-A3); never put real secrets in tests (build fakes at runtime).

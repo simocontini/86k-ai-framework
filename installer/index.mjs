@@ -57,7 +57,7 @@ export function install(projectRoot, options) {
   const lock = { framework: FRAMEWORK_VERSION, ...settings };
   const selected = options.applyBlueprints ?? (options.managed === undefined ? undefined : []);
   const shouldApply = (entry) => selected === undefined || entry.kind !== "owned" || selected.includes(entry.blueprint);
-  return applyPlan(plan, { projectRoot, force: options.force, dryRun: options.dryRun, lock, shouldApply });
+  return applyPlan(plan, { projectRoot, force: options.force, dryRun: options.dryRun, lock, previous: readLock(projectRoot)?.managed, shouldApply });
 }
 
 /**

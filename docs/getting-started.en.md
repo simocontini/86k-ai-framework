@@ -80,15 +80,17 @@ pnpm exec 86k init --dry-run                         # show what would change
 
 | Created | Kind |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | owned: created once, then yours |
+| `AGENTS.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | owned: created once, then yours |
 | `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | owned, only with gates |
 | `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | managed: vendored rules |
 | `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | managed: skills |
-| `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` (generated from AGENTS.md) | managed: adapters |
+| `CLAUDE.md`, `replit.md`, `.cursor/rules/86k-framework.mdc`, `.github/copilot-instructions.md` | reference-only adapters for selected tools |
 | `.claude/settings.json` (keys merged), first line of `replit.md` | adapters |
 | `.framework/lock.json` | version, tools and hashes of managed files |
 
-Fill in the project paragraph and project-specific rules in `AGENTS.md` and
+Codex loads the root `AGENTS.md` directly. The other tool adapters direct agents to that file. `86k-check adapters` and `86k status` flag missing pointers and additional adapter instructions. On upgrade, `86k sync` replaces intact generated adapters. If it reports local instructions, move them into `AGENTS.md` and restore the pointer shown by `86k status`.
+
+Fill in the project section in `AGENTS.md` and
 replace `@OWNER/tech-leads` in `CODEOWNERS`. Check that the scripts your profile
 expects are available (`typecheck`, `lint`, `test`, `test:e2e`, `codegen`,
 and `db:migrate`). The `ts-fullstack-skeleton` blueprint provides starter scripts.
