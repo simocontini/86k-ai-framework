@@ -6,7 +6,7 @@ The automated part runs in CI: the `Fresh consumer smoke` job bootstraps a start
 
 ## Prepare
 
-- [ ] On GitHub, create a private repository from the `86k-mvp-starter` template. Give it access to the framework repository (deploy key or token, see the [getting started guide](getting-started.en.md)).
+- [ ] On GitHub, create a private repository from the `86k-mvp-starter` template. The framework repository is public, so no deploy key or token is needed (see the [getting started guide](getting-started.en.md)).
 - [ ] Open the repository in the agent. Write only: "Read AGENTS.md and build an admin console to manage the members of a workspace: list, invite, change role, deactivate."
 
 ## Bootstrap

@@ -45,71 +45,25 @@ Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente
 
 ## 1. Installare il pacchetto
 
-Usa Node.js 22.18 o successivo e una chiave SSH con accesso in lettura al
-repository privato del framework. Installa il framework con ESLint 9 e
-TypeScript 5.9 dalla radice del progetto.
+Usa Node.js 22.18 o successivo. Il repository del framework è pubblico, quindi
+pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
+il framework con ESLint 9 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
 completo di un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
-### Accesso al repository privato in GitHub Actions
-
-1. Genera una coppia di chiavi Ed25519 con passphrase vuota per questo job di CI.
-   In `86k-ai-framework`, aggiungi la chiave pubblica in **Settings → Deploy keys** e lascia
-   deselezionato **Allow write access**. [Istruzioni GitHub per le deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
-2. Nel repository del progetto, salva la chiave privata come segreto
-   `FRAMEWORK_DEPLOY_KEY` in **Settings → Secrets and variables → Actions**.
-   Tieni la chiave e il suo valore fuori da Git e dai log. Usa il segreto
-   soltanto nei job che eseguono codice fidato e tienilo fuori dalle build dei fork.
-   [Istruzioni GitHub per i segreti di Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
-3. Copia la voce Ed25519 ufficiale dell'host `github.com` in
-   `.github/ssh/github-known-hosts` nel repository del progetto. Verifica e
-   includi nel commit del workflow questa voce pubblica. [Chiavi host SSH e impronte di GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
-
-Nel job Ubuntu che esegue codice fidato, aggiungi questi passaggi dopo il
-checkout e la configurazione di pnpm. Usano un file temporaneo per la chiave
-privata, verificano la chiave host e tengono il comando obbligatorio di
-installazione in un passaggio dedicato.
-
-```yaml
-- name: Prepare read-only framework access
-  id: framework_ssh
-  shell: bash
-  env:
-    FRAMEWORK_DEPLOY_KEY: ${{ secrets.FRAMEWORK_DEPLOY_KEY }}
-  run: |
-    set +x
-    : "${FRAMEWORK_DEPLOY_KEY:?Configure the FRAMEWORK_DEPLOY_KEY Actions secret}"
-    key=$(mktemp "$RUNNER_TEMP/86k-deploy-key.XXXXXX")
-    trap 'rm -f -- "$key"' ERR
-    chmod 600 "$key"
-    printf '%s\n' "$FRAMEWORK_DEPLOY_KEY" > "$key"
-    ssh_command="ssh -F /dev/null -i \"$key\" \
-      -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-      -o UserKnownHostsFile=\"$PWD/.github/ssh/github-known-hosts\" -o GlobalKnownHostsFile=/dev/null"
-    printf 'command=%s\nkey=%s\n' "$ssh_command" "$key" >> "$GITHUB_OUTPUT"
-- name: Install
-  env:
-    GIT_SSH_COMMAND: ${{ steps.framework_ssh.outputs.command }}
-  run: pnpm install --frozen-lockfile
-- name: Remove temporary deploy key
-  if: ${{ always() }}
-  shell: bash
-  env:
-    FRAMEWORK_TEMP_KEY: ${{ steps.framework_ssh.outputs.key }}
-  run: |
-    if [[ "$FRAMEWORK_TEMP_KEY" == "$RUNNER_TEMP"/86k-deploy-key.* ]]; then
-      rm -f -- "$FRAMEWORK_TEMP_KEY"
-    fi
-```
+Il lockfile registra il commit del tag, quindi `pnpm install --frozen-lockfile`
+in CI installa la stessa revisione. Registra il framework in
+`.framework/approved-dependencies.json` con la specifica esatta, come ogni altra
+dipendenza (DEP-1).
 
 Il job `consumer-smoke` del framework installa un pacchetto creato dal checkout
 corrente e può quindi essere eseguito prima della pubblicazione del tag.
@@ -158,13 +112,15 @@ aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR 
 
 ## 5. Aggiornare
 ```
-pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
 pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec 86k status
 ```
 Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
 fornisce le nuove versioni del preset ESLint e dei controlli. `86k sync` aggiorna
-regole, skill e adattatori gestiti. Rivedi il diff e salvalo in un commit.
+regole, skill e adattatori gestiti. Aggiorna al nuovo tag la specifica del framework in
+`.framework/approved-dependencies.json`, altrimenti il controllo `dependencies` fallisce (DEP-1).
+Rivedi il diff e salvalo in un commit.
 
 Per una correzione di sicurezza in un blueprint già copiato, installa la nuova
 versione in un progetto temporaneo con lo stesso blueprint. Confronta i file

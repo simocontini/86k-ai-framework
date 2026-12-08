@@ -10,7 +10,7 @@ Run this skill once per product, before any feature work. Report each step to th
 
 ## 1. Check the starting point
 1. Run `pnpm exec 86k status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
-2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and point the user to the private access section of the getting-started guide.
+2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and report the install error: the framework is public over HTTPS, so check the network and the pinned tag or commit.
 
 ## 2. Ask the product questions
 Ask in one message and wait for the answers:

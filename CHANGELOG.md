@@ -5,6 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Changed
+- The framework repository is public. The guides, README, release notes and the `package.json` template install it over HTTPS (`git+https://github.com/simocontini/86k-ai-framework.git#vX.Y.Z`); the deploy-key and SSH host-key setup for CI is gone. ADR-0003 carries a dated update. The `bootstrap-mvp` skill no longer points to private access when the install fails.
+
 ## [0.4.0] - 2026-12-08
 
 [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)

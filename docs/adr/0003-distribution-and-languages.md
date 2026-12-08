@@ -15,6 +15,7 @@ code and AI tooling work best in English.
 
 ## Consequences
 - Consumers need git access to the private repository (deploy key or token in CI).
+  *Update 2026-12-08:* the repository is public. Consumers install over HTTPS (`git+https://…#vX.Y.Z`) with no key or secret.
 - Claude Code plugin marketplace and per-tool adapters are distributed from the same repository (planned v0.2).
 
 ## Rules affected
