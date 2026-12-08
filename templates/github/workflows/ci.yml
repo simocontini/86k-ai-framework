@@ -31,7 +31,9 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Framework gates (ci-policy, dependencies, docs, secrets)
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+      - name: Framework gates
         run: pnpm exec 86k-check all
       - name: Typecheck
         run: pnpm run typecheck

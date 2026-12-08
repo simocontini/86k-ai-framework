@@ -6,6 +6,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@{{PROJECT_SCOPE}}/api-spec": "workspace:*",
     "@{{PROJECT_SCOPE}}/notes-domain": "workspace:*"
   }
 }

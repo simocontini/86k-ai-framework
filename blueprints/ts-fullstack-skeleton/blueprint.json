@@ -4,15 +4,19 @@
     "notes": [
       "apps/api/src/domain/",
       "apps/api/src/integration/",
-      "apps/api/src/lib/http.ts",
+      "apps/api/src/lib/",
       "apps/api/src/repositories/",
       "apps/api/src/routes/",
       "apps/api/src/services/",
       "apps/web/src/features/notes/",
       "apps/web/src/shared/api/client.ts",
+      "apps/web/src/shared/api/client.test.ts",
       "docs/features/notes.it.md",
       "docs/features/notes.md",
       "packages/api-spec/openapi.yaml",
+      "packages/api-spec/scripts/",
+      "packages/api-spec/src/",
+      "packages/api-spec/test/",
       "packages/db/migrations/0001_create_notes.sql",
       "packages/notes-domain/"
     ]

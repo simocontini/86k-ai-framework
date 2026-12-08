@@ -1,14 +1,11 @@
 /**
  * Pure transformation of Notes API data into display rows (ARC-1).
  */
+import type { Note } from "../../../../../../packages/api-spec/src/generated/notes-contract.mjs";
 import { normalizeNoteTitle } from "../../../../../../packages/notes-domain/src/domain/note-title.ts";
 
 /** A note returned by the Notes API. */
-export interface NoteDto {
-  id: string;
-  tenantId: string;
-  title: string;
-}
+export type NoteDto = Note;
 
 /** A note title and its identity for the list component. */
 export interface NoteRow {

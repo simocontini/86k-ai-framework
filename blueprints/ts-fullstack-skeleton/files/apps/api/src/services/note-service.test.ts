@@ -16,17 +16,17 @@ function buildService(generateId = () => "new-note") {
   return createNoteService({ repository, generateId });
 }
 
-describe("note service", () => {
-  it("lists only notes in the selected tenant for a viewer", async () => {
+void describe("note service", () => {
+  void it("lists only notes in the selected tenant for a viewer", async () => {
     assert.deepEqual(await buildService().listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
   });
 
-  it("gets the note that matches both the tenant and note ID", async () => {
+  void it("gets the note that matches both the tenant and note ID", async () => {
     const user: SessionUser = { ...VIEWER, tenantIds: ["tenant-1", "tenant-2"] };
     assert.deepEqual(await buildService().getNote(user, "tenant-2", "draft"), SECOND_NOTE);
   });
 
-  it("denies even an admin outside their listed tenants", async () => {
+  void it("denies even an admin outside their listed tenants", async () => {
     const service = buildService();
     await assert.rejects(service.listNotes(ADMIN, "tenant-2"), { code: "forbidden" });
     await assert.rejects(service.getNote(ADMIN, "tenant-2", "draft"), { code: "forbidden" });
@@ -35,21 +35,21 @@ describe("note service", () => {
     await assert.rejects(service.deleteNote(ADMIN, "tenant-2", "draft"), { code: "forbidden" });
   });
 
-  it("reports another tenant's note ID as missing within the selected tenant", async () => {
+  void it("reports another tenant's note ID as missing within the selected tenant", async () => {
     const service = buildService();
     await assert.rejects(service.getNote(VIEWER, "tenant-1", "private-note"), { code: "not_found" });
     await assert.rejects(service.updateNote(EDITOR, "tenant-1", "private-note", { title: "New title" }), { code: "not_found" });
     await assert.rejects(service.deleteNote(ADMIN, "tenant-1", "private-note"), { code: "not_found" });
   });
 
-  it("denies a viewer's create and update requests", async () => {
+  void it("denies a viewer's create and update requests", async () => {
     const service = buildService();
     await assert.rejects(service.createNote(VIEWER, "tenant-1", { title: "New title" }), { code: "forbidden" });
     await assert.rejects(service.updateNote(VIEWER, "tenant-1", "draft", { title: "New title" }), { code: "forbidden" });
     assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
   });
 
-  it("creates a note with a trimmed title for an editor", async () => {
+  void it("creates a note with a trimmed title for an editor", async () => {
     const service = buildService();
     const note = await service.createNote(EDITOR, "tenant-1", { title: "  Release notes  " });
 
@@ -57,13 +57,13 @@ describe("note service", () => {
     assert.deepEqual(await service.getNote(VIEWER, "tenant-1", "new-note"), note);
   });
 
-  it("keeps the existing note when an ID conflicts within a tenant", async () => {
+  void it("keeps the existing note when an ID conflicts within a tenant", async () => {
     const service = buildService(() => "draft");
     await assert.rejects(service.createNote(EDITOR, "tenant-1", { title: "New title" }), { code: "conflict" });
     assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
   });
 
-  it("updates only the selected tenant's note for an editor", async () => {
+  void it("updates only the selected tenant's note for an editor", async () => {
     const service = buildService();
     const note = await service.updateNote(EDITOR, "tenant-1", "draft", { title: "  Revised  " });
     const user: SessionUser = { ...VIEWER, tenantIds: ["tenant-1", "tenant-2"] };
@@ -73,7 +73,7 @@ describe("note service", () => {
     assert.deepEqual(await service.getNote(user, "tenant-2", "draft"), SECOND_NOTE);
   });
 
-  it("reports a blank title on create and update without changing stored notes", async () => {
+  void it("reports a blank title on create and update without changing stored notes", async () => {
     const service = buildService();
     const input = { title: " \t\u00a0" };
     const error = { code: "validation_failed", details: [{ path: "title", message: "Enter a title" }] };
@@ -83,14 +83,14 @@ describe("note service", () => {
     assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
   });
 
-  it("denies deletion to viewers and editors", async () => {
+  void it("denies deletion to viewers and editors", async () => {
     const service = buildService();
     await assert.rejects(service.deleteNote(VIEWER, "tenant-1", "draft"), { code: "forbidden" });
     await assert.rejects(service.deleteNote(EDITOR, "tenant-1", "draft"), { code: "forbidden" });
     assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
   });
 
-  it("deletes only the selected tenant's note for an admin", async () => {
+  void it("deletes only the selected tenant's note for an admin", async () => {
     const service = buildService();
     const user: SessionUser = { ...VIEWER, tenantIds: ["tenant-1", "tenant-2"] };
 

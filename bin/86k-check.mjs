@@ -14,7 +14,7 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkCiPolicy, checkDependencies, checkDocs, checkRuleIds, checkSecrets, loadConfig, writeBaselineApprovals } from "../checks/index.mjs";
+import { checkAdapters, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkRuleIds, checkSecrets, loadConfig, writeBaselineApprovals } from "../checks/index.mjs";
 import { chooseBaseRef, git, refExists } from "../checks/lib/git.mjs";
 
 const NEEDS_BASE = new Set(["docs", "dependencies", "secrets"]);
@@ -23,6 +23,7 @@ const CHECKS = {
   "ci-policy": (context) => checkCiPolicy(context),
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),
+  "eslint-disables": (context) => checkEslintDisables(context),
   "rule-ids": (context) => checkRuleIds(context),
   secrets: (context) => checkSecrets(context),
 };

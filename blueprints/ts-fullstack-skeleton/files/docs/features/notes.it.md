@@ -32,8 +32,22 @@ Il percorso della collezione è `/api/tenants/{tenantId}/notes`. Aggiungi `/{not
 
 Il servizio verifica l'accesso al tenant e il ruolo prima di usare il repository. Il repository cerca una singola nota per tenant e ID, così tenant diversi possono usare lo stesso ID. La pagina web mostra l'elenco delle note per il tenant selezionato.
 
-## Demo e test
+## Adattatore HTTP e test
 
-Passa il repository in memoria e un generatore di ID a `createNoteService`. Poi passa il servizio a `createNoteRoutes` per provare gli handler con richieste tipizzate. La migrazione SQL mostra come salvare gli stessi dati in PostgreSQL.
+Passa il repository in memoria e un generatore di ID a `createNoteService`.
+Passa il servizio e `findSessionByTokenHash` a `createNotesHttpHandler` per
+gestire oggetti Web `Request`. L'applicazione fornisce lo store delle sessioni
+e collega il gestore ai percorsi delle note.
 
-Esegui `pnpm test` per verificare la regola di dominio condivisa, le trasformazioni del frontend, l'autorizzazione, le operazioni del servizio e le risposte delle route. I test del servizio e delle route usano il repository in memoria.
+Genera un token di sessione opaco da 32 byte casuali, codificati in base64url
+senza padding. Salva solo il digest SHA-256 e imposta il cookie `__Host-session`
+con `Secure`, `HttpOnly`, `SameSite` e `Path=/`. Ometti l'attributo `Domain`.
+La ricerca restituisce l'utente lato server, la scadenza in millisecondi
+dall'epoca Unix e lo stato di revoca. L'adattatore verifica sessione, tenant e
+ruolo prima di passare al servizio un DTO validato che contiene il titolo.
+
+Esegui `pnpm test` per verificare il confine HTTP, il servizio, le trasformazioni
+del frontend e la regola di dominio condivisa. I test coprono sessione assente
+o scaduta, isolamento per ruolo e tenant e dati di richiesta o risposta
+invalidi. `pnpm run codegen --check` valida gli esempi OpenAPI e verifica che
+i validatori generati siano aggiornati.

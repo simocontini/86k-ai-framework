@@ -66,6 +66,13 @@ describe("eslint preset", () => {
     assert.ok((await ruleIds("apps/api/src/routes/notes.ts", route)).includes("@typescript-eslint/no-restricted-imports"));
   });
 
+  it("keeps the transport in shared/api out of feature components and domain modules", async () => {
+    const component = 'import { getJson } from "../../../shared/api/client.ts";\nexport function NoteList() { return getJson; }\n';
+    const domain = 'import { getJson } from "../../../shared/api/client.ts";\n/** Doc. */\nexport function listNotes() { return getJson; }\n';
+    assert.ok((await ruleIds("apps/web/src/features/notes/components/NoteList.tsx", component)).includes("@typescript-eslint/no-restricted-imports"));
+    assert.ok((await ruleIds("apps/web/src/features/notes/domain/list-notes.ts", domain)).includes("@typescript-eslint/no-restricted-imports"));
+  });
+
   it("forbids HTTP frameworks in services", async () => {
     const code = `import type { Request } from "express";\n/** Doc. */\nexport function createNote(req: Request) { return req; }\n`;
     assert.ok((await ruleIds("apps/api/src/services/note-service.ts", code)).includes("@typescript-eslint/no-restricted-imports"));
