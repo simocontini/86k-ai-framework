@@ -2,6 +2,9 @@
 
 Rules are written in English and identified by a stable ID (e.g. `CPX-1`).
 Agents and reviewers cite the ID in review comments and commit messages.
+In tracked files, the listed rule prefixes are reserved for these IDs. Link to
+external tickets when they use the same prefixes (for example, an issue tracker
+link with a ticket key in its URL).
 
 **Keywords.** MUST / MUST NOT are blocking. SHOULD is the default: deviating needs
 a reason written in the PR. MAY is optional.

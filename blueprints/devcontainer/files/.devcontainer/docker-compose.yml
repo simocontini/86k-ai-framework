@@ -1,10 +1,15 @@
 # Local/ephemeral environment only (INF-1). Credentials below are local defaults, never reused elsewhere.
 services:
   workspace:
-    image: mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
+    build:
+      context: .
+      dockerfile: Dockerfile
     command: sleep infinity
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      MIGRATION_ACTOR: devcontainer
     volumes:
-      - ..:/workspaces/{{PROJECT_NAME}}:cached
+      - ..:/workspaces/{{PROJECT_SCOPE}}:cached
     depends_on:
       db:
         condition: service_healthy

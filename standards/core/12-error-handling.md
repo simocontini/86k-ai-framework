@@ -2,7 +2,7 @@
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| ERR-1 | Expected failures (validation, not found, conflict, forbidden) are typed results or domain errors mapped to the error envelope; unexpected failures are thrown and handled by one central handler. | review |
+| ERR-1 | Expected failures (validation, not found, conflict, forbidden) are typed results or domain errors mapped to the HTTP problem response (API-4); unexpected failures are thrown and handled by one central handler. | review |
 | ERR-2 | Never swallow an error: an empty `catch` or a `catch` that only logs and continues needs a comment explaining why it is safe. | review |
 | ERR-3 | Logs are structured (JSON) with level, message, request id and context ids; no `console.log` in application code. | eslint `no-console` |
 | ERR-4 | Every request has a correlation id propagated to logs and to outgoing calls. | review |

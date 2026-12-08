@@ -2,15 +2,17 @@
   "baseRef": "origin/main",
   "docs": {
     "sourceGlobs": ["apps/**", "packages/**"],
-    "ignoreGlobs": ["**/*.test.*", "**/*.spec.*", "**/e2e/**", "**/generated/**", "packages/api-client/**", "packages/api-schemas/**"],
+    "ignoreGlobs": ["**/*.test.*", "**/*.spec.*", "**/e2e/**", "**/generated/**", "packages/contracts/**"],
     "docGlobs": ["docs/**", "CHANGELOG.md", "**/README.md", "**/README.*.md"]
   },
   "ci": {
     "requiredCommands": [
       "pnpm install --frozen-lockfile",
+      "pnpm audit --prod --audit-level high",
       "pnpm run typecheck",
       "pnpm run lint",
       "pnpm run test",
+      "bash .framework/tooling/install-oasdiff.sh",
       "pnpm exec 86k-check all"
     ]
   }

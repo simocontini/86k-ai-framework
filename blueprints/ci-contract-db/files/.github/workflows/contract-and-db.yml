@@ -1,4 +1,4 @@
-# Contract and database gates (API-2, DB-4). Add these run lines to ci.requiredCommands in
+# Contract and database gates (API-2, DB-4). Add the contract and migration commands to ci.requiredCommands in
 # .framework/config.json so that ci-policy keeps them in place.
 name: Contract and DB
 
@@ -46,11 +46,13 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Generated client and schemas are fresh (API-2)
+      - name: Validate response examples and generated contract (API-2)
+        run: pnpm run codegen --check
+      - name: Install PostgreSQL client
         run: |
-          pnpm run codegen
-          git diff --exit-code
-      - name: Migrations on an empty database, then a no-op second run (DB-4)
-        run: |
-          pnpm run db:migrate
-          pnpm run db:migrate
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+      - name: Apply migrations on an empty database
+        run: pnpm run db:migrate
+      - name: Require zero pending migrations (DB-4)
+        run: pnpm run db:migrate --expect-no-pending

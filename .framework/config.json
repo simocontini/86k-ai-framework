@@ -11,9 +11,11 @@
   "ci": {
     "requiredCommands": [
       "pnpm install --frozen-lockfile",
+      "pnpm audit --prod --audit-level high",
       "pnpm run lint",
       "pnpm run test",
-      "node bin/86k-check.mjs all"
+      "node bin/86k-check.mjs all",
+      "bash .github/scripts/smoke-fresh-consumer.sh --verify-database"
     ]
   }
 }

@@ -16,14 +16,13 @@ Comments explain **why** and **contracts**; code explains **what**.
 
 ```ts
 /**
- * Computes the monthly base salary from the annual gross amount.
- * The annual amount is all-inclusive: it already contains the extra monthly payments.
- * @param annualGrossCents annual gross salary in cents (> 0)
- * @param monthlyPaymentsPerYear total payments per year (12, 13 or 14)
- * @returns monthly base in cents, rounded half-up
+ * Computes the number of pages needed for a list.
+ * @param itemCount total items (non-negative integer)
+ * @param pageSize maximum items per page (positive integer)
+ * @returns at least one page, including a partially filled final page
  */
-export function calculateMonthlyBase(annualGrossCents: number, monthlyPaymentsPerYear: number): number {
-  // Rounding per payroll rule 4.2 (see docs/domain/rounding.md).
-  return Math.round(annualGrossCents / monthlyPaymentsPerYear);
+export function calculatePageCount(itemCount: number, pageSize: number): number {
+  // An empty collection has one renderable page so the UI can show its empty state.
+  return Math.max(1, Math.ceil(itemCount / pageSize));
 }
 ```

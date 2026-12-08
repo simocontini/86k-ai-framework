@@ -33,16 +33,16 @@ describe("base ref selection", () => {
 describe("docs check", () => {
   it("fails when source changes without docs", () => {
     const repo = createRepo();
-    repo.write({ "src/payroll.ts": "export const a = 1;\n" });
-    repo.commit("feat: payroll");
+    repo.write({ "src/notes.ts": "export const a = 1;\n" });
+    repo.commit("feat: notes");
     const result = checkDocs({ cwd: repo.dir, base: repo.base, config });
     assert.equal(result.errors.length, 1);
   });
 
   it("passes when docs change too, or tests only change", () => {
     const repo = createRepo();
-    repo.write({ "src/payroll.ts": "x\n", "docs/payroll.md": "# Payroll\n", "src/payroll.test.ts": "t\n" });
-    repo.commit("feat: payroll with docs");
+    repo.write({ "src/notes.ts": "x\n", "docs/notes.md": "# Notes\n", "src/notes.test.ts": "t\n" });
+    repo.commit("feat: notes with docs");
     assert.deepEqual(checkDocs({ cwd: repo.dir, base: repo.base, config }).errors, []);
     const onlyTests = createRepo();
     onlyTests.write({ "src/a.test.ts": "t\n" });
@@ -127,9 +127,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - run: |
-          pnpm install --frozen-lockfile
-          pnpm exec 86k-check all
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec 86k-check all
 `;
 
   it("accepts a least-privilege pinned workflow with the required gates", () => {
@@ -144,7 +143,7 @@ jobs:
       .replace(`@${SHA}`, "@v4")
       .replace("contents: read", "contents: write")
       .replace("pull_request:", "pull_request_target:")
-      .replace("          pnpm exec 86k-check all\n", "");
+      .replace("      - run: pnpm exec 86k-check all\n", "");
     const repo = createRepo({ ".github/workflows/ci.yml": bad, ".framework/action-pins.json": pins });
     const local = structuredClone(config);
     local.ci.requiredCommands = ["pnpm exec 86k-check all"];

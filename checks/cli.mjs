@@ -1,0 +1,91 @@
+/**
+ * 86k-check: runs the framework gates. Exit code 1 when any check fails.
+ *
+ *   86k-check all [--base <ref>]          run every check
+ *   86k-check api|docs|dependencies|secrets [--base <ref>]
+ *   86k-check tests [--base <ref>] [--pr-body <file>]
+ *   86k-check ci-policy
+ *   86k-check adapters                    installed rules/skills/adapters match the framework version
+ *   86k-check rule-ids                    validate rule citations in tracked paths and text
+ *   86k-check secrets --all               scan every tracked file
+ *   86k-check dependencies --verify-registry
+ *   86k-check dependencies --init         write the baseline approvals file (first adoption)
+ *
+ * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
+ */
+import process from "node:process";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkRuleIds, checkSecrets, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
+
+const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "tests"]);
+const CHECKS = {
+  adapters: checkAdapters,
+  api: checkApi,
+  "ci-policy": (context) => checkCiPolicy(context),
+  dependencies: (context) => checkDependencies(context),
+  docs: (context) => checkDocs(context),
+  "eslint-disables": (context) => checkEslintDisables(context),
+  "rule-ids": (context) => checkRuleIds(context),
+  secrets: (context) => checkSecrets(context),
+  tests: checkTests,
+};
+
+/**
+ * Parses argv into a command and flags.
+ * @param {string[]} argv arguments after the script name
+ * @returns {{ command: string, base?: string, prBodyFile?: string, flags: Set<string> }}
+ */
+function parseArgs(argv) {
+  const [command = "all", ...rest] = argv;
+  const valueAfter = (flag) => rest.includes(flag) ? rest[rest.indexOf(flag) + 1] : undefined;
+  return { command, base: valueAfter("--base"), prBodyFile: valueAfter("--pr-body"), flags: new Set(rest.filter((arg) => arg.startsWith("--"))) };
+}
+
+/**
+ * Prints a result and returns true when it passed.
+ * @param {import("./result.mjs").CheckResult} result
+ * @returns {boolean}
+ */
+function report(result) {
+  const passed = result.errors.length === 0;
+  const lines = [
+    `${passed ? "PASS" : "FAIL"}  ${result.name}`,
+    ...result.notes.map((note) => `      ${note}`),
+    ...result.errors.map((error) => `   ✗  ${error}`),
+  ];
+  process.stdout.write(`${lines.join("\n")}\n`);
+  return passed;
+}
+
+/**
+ * Runs the requested framework checks.
+ * @param {string[]} argv command and flags
+ * @returns {Promise<number>} process exit code
+ */
+export async function runChecks(argv) {
+  const { command, base: cliBase, flags, prBodyFile } = parseArgs(argv);
+  if (flags.has("--pr-body") && (!prBodyFile || prBodyFile.startsWith("--"))) {
+    console.error("Provide a PR body file after --pr-body.");
+    return 2;
+  }
+  const cwd = git(["rev-parse", "--show-toplevel"], process.cwd());
+  const config = loadConfig(cwd);
+  if (command === "dependencies" && flags.has("--init")) {
+    process.stdout.write(`Baseline approvals written to ${writeBaselineApprovals(cwd, config)}\n`);
+    return 0;
+  }
+  const names = command === "all" ? Object.keys(CHECKS) : [command];
+  if (!names.every((name) => Object.hasOwn(CHECKS, name))) {
+    console.error(`Unknown command '${command}'. Use: all, ${Object.keys(CHECKS).join(", ")}.`);
+    return 2;
+  }
+  const base = chooseBaseRef({ cliBase, envBase: process.env.FRAMEWORK_BASE_REF, configBase: config.baseRef });
+  const needsBase = names.some((name) => NEEDS_BASE.has(name)) && !(command === "secrets" && flags.has("--all"));
+  if (needsBase && !refExists(base, cwd)) {
+    console.error(`Base ref '${base}' not found. Fetch it (checkout with fetch-depth: 0) or pass --base <ref>.`);
+    return 2;
+  }
+  const context = { cwd, base, config, prBodyFile, all: flags.has("--all"), verifyRegistry: flags.has("--verify-registry") };
+  const results = await Promise.all(names.map((name) => CHECKS[name](context)));
+  return results.map(report).every(Boolean) ? 0 : 1;
+}

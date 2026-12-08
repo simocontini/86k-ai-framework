@@ -6,13 +6,15 @@ import { execFileSync } from "node:child_process";
 const ZERO_SHA = /^0{40}$/;
 
 /**
- * Runs a git command and returns trimmed stdout.
+ * Runs a git command and returns stdout.
  * @param {string[]} args git arguments
  * @param {string} cwd repository root
+ * @param {boolean} [trim=true] trim surrounding whitespace for text output
  * @returns {string}
  */
-export function git(args, cwd) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }).trim();
+export function git(args, cwd, trim = true) {
+  const output = execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  return trim ? output.trim() : output;
 }
 
 /**
@@ -84,6 +86,6 @@ export function showFile(ref, file, cwd) {
  * @returns {string[]}
  */
 export function trackedFiles(cwd, pathspecs = []) {
-  const output = git(["ls-files", "--", ...pathspecs], cwd);
-  return output ? output.split("\n") : [];
+  const output = git(["ls-files", "-z", "--", ...pathspecs], cwd, false);
+  return output.split("\0").filter(Boolean);
 }

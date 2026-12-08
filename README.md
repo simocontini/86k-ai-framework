@@ -5,6 +5,9 @@ Shared development framework for teams that build software with AI coding agents
 and **blocking gates** so that every project and every tool follows the same
 architecture, naming, complexity, security and documentation practices.
 
+Use 86k for development standards and tooling. Each project chooses its own
+runtime and builds its own starter. Use optional blueprints for development tooling.
+
 🇮🇹 [Versione italiana](README.it.md)
 
 ## Principles
@@ -21,17 +24,24 @@ architecture, naming, complexity, security and documentation practices.
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (ci-policy, dependencies, docs, secrets) |
+| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, rule-ids, secrets, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
-| Blueprints | `blueprints/` | Opt-in starting points: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+| Blueprints | `blueprints/` | Opt-in tooling: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+
+Check the [recommended skills](docs/methodology/recommended-skills.en.md) when opening a project. Ask before installing any external skill.
+
+The default [TypeScript profile layout](standards/profiles/ts-fullstack/structure.md) contains directory READMEs and framework tooling. The [Notes reference](examples/notes/README.md) stays in this repository.
 
 ## Quick start
-See [docs/getting-started.en.md](docs/getting-started.en.md).
 
-```
-pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#v0.3.0" eslint typescript
+Use the `v0.4.0` tag once it is published. Until then, replace `v0.4.0` in the
+command with the full SHA of an accessible framework commit that contains the
+changes you need. For private repository access, see the [installation guide](docs/getting-started.en.md).
+
+```sh
+pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```
@@ -50,9 +60,12 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 
 ## Roadmap
 - **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
-- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate; first adoption on Laboria.
-- **v0.3** (this release) — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
-- **Next** — typed ESLint by default, ESLint 10, release tags and a changelog-driven `86k sync` report.
+- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate.
+- **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
+- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
+- **Next** — ESLint 10 and a changelog-driven `86k sync` report.
+
+For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md).
 
 ## Development
 ```

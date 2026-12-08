@@ -18,9 +18,9 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 3. Write the plan: files to create/change per layer, contract changes, migrations, risks.
 
 ## 2. Specify
-1. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
-2. Schema involved → run `new-migration`.
-3. Draft `docs/features/<feature>.md`: purpose, roles, rules, edge cases, API operations.
+1. Draft `docs/features/<feature>.md`: purpose, roles, rules, edge cases, API operations.
+2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
+3. Schema involved → run `new-migration`.
 
 ## 3. Test first
 1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).

@@ -3,6 +3,8 @@
 The same state machine is followed by humans and AI agents. Each state ends with
 **an artifact that can be checked**: a state without its artifact is not done.
 
+Start with the eight-step feature procedure in the project’s root `AGENTS.md`. Write acceptance criteria, define the OpenAPI contract and generate its artifacts before writing failing tests. This guide expands that procedure for triage and review.
+
 ## 1. Classify the task
 
 | Class | Examples | Mandatory states |
@@ -25,7 +27,7 @@ When in doubt, pick the higher class. The class is written in the PR template.
 |---|---|---|---|
 | 0 | Intake | Restate the request, pick the class, list open questions. Agents ask before assuming on anything irreversible. | Issue/task with class and acceptance criteria (review) |
 | 1 | Analyze | Read the relevant code, docs and ADRs; locate the layers involved; find existing tests and similar features to copy. | Short plan in the PR description: files to touch, layers, risks (review) |
-| 2 | Specify | Update the contract first: OpenAPI, migration plan, feature doc draft, ADR for class L. | Diff on `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, CI contract checks) |
+| 2 | Specify | Draft the feature spec, then update OpenAPI and regenerate its artifacts. Include a migration plan and an ADR where applicable. | Diff on `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, CI contract checks) |
 | 3 | Test first | Write tests that express the acceptance criteria and fail now. Bugs: a test that reproduces the bug. Refactoring: characterization tests. | Failing tests committed before the implementation (review of commit order) |
 | 4 | Implement | Smallest change that makes the tests pass, respecting layers, naming, complexity and comments. | Code (eslint, typecheck) |
 | 5 | Verify | Run everything locally, then in CI: typecheck, lint, tests, contract freshness, `86k-check all`. Never bypass a gate (SEC-A3). | Green CI run (ci-policy) |

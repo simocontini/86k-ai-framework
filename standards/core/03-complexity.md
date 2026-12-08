@@ -17,7 +17,7 @@ exception for that path in `eslint.config.mjs`, where reviewers can see it.
 ## Techniques, in order of preference
 
 1. **Guard clauses and early return** instead of nested `if`.
-2. **Named predicates**: `isEligibleForBonus(employee)` instead of a long condition.
+2. **Named predicates**: `canEditNote(user, note)` instead of a long condition.
 3. **Split by responsibility**: one function per phase; the caller becomes a linear pipeline.
 4. **Declarative tables**: a map `{ key → handler }` or a list of extractors instead of `if/else` chains.
 5. **Schemas** (e.g. Zod with `transform`) for input normalization instead of manual branches.
