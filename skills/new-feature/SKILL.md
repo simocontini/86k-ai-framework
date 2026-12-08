@@ -23,11 +23,13 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 3. Schema involved → run `new-migration`.
 
 ## 3. Test first
+Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail.
 1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).
 2. Endpoints → integration tests: success, validation error, unauthenticated, unauthorized/other tenant, not found, conflict.
 3. Run them and confirm they fail for the expected reason. Commit: `test(<feature>): ...`.
 
 ## 4. Implement (frontend layout)
+Make one failing test pass at a time with the smallest change, then refactor while green (`tdd` steps 4–6).
 ```
 features/<feature>/
   domain/<feature>.ts          pure rules (no React/API/browser)
@@ -41,7 +43,7 @@ UI: compose the components of `shared/ui` (and `docs/design-system` when present
 
 ## 5. Verify
 Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`.
-Fix causes; never disable a rule or skip a test. If blocked, stop and report.
+Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. If blocked, stop and report.
 
 ## 6. Document
 Run the `update-docs` skill. Then open the PR with the template filled (class, states, evidence).

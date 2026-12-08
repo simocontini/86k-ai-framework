@@ -16,11 +16,11 @@ Rules: `standards/core/10-api-contracts.md`, `07-security.md`, profile backend l
    - money in minor units, dates `YYYY-MM-DD`.
    Breaking change? Keep existing consumers compatible or introduce a new API version (API-5) and say so in the PR.
 3. **Regenerate**: `pnpm run codegen`. Never edit generated files. Commit contract + generated code together.
-4. **Tests first** (integration, real disposable DB): success, validation error with a stable problem type, unauthenticated, wrong role, other tenant's resource (must be 403/404, never data), not found, conflict. Confirm they fail.
+4. **Tests first** with the `tdd` skill (integration, real disposable DB): success, validation error with a stable problem type, unauthenticated, wrong role, other tenant's resource (must be 403/404, never data), not found, conflict. Confirm they fail.
 5. **Implement**:
    - route: validate with the generated schema → authorize (deny by default, check tenant/owner) → call one service → map to the response DTO;
    - service: use case, transaction, calls domain + repositories;
    - repository: parameterized queries only;
    - errors: typed domain errors mapped to problem responses; no stack traces in responses.
-6. **Verify**: typecheck, lint, tests, `keel check api` (freshness, examples, routes and compatibility), and `keel-check all`.
+6. **Verify**: typecheck, lint, tests, `keel check api` (freshness, examples, routes and compatibility), and `keel-check all`. Find the cause of any failure with `debug-systematically`.
 7. **Document**: `docs/features/<feature>.md` API section, CHANGELOG entry; if the frontend consumes it, update the page hook.

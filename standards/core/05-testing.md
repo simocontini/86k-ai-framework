@@ -30,3 +30,5 @@
 | End-to-end | role-based critical flows in a browser | min | `e2e/` |
 
 Assert visible UI behaviour, accessibility roles or text. Keep pure transformation tests and hook tests in their respective layers. Use a fresh LCOV report for each run.
+
+The `tdd` skill applies TST-2 from the acceptance criteria in `docs/features/<feature>.md`. The `debug-systematically` skill finds a bug's root cause and closes the fix with a regression test.

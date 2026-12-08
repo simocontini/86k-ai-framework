@@ -34,6 +34,7 @@ describe("keel init", () => {
     for (const file of [
       "AGENTS.md", "CLAUDE.md", ".framework/lock.json", ".framework/standards/core/03-complexity.md",
       ".framework/methodology/workflow.it.md", ".agents/skills/new-feature/SKILL.md", ".claude/skills/new-feature/SKILL.md",
+      ".agents/skills/tdd/SKILL.md", ".claude/skills/debug-systematically/SKILL.md", ".agents/skills/tdd/NOTICE.md",
       ".cursor/rules/keel-framework.mdc", ".github/copilot-instructions.md", "replit.md", ".github/workflows/ci.yml",
       "eslint.config.mjs", ".framework/config.json", "docs/glossary.md", "CHANGELOG.md",
     ]) assert.ok(fs.existsSync(path.join(dir, file)), file);
@@ -140,7 +141,7 @@ describe("keel init", () => {
     const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
     assert.equal(status.status, 0, status.stderr);
     assert.match(status.stderr, /Recommended GitHub Spec Kit was not detected/);
-    assert.match(status.stderr, /Recommended Superpowers was not detected/);
+    assert.match(status.stderr, /Optional Superpowers was not detected/);
     assert.match(status.stderr, /Optional BMad Method was not detected/);
     assert.deepEqual(fs.readdirSync(dir).sort(), before);
     assert.ok(read(dir, ".framework/methodology/recommended-skills.it.md").includes("v1.4.8"));

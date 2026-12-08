@@ -55,8 +55,8 @@ The command installs the framework layout and the web app (`web-vite-shadcn`); w
 ## 6. Verify
 1. Run `pnpm install`, then commit everything on a branch, including the updated `pnpm-lock.yaml` (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`). Do this after step 5: the Keel checks compare `<base>...HEAD` and do not see uncommitted files.
 2. Run the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec keel-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch and run the gates again, until they pass on the committed HEAD. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
-3. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
+3. Fix causes with the `debug-systematically` skill. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over
 1. Without an `origin`, ask the user to connect a GitHub repository. If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review.
-2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.
+2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature, which writes its tests first with `tdd`; bugs go through `debug-systematically`. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.

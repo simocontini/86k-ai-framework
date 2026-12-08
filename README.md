@@ -23,7 +23,7 @@ runtime and builds its own starter. Use optional blueprints for development tool
 | Constitution | `templates/AGENTS.md` | Principles and hard rules every project starts from |
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
-| Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
+| Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
 | Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `keel-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/keel.mjs` | `keel init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
