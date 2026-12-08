@@ -1,7 +1,7 @@
 # Notes reference example
 
 This reference workspace illustrates tenant-scoped CRUD and a frontend list.
-Use it to study the full-stack profile's layer boundaries. `86k init` creates the project layout separately.
+Use it to study the full-stack profile's layer boundaries. `keel init` creates the project layout separately.
 
 To run the example, copy this directory to a scratch workspace. Pack the framework with `pnpm pack` from the framework root and place the tarball in the scratch workspace as `framework.tgz`. Rename each `package.json.tpl` to `package.json` in the copy.
 

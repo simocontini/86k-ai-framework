@@ -30,8 +30,8 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 | 2 | Specifica | Scrivere la specifica, poi aggiornare OpenAPI e rigenerare gli artefatti. Includere il piano di migrazione e l’ADR dove applicabili. | Diff su `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, controlli CI sul contratto) |
 | 3 | Test prima | Scrivere test che esprimono i criteri di accettazione e che ora falliscono. Bug: un test che lo riproduce. Refactoring: test di caratterizzazione. | Test che falliscono, committati prima dell'implementazione (review dell'ordine dei commit) |
 | 4 | Implementazione | La modifica più piccola che fa passare i test, rispettando livelli, nomi, complessità e commenti. | Codice (eslint, typecheck) |
-| 5 | Verifica | Eseguire tutto in locale, poi in CI: typecheck, lint, test, freschezza del contratto, `86k-check all`. Mai aggirare un controllo (SEC-A3). | CI verde (ci-policy) |
-| 6 | Documentazione | Pagina della funzionalità, CHANGELOG, README/comandi, glossario, stato degli ADR; oppure `Docs-Impact: none - <motivo>` esplicito. | Diff della documentazione (`86k-check docs`) |
+| 5 | Verifica | Eseguire tutto in locale, poi in CI: typecheck, lint, test, freschezza del contratto, `keel-check all`. Mai aggirare un controllo (SEC-A3). | CI verde (ci-policy) |
+| 6 | Documentazione | Pagina della funzionalità, CHANGELOG, README/comandi, glossario, stato degli ADR; oppure `Docs-Impact: none - <motivo>` esplicito. | Diff della documentazione (`keel-check docs`) |
 | 7 | Review umana | Una persona revisiona la PR con la checklist del template. Gli agenti non approvano né uniscono mai le proprie PR. | PR approvata (protezione del branch) |
 | 8 | Rilascio | Merge, deploy dalla pipeline, migrazioni dal runner, controllo degli errori. Le azioni in produzione richiedono conferma umana. | Nota di rilascio / log del deploy (review) |
 | 9 | Apprendimento | Ogni sorpresa diventa una regola, un test, un lint, un aggiornamento di skill o una voce in `docs/lessons/`. | PR o issue di follow-up (review) |

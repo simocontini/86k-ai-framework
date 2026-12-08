@@ -1,5 +1,5 @@
 {
-  "name": "@86k-example/api-spec",
+  "name": "@keel-example/api-spec",
   "private": true,
   "type": "module"
 }

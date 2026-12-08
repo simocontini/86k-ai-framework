@@ -4,7 +4,7 @@ Comments explain **why** and **contracts**; code explains **what**.
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| CMT-1 | Every exported function in non-UI code (`.ts`/`.js`, not tests) MUST have a JSDoc block: one sentence on purpose, then `@param`/`@returns` when names and types do not already say everything (units, ranges, null meaning, thrown errors). | eslint `86k/require-doc-comment` |
+| CMT-1 | Every exported function in non-UI code (`.ts`/`.js`, not tests) MUST have a JSDoc block: one sentence on purpose, then `@param`/`@returns` when names and types do not already say everything (units, ranges, null meaning, thrown errors). | eslint `keel/require-doc-comment` |
 | CMT-2 | Every module with non-obvious responsibility starts with a header comment: what it owns, what it must not do, links to the relevant doc or ADR. | review |
 | CMT-3 | Inline comments explain intent, constraints, workarounds or references (law, ticket, RFC, ADR). Comments that restate the code MUST be removed. | review |
 | CMT-4 | `TODO`/`FIXME` MUST reference an issue: `// TODO(#123): ...`. Untracked TODOs are rejected in review. | review |

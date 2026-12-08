@@ -1,5 +1,5 @@
 {
-  "name": "@86k-example/web",
+  "name": "@keel-example/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "react-dom": "19.3.1"
   },
   "dependencies": {
-    "@86k-example/contracts": "workspace:*",
-    "@86k-example/domain-shared": "workspace:*",
+    "@keel-example/contracts": "workspace:*",
+    "@keel-example/domain-shared": "workspace:*",
     "@tanstack/react-query": "^5.0.0",
     "react": "^19.0.0"
   }

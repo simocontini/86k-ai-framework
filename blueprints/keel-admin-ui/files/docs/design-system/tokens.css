@@ -1,0 +1,274 @@
+/* Keel Admin UI — generated from tokens.json */
+:root, [data-theme="light"] {
+  --shell-bg: #eeeff1; /* Fondo di topbar e sidebar: un unico piano su cui poggia il pannello contenuti. */
+  --shell-text: #3b3f46; /* Voci di menu e icone della shell, su shell-bg e shell-hover. */
+  --shell-text-strong: #15171a; /* Wordmark, nome utente, voce attiva e voce in hover, su shell-bg e shell-active-bg. */
+  --shell-label: #5c616a; /* Etichette dei gruppi di navigazione e contatori, su shell-bg (≥4.5:1 in entrambi i temi). */
+  --shell-hover: #e3e5e8; /* Hover delle voci di menu e dei pulsanti icona della shell. */
+  --shell-active-bg: #ffffff; /* Voce di navigazione attiva (con shadow-nav-active nel tema chiaro). */
+  --shell-divider: #d8dbdf; /* Separatori e bordi dentro la shell. */
+  --shell-field-bg: #ffffff; /* Ricerca globale e campi nella topbar. */
+  --shell-field-border: #d3d6db; /* Bordo della ricerca globale e dei controlli nella topbar. */
+  --shell-field-text: #5f646d; /* Segnaposto e scorciatoia della ricerca globale, su shell-field-bg. */
+  --shell-accent: var(--accent); /* Accento sulla shell: icona della voce attiva, marchio del prodotto se ne ha uno. */
+  --panel-border: #dcdfe3; /* Bordo del pannello contenuti arrotondato. */
+  --surface: #ffffff; /* Pannello contenuti, card, tabelle, menu, dialog, drawer. */
+  --surface-subtle: #f8f9fa; /* Intestazione e piede di tabelle, striscia KPI, hover delle righe, piede di dialog. */
+  --surface-muted: #f0f1f3; /* Binario dei controlli segmentati e delle tab; hover di pulsanti secondari e ghost. */
+  --surface-sunken: #f4f5f6; /* Hover delle opzioni nei menu; fondo dei tasti scorciatoia; skeleton. */
+  --row-selected: #f0f4fd; /* Riga di tabella selezionata con la casella di spunta. */
+  --overlay: rgba(15, 17, 20, 0.40); /* Velo dietro dialog e drawer modali. */
+  --border: #e2e4e8; /* Bordo di card, tabelle, menu; linea sotto toolbar e intestazioni di tabella. */
+  --border-subtle: #edeff1; /* Divisori tra righe di tabella, celle KPI e sezioni interne ai menu. */
+  --border-control: #d0d3d8; /* Bordo dei pulsanti secondari e dei pulsanti icona con bordo (hanno anche testo o icona). */
+  --border-input: #8d929b; /* Bordo di input, select, textarea, checkbox e radio: ≥3:1 su surface perché è l'unico confine del campo. */
+  --ink: #15171a; /* Testo principale e titoli su surface, surface-subtle, surface-muted. */
+  --text-secondary: #464a52; /* Testo di supporto: sottotitoli, descrizioni, valori secondari, su tutte le superfici. */
+  --text-muted: #60656e; /* Etichette, intestazioni di colonna, metadati: ≥4.5:1 su surface, surface-subtle e surface-muted. */
+  --text-placeholder: #868b94; /* SOLO segnaposto e icona della lente: non per testo da leggere (≈3.4:1). */
+  --text-disabled: #a1a6ae; /* Testo e icone di controlli disabilitati, freccia di ordinamento a riposo. */
+  --link: var(--accent-text); /* Link nel testo e nomi cliccabili quando non sono già in una cella-nome. */
+  --avatar-bg: #e8eaed; /* Fondo di avatar e iniziali di entità (utenti, organizzazioni). */
+  --avatar-text: #3b3f46; /* Iniziali su avatar-bg. */
+  --action-primary: #15171a; /* Pulsante primario: una sola azione principale per vista. */
+  --action-primary-hover: #2b2e34; /* Hover del pulsante primario. */
+  --on-primary: #ffffff; /* Testo e icone su action-primary e su bulk-bg. */
+  --focus-ring: #2557d6; /* Contorno di focus 2px, offset 2px, su ogni elemento interattivo (≥3:1 su ogni superficie e su shell-bg). */
+  --accent: #2557d6; /* L'unica tinta del prodotto: selezione, ordinamento attivo, voce attiva, suggerimenti dell'assistente. Sostituiscila con il colore del brand. */
+  --accent-hover: #1d47b3; /* Hover dei pulsanti accent. */
+  --on-accent: #ffffff; /* Testo e icone su accent. */
+  --accent-text: #2350c4; /* Testo in tinta (link, etichette dell'assistente) su surface e accent-soft. */
+  --accent-soft: #eef3fd; /* Fondo dei suggerimenti dell'assistente e dei pulsanti 'Chiedi'. */
+  --accent-border: #cbd8f6; /* Bordo di accent-soft. */
+  --accent-bright: #9db7ff; /* Accento solo su fondi scuri: conteggio nella barra azioni. */
+  --success-bg: #e7f4ec; /* Fondo di badge e banner di successo. */
+  --success-text: #176639; /* Testo su success-bg e surface. */
+  --success-dot: #2e9a5a; /* Pallino dei badge di successo, barre di avanzamento completate. */
+  --warning-bg: #fdf1db; /* Fondo di badge e banner di avviso. */
+  --warning-text: #7f4d00; /* Testo su warning-bg e surface; valori KPI che chiedono attenzione. */
+  --warning-dot: #d98a00; /* Pallino dei badge di avviso. */
+  --info-bg: #eaf1fa; /* Fondo di banner e badge informativi. */
+  --info-text: #1c5597; /* Testo su info-bg e surface. */
+  --info-dot: #3478d6; /* Pallino dei badge informativi. */
+  --neutral-bg: #eef0f2; /* Fondo dei badge neutri (bozza, inattivo, archiviato). */
+  --neutral-text: var(--text-secondary); /* Testo dei badge neutri su neutral-bg. */
+  --neutral-dot: #9ca1a9; /* Pallino dei badge neutri. */
+  --danger: #b42318; /* Testo e icone distruttive o di errore su surface (voce 'Elimina', messaggi d'errore dei campi). */
+  --danger-solid: #c8281c; /* Fondo del pulsante che conferma un'eliminazione. */
+  --on-danger: #ffffff; /* Testo su danger-solid. */
+  --danger-bg: #fdefed; /* Fondo di banner e badge d'errore, hover delle voci di menu distruttive. */
+  --danger-border: #f3c3bd; /* Bordo dei banner d'errore. */
+  --bulk-bg: #15171a; /* Fondo della barra azioni di selezione multipla e dei toast. */
+  --bulk-text: #ffffff; /* Testo principale su bulk-bg. */
+  --bulk-text-muted: #c4c8cf; /* Testo secondario su bulk-bg ('Deseleziona'). */
+  --bulk-border: #3a3e45; /* Bordi dei pulsanti e separatori su bulk-bg. */
+  --bulk-hover: #2b2e34; /* Hover dei pulsanti su bulk-bg. */
+  --danger-on-dark: #ff9b8f; /* Azione distruttiva su bulk-bg. */
+  --shadow-segment-on: 0 1px 2px rgba(15,17,20,0.08), 0 0 0 1px rgba(15,17,20,0.06); /* Opzione attiva di un controllo segmentato o di una tab a binario. */
+  --shadow-nav-active: 0 1px 2px rgba(15,17,20,0.08), 0 0 0 1px rgba(15,17,20,0.05); /* Voce di navigazione attiva (solo tema chiaro). */
+  --shadow-popover: 0 12px 32px rgba(15,17,20,0.14), 0 2px 6px rgba(15,17,20,0.06); /* Menu, dropdown, tooltip, selettore di contesto, menu profilo, toast. Le card NON hanno ombra. */
+  --shadow-overlay: 0 24px 64px rgba(15,17,20,0.22), 0 4px 12px rgba(15,17,20,0.08); /* Dialog e drawer: ciò che sta sopra il velo overlay. */
+}
+[data-theme="dark"] {
+  --shell-bg: #0f1114;
+  --shell-text: #c3c7ce;
+  --shell-text-strong: #f5f6f7;
+  --shell-label: #8d929b;
+  --shell-hover: #1a1d21;
+  --shell-active-bg: #22252a;
+  --shell-divider: #262a2f;
+  --shell-field-bg: #181b1f;
+  --shell-field-border: #2e3238;
+  --shell-field-text: #9ba1aa;
+  --shell-accent: var(--accent);
+  --panel-border: #202328;
+  --surface: #16181c;
+  --surface-subtle: #1a1d21;
+  --surface-muted: #23262b;
+  --surface-sunken: #1e2125;
+  --row-selected: #1a2232;
+  --overlay: rgba(0, 0, 0, 0.60);
+  --border: #2a2d33;
+  --border-subtle: #212429;
+  --border-control: #363a41;
+  --border-input: #6e747e;
+  --ink: #f1f2f4;
+  --text-secondary: #bec2c9;
+  --text-muted: #9399a3;
+  --text-placeholder: #737984;
+  --text-disabled: #5a5f68;
+  --link: var(--accent-text);
+  --avatar-bg: #262a30;
+  --avatar-text: #c3c7ce;
+  --action-primary: #f1f2f4;
+  --action-primary-hover: #d8dbdf;
+  --on-primary: #15171a;
+  --focus-ring: #7fa0ff;
+  --accent: #7fa0ff;
+  --accent-hover: #a3bbff;
+  --on-accent: #0d1730;
+  --accent-text: #93b0ff;
+  --accent-soft: #18213a;
+  --accent-border: #2c3c66;
+  --success-bg: #132a1d;
+  --success-text: #7fd6a2;
+  --success-dot: #40b873;
+  --warning-bg: #2d2210;
+  --warning-text: #f0c46e;
+  --warning-dot: #e0a030;
+  --info-bg: #13233a;
+  --info-text: #8ebcf4;
+  --info-dot: #4c94e8;
+  --neutral-bg: #24272c;
+  --neutral-text: var(--text-secondary);
+  --neutral-dot: #6e747e;
+  --danger: #ff8f84;
+  --danger-solid: #e5483c;
+  --on-danger: #1a0503;
+  --danger-bg: #2e1513;
+  --danger-border: #5c2722;
+  --bulk-bg: #2a2e35;
+  --bulk-text: #f5f6f7;
+  --bulk-text-muted: #bbc0c8;
+  --bulk-border: #454a53;
+  --bulk-hover: #353a42;
+  --shadow-segment-on: 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-nav-active: none;
+  --shadow-popover: 0 12px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-overlay: 0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);
+}
+:root {
+  --space-1: 4px; /* Distanza icona-contatore, gap del binario segmentato. */
+  --space-2: 8px; /* Gap tra pulsanti affiancati, tra icona ed etichetta, tra etichetta e campo. */
+  --space-3: 12px; /* Padding della toolbar di tabella, gap avatar-nome, margine shell-pannello. */
+  --space-4: 16px; /* Padding orizzontale di celle, card e menu larghi; gap tra campi di un form. */
+  --space-5: 20px; /* Gap verticale tra i blocchi della pagina (intestazione, KPI, suggerimento, tabella). */
+  --space-6: 24px; /* Padding di dialog, drawer e card di dettaglio; gap tra sezioni di un form. */
+  --space-8: 32px; /* Padding orizzontale del pannello contenuti. */
+  --space-10: 40px; /* Padding inferiore del pannello contenuti. */
+  --space-12: 48px; /* Padding verticale degli stati vuoti. */
+  --radius-xs: 6px; /* Pulsanti icona piccoli (32px), voci dei menu, checkbox. */
+  --radius-sm: 8px; /* Input, pulsanti in toolbar, voci della sidebar, pulsanti della barra azioni. */
+  --radius-md: 10px; /* Pulsanti dell'intestazione di pagina, ricerca globale, menu piccoli, toast. */
+  --radius-lg: 12px; /* Card, tabelle, striscia KPI, banner, suggerimenti, popover, dialog. */
+  --radius-xl: 16px; /* Il pannello contenuti dentro la shell; drawer (solo lato interno). */
+  --radius-pill: 999px; /* Badge di stato, switch, pulsante 'Chiedi', pulsante profilo. */
+  --control-sm: 32px; /* Pulsanti icona nelle righe di tabella e nella paginazione. */
+  --control-md: 36px; /* Pulsanti, input e select in toolbar, form, dialog e drawer. */
+  --control-lg: 40px; /* Pulsanti dell'intestazione di pagina. */
+  --topbar-height: 56px; /* Altezza della topbar. */
+  --sidebar-width: 232px; /* Larghezza della sidebar aperta. */
+  --sidebar-collapsed: 60px; /* Larghezza della sidebar compressa (solo icone con tooltip). */
+  --content-max: 1220px; /* Larghezza massima del contenuto nel pannello. */
+  --form-max: 640px; /* Larghezza massima di un form a una colonna. */
+  --dialog-width: 440px; /* Dialog di conferma; 560px per dialog con form. */
+  --drawer-width: 480px; /* Drawer laterale di modifica o dettaglio. */
+  --z-sticky: 10; /* Intestazioni di tabella e barre azioni fisse. */
+  --z-menu: 30; /* Menu, dropdown, tooltip, selettore di contesto. */
+  --z-profile: 40; /* Menu profilo nella topbar. */
+  --z-overlay: 50; /* Velo, dialog e drawer. */
+  --z-toast: 60; /* Toast: sopra tutto. */
+  --duration-fast: 120ms; /* Hover, focus, cambio di stato di controlli. */
+  --duration-base: 180ms; /* Apertura di menu, popover, tooltip, toast. */
+  --duration-slow: 240ms; /* Entrata di dialog e drawer. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* Curva per entrate e cambi di stato. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* Curva per le uscite (più brevi delle entrate). */
+  --font-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-page-title: 600 28px/32px var(--font-sans); /* H1 di pagina, uno per vista, nella PageHeader. */
+  --text-heading: 600 17px/24px var(--font-sans); /* Titolo di dialog, drawer e card di dettaglio. */
+  --text-section-title: 600 14px/20px var(--font-sans); /* Titolo di sezioni di form, suggerimenti, banner, stati vuoti. */
+  --text-wordmark: 600 17px/24px var(--font-sans); /* Nome del prodotto nella topbar quando non c'è un logo. */
+  --text-body: 400 14px/20px var(--font-sans); /* Testo corrente, sottotitoli di pagina, descrizioni nei dialog. */
+  --text-ui: 400 13.5px/20px var(--font-sans); /* Voci di menu, celle di tabella, input, pulsanti. */
+  --text-ui-strong: 500 13.5px/20px var(--font-sans); /* Nome nella prima colonna, etichette dei campi e dei pulsanti, voce attiva. */
+  --text-small: 400 12.5px/18px var(--font-sans); /* Metadati sotto un nome, testo d'aiuto ed errori dei campi, intestazioni di colonna (peso 500), piè di tabella. */
+  --text-label: 500 11.5px/16px var(--font-sans); /* Etichette di gruppo nella sidebar e nei menu. Sentence case, mai maiuscolo. */
+  --text-kpi: 500 26px/26px var(--font-mono); /* Valori della striscia KPI. */
+  --text-code: 400 12.5px/18px var(--font-mono); /* ID, codici, chiavi, importi in tabella: sempre in mono per allinearli. */
+  --text-count: 400 11.5px/16px var(--font-mono); /* Contatori nei filtri segmentati, nelle tab e nella sidebar; scorciatoie ⌘K. */
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.wordmark {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ui-strong {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.kpi {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

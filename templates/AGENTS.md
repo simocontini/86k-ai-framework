@@ -2,18 +2,18 @@
 
 ## First open
 
-- If `.framework/project.json` is missing, this is a new product. Before any other work, open `.agents/skills/bootstrap-mvp/SKILL.md` (Claude Code: `.claude/skills/bootstrap-mvp/SKILL.md`) and follow it step by step. Ask the user every question in it and wait for the answers: never propose a product name, summary or first feature yourself. Work in this repository's root, and never copy components or templates from the framework repository by hand: `86k bootstrap` installs them. Read `.framework/project.json` before product or UI work, and `docs/design-system/README.md` when it exists. (DOC-12, UI-1)
-- Check the host for the [recommended skills](.framework/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow 86k standards when instructions conflict. (DOC-5, SEC-A2)
-- If the project layout is missing, run `86k init` from its root and inspect `86k status`. Read the selected profile before adding product files. (ARC-7, DOC-9)
+- If `.framework/project.json` is missing, this is a new product. Before any other work, open `.agents/skills/bootstrap-mvp/SKILL.md` (Claude Code: `.claude/skills/bootstrap-mvp/SKILL.md`) and follow it step by step. Ask the user every question in it and wait for the answers: never propose a product name, summary or first feature yourself. Work in this repository's root, and never copy components or templates from the framework repository by hand: `keel bootstrap` installs them. Read `.framework/project.json` before product or UI work, and `docs/design-system/README.md` when it exists. (DOC-12, UI-1)
+- Check the host for the [recommended skills](.framework/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow Keel standards when instructions conflict. (DOC-5, SEC-A2)
+- If the project layout is missing, run `keel init` from its root and inspect `keel status`. Read the selected profile before adding product files. (ARC-7, DOC-9)
 
 ## Required feature workflow
 
 1. Write a short spec with testable acceptance criteria in `docs/features/<feature>.md`, starting from `docs/features/_template.md`, and commit it before or with the first code change. (DOC-3, TST-2)
 2. Define or update the OpenAPI contract in `packages/api-spec` before writing code. For a feature with no API impact, record the reason in the spec. (API-1, API-6, API-10, ARC-8)
-3. Run `86k codegen` to generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
+3. Run `keel codegen` to generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
 4. Write tests and see them fail for the new behaviour. Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5, TST-13)
 5. Implement by layer using the profile's directory and dependency map. Keep domain functions pure, routes thin, I/O in repositories and UI components driven by props. (ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6)
-6. Run lint, typecheck, tests and all 86k checks. Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
+6. Run lint, typecheck, tests and all Keel checks. Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
 7. Update the bilingual guides, feature docs, CHANGELOG and any ADR required by the change. (DOC-1, DOC-2, DOC-4, DOC-8)
 8. Open a PR with the completed checklist and verification evidence. A human reviews it. (GIT-1, GIT-5, SEC-A7)
 
@@ -26,7 +26,7 @@
 
 ## Commands and standards
 
-Use the project's declared package scripts and run `pnpm exec 86k-check all --base origin/main` before review. Rule IDs resolve in the [core standards](.framework/standards/README.md). See the [development workflow](.framework/methodology/workflow.en.md) for task classes, feature evidence and release review.
+Use the project's declared package scripts and run `pnpm exec keel-check all --base origin/main` before review. Rule IDs resolve in the [core standards](.framework/standards/README.md). See the [development workflow](.framework/methodology/workflow.en.md) for task classes, feature evidence and release review.
 
 - Follow the selected [profile](.framework/standards/profiles/{{PROFILE}}/README.md), its [directory map](.framework/standards/profiles/{{PROFILE}}/structure.md) and the project's documented architecture. Keep refs to any ADRs here.
 - Use English and established domain names, keep functions small, and add JSDoc to exported functions. (NAM-7, CPX-1, CMT-1)
@@ -38,4 +38,4 @@ Use the project's declared package scripts and run `pnpm exec 86k-check all --ba
 
 <Describe the product, its users, key domain invariants and decisions in this section.>
 
-Framework v{{FRAMEWORK_VERSION}}. Use the procedure skills installed by 86k for recurring feature, endpoint, migration, refactoring, documentation and security work.
+Framework v{{FRAMEWORK_VERSION}}. Use the procedure skills installed by Keel for recurring feature, endpoint, migration, refactoring, documentation and security work.

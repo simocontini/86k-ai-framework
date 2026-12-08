@@ -30,8 +30,8 @@ When in doubt, pick the higher class. The class is written in the PR template.
 | 2 | Specify | Draft the feature spec, then update OpenAPI and regenerate its artifacts. Include a migration plan and an ADR where applicable. | Diff on `openapi.yaml` / `docs/features/*` / `docs/adr/*` (review, CI contract checks) |
 | 3 | Test first | Write tests that express the acceptance criteria and fail now. Bugs: a test that reproduces the bug. Refactoring: characterization tests. | Failing tests committed before the implementation (review of commit order) |
 | 4 | Implement | Smallest change that makes the tests pass, respecting layers, naming, complexity and comments. | Code (eslint, typecheck) |
-| 5 | Verify | Run everything locally, then in CI: typecheck, lint, tests, contract freshness, `86k-check all`. Never bypass a gate (SEC-A3). | Green CI run (ci-policy) |
-| 6 | Document | Feature doc, CHANGELOG, README/commands, glossary, ADR status; or an explicit `Docs-Impact: none - <reason>`. | Docs diff (`86k-check docs`) |
+| 5 | Verify | Run everything locally, then in CI: typecheck, lint, tests, contract freshness, `keel-check all`. Never bypass a gate (SEC-A3). | Green CI run (ci-policy) |
+| 6 | Document | Feature doc, CHANGELOG, README/commands, glossary, ADR status; or an explicit `Docs-Impact: none - <reason>`. | Docs diff (`keel-check docs`) |
 | 7 | Human review | A human reviews the PR against the template checklist. Agents never approve or merge their own PR. | Approved PR (branch protection) |
 | 8 | Release | Merge, deploy through the pipeline, run migrations through the runner, watch errors. Production actions need human confirmation. | Release note / deploy log (review) |
 | 9 | Learn | Anything surprising becomes a rule, a test, a lint, a skill update or a `docs/lessons/` entry. | Follow-up PR or issue (review) |

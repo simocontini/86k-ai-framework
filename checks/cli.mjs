@@ -1,16 +1,16 @@
 /**
- * 86k-check: runs the framework gates. Exit code 1 when any check fails.
+ * keel-check: runs the framework gates. Exit code 1 when any check fails.
  *
- *   86k-check all [--base <ref>]          run every check
- *   86k-check api|docs|dependencies|secrets|specs [--base <ref>]
- *   86k-check tests [--base <ref>] [--pr-body <file>]
- *   86k-check ci-policy
- *   86k-check adapters                    installed rules/skills/adapters match the framework version
- *   86k-check project                     validate .framework/project.json when present
- *   86k-check rule-ids                    validate rule citations in tracked paths and text
- *   86k-check secrets --all               scan every tracked file
- *   86k-check dependencies --verify-registry
- *   86k-check dependencies --init         write the baseline approvals file (first adoption)
+ *   keel-check all [--base <ref>]          run every check
+ *   keel-check api|docs|dependencies|secrets|specs [--base <ref>]
+ *   keel-check tests [--base <ref>] [--pr-body <file>]
+ *   keel-check ci-policy
+ *   keel-check adapters                    installed rules/skills/adapters match the framework version
+ *   keel-check project                     validate .framework/project.json when present
+ *   keel-check rule-ids                    validate rule citations in tracked paths and text
+ *   keel-check secrets --all               scan every tracked file
+ *   keel-check dependencies --verify-registry
+ *   keel-check dependencies --init         write the baseline approvals file (first adoption)
  *
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */

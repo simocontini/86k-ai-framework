@@ -1,5 +1,5 @@
 /**
- * `86k bootstrap`: the deterministic part of starting a product from the 86k starter.
+ * `keel bootstrap`: the deterministic part of starting a product from the Keel starter.
  * The `bootstrap-mvp` skill asks the questions; this module installs the framework with the
  * blueprints that match the answers and records the choices in `.framework/project.json` (DOC-12).
  */
@@ -12,7 +12,7 @@ import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
 
 /** Package name of the starter template repository; the bootstrap renames it after the product. */
-export const STARTER_NAME = "86k-mvp-starter";
+export const STARTER_NAME = "keel-starter";
 
 /**
  * Placeholder `test` script of the starter template, which has no code to test before the
@@ -22,7 +22,7 @@ export const STARTER_TEST_SCRIPT = "node -e \"console.log('No tests before boots
 
 /** Blueprints applied for each design system choice. Entries missing from this framework version are skipped. */
 export const DESIGN_BLUEPRINTS = {
-  "86k-admin-ui": ["web-vite-shadcn", "86k-admin-ui"],
+  "keel-admin-ui": ["web-vite-shadcn", "keel-admin-ui"],
   custom: ["web-vite-shadcn"],
 };
 

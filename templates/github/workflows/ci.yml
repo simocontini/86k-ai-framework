@@ -1,4 +1,4 @@
-# Blocking gates of the 86k AI framework. Keep every step: ci-policy checks they exist.
+# Blocking gates of the Keel AI framework. Keep every step: ci-policy checks they exist.
 name: CI
 
 on:
@@ -43,4 +43,4 @@ jobs:
       - name: Install pinned OpenAPI comparison tool
         run: bash .framework/tooling/install-oasdiff.sh
       - name: Framework gates
-        run: pnpm exec 86k-check all
+        run: pnpm exec keel-check all

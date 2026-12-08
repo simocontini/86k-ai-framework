@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Build a new user-facing feature end to end following the 86k workflow (analyze, contract first, tests first, layered implementation, docs). Use when asked to add a screen, a flow or a capability that spans frontend and/or backend.
+description: Build a new user-facing feature end to end following the Keel workflow (analyze, contract first, tests first, layered implementation, docs). Use when asked to add a screen, a flow or a capability that spans frontend and/or backend.
 ---
 
 # New feature
@@ -18,7 +18,7 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 3. Write the plan: files to create/change per layer, contract changes, migrations, risks.
 
 ## 2. Specify
-1. Copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `86k-check specs` fails otherwise (DOC-3).
+1. Copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `keel-check specs` fails otherwise (DOC-3).
 2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
 3. Schema involved → run `new-migration`.
 
@@ -40,7 +40,7 @@ Respect: complexity ≤ 15, JSDoc on exported functions, verb-first names, boole
 UI: compose the components of `shared/ui` (and `docs/design-system` when present); no raw controls, literal or palette colours, or arbitrary Tailwind values in features (UI-3). A missing component goes to `shared/ui` first, with its test. Duplicate functions are extracted and reused (CPX-8).
 
 ## 5. Verify
-Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec 86k-check all --base origin/main`.
+Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`.
 Fix causes; never disable a rule or skip a test. If blocked, stop and report.
 
 ## 6. Document

@@ -90,7 +90,7 @@ describe("secrets check", () => {
   it("detects known token shapes and honours the waiver", () => {
     assert.deepEqual(findSecrets(`const t = "${fakeGithubToken}";`), ["github-token"]);
     assert.deepEqual(findSecrets(`key=${fakeAwsKey}`), ["aws-access-key"]);
-    assert.deepEqual(findSecrets(`const t = "${fakeGithubToken}"; // 86k-allow-secret: test fixture`), []);
+    assert.deepEqual(findSecrets(`const t = "${fakeGithubToken}"; // keel-allow-secret: test fixture`), []);
     assert.deepEqual(findSecrets("const total = computeTotal(items);"), []);
   });
 
@@ -103,7 +103,7 @@ describe("secrets check", () => {
 
   it("scans only lines added since base", () => {
     const repo = createRepo();
-    const leaked = `export const token = "${fakeGithubToken}";\n`; // 86k-allow-secret: runtime-built fake
+    const leaked = `export const token = "${fakeGithubToken}";\n`; // keel-allow-secret: runtime-built fake
     repo.write({ "src/config.ts": `// header\n${leaked}`, ".env": "A=1\n" });
     repo.commit("oops");
     const result = checkSecrets({ cwd: repo.dir, base: repo.base, config });
@@ -128,13 +128,13 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec 86k-check all
+      - run: pnpm exec keel-check all
 `;
 
   it("accepts a least-privilege pinned workflow with the required gates", () => {
     const repo = createRepo({ ".github/workflows/ci.yml": goodWorkflow, ".framework/action-pins.json": pins });
     const local = structuredClone(config);
-    local.ci.requiredCommands = ["pnpm exec 86k-check all"];
+    local.ci.requiredCommands = ["pnpm exec keel-check all"];
     assert.deepEqual(checkCiPolicy({ cwd: repo.dir, config: local }).errors, []);
   });
 
@@ -143,10 +143,10 @@ jobs:
       .replace(`@${SHA}`, "@v4")
       .replace("contents: read", "contents: write")
       .replace("pull_request:", "pull_request_target:")
-      .replace("      - run: pnpm exec 86k-check all\n", "");
+      .replace("      - run: pnpm exec keel-check all\n", "");
     const repo = createRepo({ ".github/workflows/ci.yml": bad, ".framework/action-pins.json": pins });
     const local = structuredClone(config);
-    local.ci.requiredCommands = ["pnpm exec 86k-check all"];
+    local.ci.requiredCommands = ["pnpm exec keel-check all"];
     const errors = checkCiPolicy({ cwd: repo.dir, config: local }).errors;
     assert.equal(errors.length, 4, errors.join("\n"));
   });
@@ -156,7 +156,7 @@ jobs:
     const check = (workflow) => checkCiPolicy({ cwd: createRepo({ ".github/workflows/ci.yml": workflow, ".framework/action-pins.json": pins }).dir, config }).errors;
     assert.deepEqual(check(withFlag("${{ github.event.repository.is_template }}")), []);
     assert.match(check(withFlag('"true"')).join("\n"), /FRAMEWORK_TEMPLATE_REPOSITORY/);
-    const stepFlag = goodWorkflow.replace("      - run: pnpm exec 86k-check all\n", "      - run: pnpm exec 86k-check all\n        env:\n          FRAMEWORK_TEMPLATE_REPOSITORY: true\n");
+    const stepFlag = goodWorkflow.replace("      - run: pnpm exec keel-check all\n", "      - run: pnpm exec keel-check all\n        env:\n          FRAMEWORK_TEMPLATE_REPOSITORY: true\n");
     assert.match(check(stepFlag).join("\n"), /FRAMEWORK_TEMPLATE_REPOSITORY/);
   });
 

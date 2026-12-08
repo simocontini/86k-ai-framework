@@ -2,8 +2,8 @@
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| DEP-1 | A new or changed dependency declaration MUST have an entry in `.framework/approved-dependencies.json` with `name`, `reason`, `approvedBy` and `date`. For changed specs, moves between sections, and non-registry sources, also record the exact `section` and `spec`. The code owner reviews the approval in the PR. | `86k-check dependencies` + CODEOWNERS |
-| DEP-2 | Before proposing a package, verify it exists on its declared registry when applicable, is maintained (recent release, issues answered), has an acceptable licence and a reasonable download count. Agents MUST NOT invent package names. | `86k-check dependencies --verify-registry` + review |
+| DEP-1 | A new or changed dependency declaration MUST have an entry in `.framework/approved-dependencies.json` with `name`, `reason`, `approvedBy` and `date`. For changed specs, moves between sections, and non-registry sources, also record the exact `section` and `spec`. The code owner reviews the approval in the PR. | `keel-check dependencies` + CODEOWNERS |
+| DEP-2 | Before proposing a package, verify it exists on its declared registry when applicable, is maintained (recent release, issues answered), has an acceptable licence and a reasonable download count. Agents MUST NOT invent package names. | `keel-check dependencies --verify-registry` + review |
 | DEP-3 | Prefer the standard library and existing dependencies. A dependency for < 50 lines of trivial code is rejected. | review |
 | DEP-4 | Versions use caret ranges in libraries and are locked through the committed lockfile; installs use `--frozen-lockfile`. | ci-policy |
 | DEP-5 | Major upgrades are separate PRs with the changelog read and the full suite green. | review |
@@ -20,7 +20,7 @@
 ```
 
 On first adoption, stage the package manifests and run
-`86k-check dependencies --init` to record their exact declarations as the
+`keel-check dependencies --init` to record their exact declarations as the
 baseline. Record later additions and changes in the approval file. An exact
 approval can use `registry: false` for a private registry package. Workspace
 and explicit Git, URL, or local references are resolved by the package manager.

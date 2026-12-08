@@ -1,5 +1,5 @@
 /**
- * `86k new`: copies the Keel starter into an empty folder so that an agent started from a prompt,
+ * `keel new`: copies the Keel starter into an empty folder so that an agent started from a prompt,
  * not from a repository created with "Use this template", still works inside the starter (DOC-12).
  */
 import { spawnSync } from "node:child_process";
@@ -86,7 +86,7 @@ export async function createFromStarter(cwd, { ref = "main", download = download
     if (!entries.includes("AGENTS.md")) throw new Error(`The archive of ${STARTER_REPO}@${ref} is not the starter (no AGENTS.md).`);
     const blocking = blockingEntries(cwd, entries);
     if (blocking.length > 0) {
-      throw new Error(`This folder already holds files (${blocking.join(", ")}). Run '86k new' in an empty folder, or open a repository created from the ${STARTER_REPO} template.`);
+      throw new Error(`This folder already holds files (${blocking.join(", ")}). Run 'keel new' in an empty folder, or open a repository created from the ${STARTER_REPO} template.`);
     }
     fs.cpSync(staging, cwd, { recursive: true, force: true });
     return entries;

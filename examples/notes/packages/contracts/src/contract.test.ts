@@ -17,6 +17,6 @@ void it("validates NoteList and Problem Details response bodies against the cont
   assert.equal(validateResponse("listNotes", 200, { items: [{ ...note, title: "" }] }), false);
   assert.equal(validateResponse("listNotes", 400, { code: "validation_failed" }), false);
   assert.equal(validateResponse("listNotes", 400, {
-    type: "urn:86k:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note path or query",
+    type: "urn:keel:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note path or query",
   }), true);
 });

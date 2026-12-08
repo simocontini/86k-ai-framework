@@ -2,7 +2,7 @@
 
 Copy this file to `docs/features/<feature>.md`, where `<feature>` is the folder name under
 `features/`. Write it and commit it before or with the first code change of the feature:
-`86k-check specs` fails otherwise (DOC-3, TST-2). Files whose name starts with `_` are not checked.
+`keel-check specs` fails otherwise (DOC-3, TST-2). Files whose name starts with `_` are not checked.
 
 ## Purpose
 One or two sentences: who uses the feature and what it lets them do.

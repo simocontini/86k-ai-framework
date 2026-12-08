@@ -1,5 +1,5 @@
 /**
- * Machine-readable project choices recorded by `86k bootstrap` in `.framework/project.json` (DOC-12).
+ * Machine-readable project choices recorded by `keel bootstrap` in `.framework/project.json` (DOC-12).
  * Agents read this file before product or UI work; checks validate it.
  */
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import { readText } from "./files.mjs";
 
 export const PROJECT_FILE = ".framework/project.json";
 export const PROJECT_SCHEMA_VERSION = 1;
-export const DEFAULT_DESIGN_SYSTEM = "86k-admin-ui";
+export const DEFAULT_DESIGN_SYSTEM = "keel-admin-ui";
 export const DESIGN_SYSTEMS = [DEFAULT_DESIGN_SYSTEM, "custom"];
 export const LOCALES = ["it-tu", "it-lei", "en"];
 export const DEFAULT_ACCENT = "#2557D6";

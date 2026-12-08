@@ -23,14 +23,14 @@ function starterArchive(files) {
   return fs.readFileSync(archive);
 }
 
-const STARTER = { "AGENTS.md": "# AGENTS.md — 86k-mvp-starter\n", "package.json": "{}\n", "replit.md": "Read AGENTS.md\n", ".agents/skills/bootstrap-mvp/SKILL.md": "skill\n" };
+const STARTER = { "AGENTS.md": "# AGENTS.md — keel-starter\n", "package.json": "{}\n", "replit.md": "Read AGENTS.md\n", ".agents/skills/bootstrap-mvp/SKILL.md": "skill\n" };
 
 /** Creates an empty target folder. */
 function emptyDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "keel-new-"));
 }
 
-describe("86k new", () => {
+describe("keel new", () => {
   it("copies the starter into an empty folder from the requested ref", async () => {
     const dir = emptyDir();
     fs.mkdirSync(path.join(dir, ".git"));

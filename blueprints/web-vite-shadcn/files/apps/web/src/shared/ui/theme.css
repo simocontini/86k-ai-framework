@@ -1,5 +1,5 @@
 /*
- * Bridge between the 86k design tokens (tokens.css) and Tailwind/shadcn utilities.
+ * Bridge between the Keel design tokens (tokens.css) and Tailwind/shadcn utilities.
  * Generated from tokens.css by the web-vite-shadcn blueprint: every colour token is a utility
  * with the same name (bg-surface-subtle, text-ink, border-border-input), except the brand family,
  * exposed as brand-* because shadcn uses `accent` for hover surfaces. Never write literal colours.
@@ -12,7 +12,7 @@
 }
 
 @theme inline {
-  /* shadcn/ui roles mapped to 86k tokens. `accent` is the shadcn hover surface; the brand tint is `brand`. */
+  /* shadcn/ui roles mapped to Keel tokens. `accent` is the shadcn hover surface; the brand tint is `brand`. */
   --color-background: var(--surface);
   --color-foreground: var(--ink);
   --color-card: var(--surface);
@@ -31,7 +31,7 @@
   --color-input: var(--border-input);
   --color-ring: var(--focus-ring);
 
-  /* 86k colour tokens */
+  /* Keel colour tokens */
   --color-shell-bg: var(--shell-bg);
   --color-shell-text: var(--shell-text);
   --color-shell-text-strong: var(--shell-text-strong);

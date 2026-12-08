@@ -1,5 +1,5 @@
 {
-  "name": "@86k-example/contracts",
+  "name": "@keel-example/contracts",
   "private": true,
   "type": "module",
   "dependencies": {

@@ -7,11 +7,11 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "codegen": "86k codegen",
-    "check": "86k-check all"
+    "codegen": "keel codegen",
+    "check": "keel-check all"
   },
   "devDependencies": {
-    "@86k/ai-framework": "git+https://github.com/simocontini/Keel.git#v{{FRAMEWORK_VERSION}}",
+    "@keel/ai-framework": "git+https://github.com/simocontini/Keel.git#v{{FRAMEWORK_VERSION}}",
     "eslint": "^9.39.5",
     "typescript": "~5.9.3"
   }

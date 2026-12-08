@@ -184,40 +184,40 @@ components:
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note" }
+          example: { type: "urn:keel:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note" }
     InvalidPath:
       description: Invalid note path or query
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note path or query" }
+          example: { type: "urn:keel:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note path or query" }
     Unauthorized:
       description: A valid session is required
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:unauthorized", title: "Unauthorized", status: 401, detail: "A valid session is required" }
+          example: { type: "urn:keel:notes:unauthorized", title: "Unauthorized", status: 401, detail: "A valid session is required" }
     Forbidden:
       description: You cannot access these notes
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:forbidden", title: "Forbidden", status: 403, detail: "You cannot access these notes" }
+          example: { type: "urn:keel:notes:forbidden", title: "Forbidden", status: 403, detail: "You cannot access these notes" }
     NotFound:
       description: Note not found
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:not_found", title: "Not found", status: 404, detail: "Note not found" }
+          example: { type: "urn:keel:notes:not_found", title: "Not found", status: 404, detail: "Note not found" }
     Conflict:
       description: A note with that ID already exists
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:conflict", title: "Conflict", status: 409, detail: "A note with that ID already exists" }
+          example: { type: "urn:keel:notes:conflict", title: "Conflict", status: 409, detail: "A note with that ID already exists" }
     UnexpectedError:
       description: Unexpected error. Try again or contact support.
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
-          example: { type: "urn:86k:notes:internal_error", title: "Internal server error", status: 500, detail: "Unexpected error. Try again or contact support." }
+          example: { type: "urn:keel:notes:internal_error", title: "Internal server error", status: 500, detail: "Unexpected error. Try again or contact support." }

@@ -1,4 +1,4 @@
-/** Offline validation and normalized operations for the 86k OpenAPI profile. */
+/** Offline validation and normalized operations for the Keel OpenAPI profile. */
 import { parseDocument } from "yaml";
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/u;
@@ -284,14 +284,14 @@ function checkSecurity(document, operation, label) {
 
 /** Checks the optional request idempotency policy and its header. */
 function checkIdempotency(document, operation, { method, parameters }, label) {
-  const policy = operation["x-86k-idempotent"];
+  const policy = operation["x-keel-idempotent"];
   const header = parameters.find((parameter) => parameter.in === "header" && parameter.name.toLowerCase() === "idempotency-key");
-  if (policy !== undefined && typeof policy !== "boolean") fail(label, "x-86k-idempotent must be a boolean");
+  if (policy !== undefined && typeof policy !== "boolean") fail(label, "x-keel-idempotent must be a boolean");
   if (policy !== true) {
-    if (header?.required) fail(label, "a required Idempotency-Key needs x-86k-idempotent: true");
+    if (header?.required) fail(label, "a required Idempotency-Key needs x-keel-idempotent: true");
     return;
   }
-  if (method !== "post" && method !== "patch") fail(label, "x-86k-idempotent applies to POST and PATCH");
+  if (method !== "post" && method !== "patch") fail(label, "x-keel-idempotent applies to POST and PATCH");
   if (!header?.required || schemaShape(document, header.schema).type !== "string") fail(label, "declare a required string Idempotency-Key header");
 }
 
@@ -347,7 +347,7 @@ function pathOperations(document, pathname, raw, prefix) {
 }
 
 /**
- * Validates the offline 86k profile and builds the generator's operation model.
+ * Validates the offline Keel profile and builds the generator's operation model.
  * @param {Record<string, unknown>} document parsed OpenAPI document
  * @returns {{ document: Record<string, unknown>, operations: Operation[] }}
  */

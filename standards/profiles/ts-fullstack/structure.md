@@ -1,6 +1,6 @@
 # TypeScript full-stack directory map
 
-`86k init` creates the marked directories with one-line READMEs. Projects add their own runtime and implementation. An arrow in the diagram means a source layer may import the target in addition to its own modules. Type-only imports from contracts to pure UI code use the TypeScript `import type` syntax.
+`keel init` creates the marked directories with one-line READMEs. Projects add their own runtime and implementation. An arrow in the diagram means a source layer may import the target in addition to its own modules. Type-only imports from contracts to pure UI code use the TypeScript `import type` syntax.
 
 ```mermaid
 flowchart TD
@@ -55,4 +55,4 @@ flowchart TD
 
 HTTP integration tests may assemble the real boundary with test doubles or a disposable database. See ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6, ARC-7 and ARC-8 for layer requirements.
 
-`86k status` reports missing profile directories as errors and unexpected immediate directories under the app source and package roots as warnings. Record a deliberate extension in an ADR. `86k sync` refreshes framework files while keeping existing project directories and files.
+`keel status` reports missing profile directories as errors and unexpected immediate directories under the app source and package roots as warnings. Record a deliberate extension in an ADR. `keel sync` refreshes framework files while keeping existing project directories and files.

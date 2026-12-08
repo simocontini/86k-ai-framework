@@ -1,5 +1,5 @@
 {
-  "name": "@86k-example/db",
+  "name": "@keel-example/db",
   "private": true,
   "type": "module",
   "scripts": {

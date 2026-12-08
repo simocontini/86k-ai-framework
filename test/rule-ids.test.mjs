@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { findDeclaredRuleIds, findUnknownRuleIds } from "../checks/rule-ids.mjs";
 import { createRepo } from "./helpers.mjs";
 
-const CLI = fileURLToPath(new URL("../bin/86k-check.mjs", import.meta.url));
+const CLI = fileURLToPath(new URL("../bin/keel-check.mjs", import.meta.url));
 
 /** Runs the packaged CLI from a consumer repository. */
 function runCheck(cwd, command = "rule-ids", base = "refs/heads/no-base") {

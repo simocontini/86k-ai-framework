@@ -1,4 +1,4 @@
-// Vendored from shadcn/ui (new-york-v4) at shadcn@4.24.1, commit a3ba5d4. Imports rewritten for the 86k layout.
+// Vendored from shadcn/ui (new-york-v4) at shadcn@4.24.1, commit a3ba5d4. Imports rewritten for the Keel layout.
 "use client"
 
 import * as React from "react"

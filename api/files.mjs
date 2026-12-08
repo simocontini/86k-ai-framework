@@ -32,7 +32,7 @@ function updateFile(file, content, check) {
     return;
   }
   if (!fs.existsSync(file) || fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== content) {
-    throw new Error(`${path.basename(file)} is missing or stale. Run '86k codegen' and commit the artifacts.`);
+    throw new Error(`${path.basename(file)} is missing or stale. Run 'keel codegen' and commit the artifacts.`);
   }
 }
 

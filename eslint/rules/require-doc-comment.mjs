@@ -1,5 +1,5 @@
 /**
- * Rule `86k/require-doc-comment` (standard CMT-1).
+ * Rule `keel/require-doc-comment` (standard CMT-1).
  * Exported functions must be preceded by a JSDoc block (`/** ... *\/`)
  * that explains intent, inputs and outputs.
  */
