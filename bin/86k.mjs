@@ -3,6 +3,9 @@
  * 86k: installs and refreshes the framework in a project.
  *
  *   86k init [--tools claude,codex,replit,cursor,copilot] [--profile ts-fullstack] [--blueprints a,b] [--no-gates] [--force] [--dry-run]
+ *   86k bootstrap --name <name> --summary <text> [--design 86k-admin-ui|custom] [--accent #hex] [--logo <path>]
+ *                 [--assistant yes|no] [--locale it-tu|it-lei|en] [--source <path>] [--tools a,b] [--force] [--dry-run]
+ *                              start a product: install the framework and record choices in .framework/project.json
  *   86k add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   86k sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
  *   86k status                 show installed version, tools and drift
@@ -15,7 +18,9 @@
  */
 import process from "node:process";
 import { recommendedSkillWarnings } from "../installer/recommended-skills.mjs";
+import { bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
 import { inspectLayout } from "../installer/layout.mjs";
+import { PROJECT_FILE, readProjectSettings } from "../installer/project.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
 /**
@@ -70,6 +75,52 @@ function runInit(cwd, flags) {
   const log = install(cwd, { ...options, force: Boolean(flags.force), dryRun: Boolean(flags["dry-run"]) });
   printLog(log, Boolean(flags["dry-run"]));
   if (!flags["dry-run"]) console.log("Next: fill AGENTS.md, review the diff, run '86k-check all', commit.");
+  return 0;
+}
+
+/**
+ * Converts a yes/no flag to a boolean.
+ * @param {string | boolean | undefined} value flag value
+ * @returns {boolean | undefined}
+ */
+function yesNoFlag(value) {
+  if (value === undefined) return undefined;
+  if (value === true || value === "yes") return true;
+  if (value === "no") return false;
+  throw new Error("--assistant takes yes or no.");
+}
+
+/**
+ * Reads an optional string flag.
+ * @param {string | boolean | undefined} value flag value
+ * @returns {string | undefined}
+ */
+function stringFlag(value) {
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * Runs `bootstrap`.
+ * @param {string} cwd project root
+ * @param {Record<string, string | boolean>} flags parsed flags
+ * @returns {number}
+ */
+function runBootstrap(cwd, flags) {
+  const answers = {
+    name: stringFlag(flags.name),
+    summary: stringFlag(flags.summary),
+    design: stringFlag(flags.design),
+    accent: stringFlag(flags.accent),
+    logo: stringFlag(flags.logo),
+    assistant: yesNoFlag(flags.assistant),
+    locale: stringFlag(flags.locale),
+    source: stringFlag(flags.source),
+    force: Boolean(flags.force),
+  };
+  const dryRun = Boolean(flags["dry-run"]);
+  const { log } = bootstrapProject(cwd, answers, { tools: listFlag(flags.tools), dryRun });
+  printLog(log, dryRun);
+  if (!dryRun) console.log("Next: run '86k status', install dependencies, then the checks listed in AGENTS.md.");
   return 0;
 }
 
@@ -130,6 +181,7 @@ function runStatus(cwd) {
   }
   console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
   for (const warning of recommendedSkillWarnings(cwd, lock.tools)) console.warn(`  ! ${warning}`);
+  if (!isBootstrapped(readProjectSettings(cwd))) console.warn(`  ! ${PROJECT_FILE} is missing: run the bootstrap-mvp skill before product work.`);
   const layout = inspectLayout(cwd, lock.profile);
   for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
   const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run '86k init' to create the layout.`)];
@@ -163,6 +215,7 @@ async function main() {
   const flags = parseFlags(rest);
   try {
     if (command === "init") return runInit(cwd, flags);
+    if (command === "bootstrap") return runBootstrap(cwd, flags);
     if (command === "add") return runAdd(cwd, rest[0], parseFlags(rest.slice(1)));
     if (command === "blueprints") return runListBlueprints();
     if (command === "sync") return runSync(cwd, flags);
@@ -173,7 +226,7 @@ async function main() {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: 86k <init|add|sync|status|blueprints|codegen|check> [options]");
+  console.error("Usage: 86k <init|bootstrap|add|sync|status|blueprints|codegen|check> [options]");
   return 2;
 }
 

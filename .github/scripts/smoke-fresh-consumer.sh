@@ -44,6 +44,8 @@ NODE
 # Install only the framework and inspect skill warnings before building the feature.
 pnpm install --no-lockfile --no-frozen-lockfile
 pnpm exec 86k init --blueprints ci-contract-db
+pnpm exec 86k bootstrap --name "Smoke console" --summary "Back office used by the framework smoke test." --locale en
+pnpm exec 86k check project
 pnpm exec 86k status
 if [[ -n "$(find apps packages -type f ! -name README.md -print -quit)" ]]; then
   printf '%s\n' "The installer created product files in the new workspace." >&2

@@ -1,0 +1,58 @@
+/**
+ * Check `project` (standard DOC-12): `.framework/project.json`, when present, follows the
+ * schema and points to files that exist.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { PROJECT_FILE, validateProjectSettings } from "../installer/project.mjs";
+import { createResult } from "./result.mjs";
+
+/**
+ * Lists referenced design files that are missing from the project.
+ * @param {string} cwd project root
+ * @param {{ design?: { logo?: string | null, source?: string | null } }} settings valid settings
+ * @returns {string[]} errors
+ */
+function missingDesignFiles(cwd, settings) {
+  return ["logo", "source"]
+    .map((key) => [key, settings.design?.[key]])
+    .filter(([, file]) => typeof file === "string" && !fs.existsSync(path.join(cwd, file)))
+    .map(([key, file]) => `design.${key} points to '${file}', which does not exist.`);
+}
+
+/**
+ * Parses the project file and reports JSON syntax errors as check errors.
+ * @param {string} file absolute path
+ * @returns {{ settings?: unknown, error?: string }}
+ */
+function parseProjectFile(file) {
+  try {
+    return { settings: JSON.parse(fs.readFileSync(file, "utf8")) };
+  } catch (error) {
+    return { error: `${PROJECT_FILE} is not valid JSON: ${error.message}` };
+  }
+}
+
+/**
+ * Runs the project check.
+ * @param {{ cwd: string }} context
+ * @returns {import("./result.mjs").CheckResult}
+ */
+export function checkProject({ cwd }) {
+  const result = createResult("project");
+  const file = path.join(cwd, PROJECT_FILE);
+  if (!fs.existsSync(file)) {
+    result.notes.push(`${PROJECT_FILE} not found: products started from the 86k starter create it with the bootstrap-mvp skill.`);
+    return result;
+  }
+  const { settings, error } = parseProjectFile(file);
+  if (error) {
+    result.errors.push(error);
+    return result;
+  }
+  const errors = validateProjectSettings(settings);
+  result.errors.push(...errors.map((message) => `${PROJECT_FILE}: ${message}`));
+  if (errors.length === 0) result.errors.push(...missingDesignFiles(cwd, settings));
+  if (result.errors.length === 0) result.notes.push(`${PROJECT_FILE} is valid (design system ${settings.design.system}).`);
+  return result;
+}

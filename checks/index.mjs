@@ -7,6 +7,7 @@ export { checkCiPolicy } from "./ci-policy.mjs";
 export { checkDependencies, writeBaselineApprovals } from "./dependencies.mjs";
 export { checkDocs } from "./docs.mjs";
 export { checkEslintDisables } from "./eslint-disables.mjs";
+export { checkProject } from "./project.mjs";
 export { checkRuleIds } from "./rule-ids.mjs";
 export { checkTests } from "./tests.mjs";
 export { checkSecrets } from "./secrets.mjs";
