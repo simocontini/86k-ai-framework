@@ -1,5 +1,41 @@
 # Getting started
 
+## 0. Start a new product from the starter
+
+For a new product (MVP), do not install the framework by hand and do not build
+in this repository. On GitHub open the private `86k-mvp-starter` repository,
+choose **Use this template**, name the new repository after the product, and
+open it in your coding agent (Claude Code, Codex, Cursor or Replit Agent).
+
+The starter already contains the framework installation. On first open the
+agent reads `AGENTS.md`, finds no `.framework/project.json` and runs the
+`bootstrap-mvp` skill. The skill asks:
+
+1. the product name, a one-sentence summary and the first feature's acceptance criteria;
+2. whether you have a design system. Without one it uses the 86k Admin UI default
+   and asks for the brand colour, the logo, whether the product has an AI
+   assistant, and the interface language.
+
+It then runs the deterministic command and records the answers (DOC-12):
+
+```sh
+pnpm exec 86k bootstrap --name "Acme console" --summary "Back office for Acme operators" \
+  --design 86k-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+```
+
+| Option | Values | Default |
+|---|---|---|
+| `--design` | `86k-admin-ui`, `custom` (needs `--source <path>`) | `86k-admin-ui` |
+| `--accent` | hex colour | `#2557D6` |
+| `--logo` | path of an SVG inside the project | none |
+| `--assistant` | `yes`, `no` | `no` |
+| `--locale` | `it-tu`, `it-lei`, `en` | `it-tu` |
+| `--tools`, `--dry-run`, `--force` | as for `86k init`; `--force` replaces an existing project file | |
+
+`86k status` warns while the project file is missing, and `86k-check project`
+fails when the file does not follow the schema or points to missing files.
+The sections below cover adopting the framework in an existing project.
+
 ## 1. Install the package
 
 Use Node.js 22.18 or later and an SSH identity with read access to the private
@@ -195,6 +231,7 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `86k-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
 | `86k-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
 | `86k-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule |
+| `86k-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |
 | `86k-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
 | `86k-check secrets` | added lines look like credentials, or key/env files are committed (`--all` scans the whole repo) |
 | `eslint` | complexity, size, naming, layer boundaries, missing JSDoc, unsafe constructs |

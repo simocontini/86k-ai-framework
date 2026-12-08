@@ -140,7 +140,8 @@ describe("86k init", () => {
     install(dir, { tools: ["claude", "codex"] });
     const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
     assert.equal(status.status, 0, status.stderr);
-    assert.equal(status.stderr, "");
+    const skillWarnings = status.stderr.split("\n").filter((line) => line && !line.includes(".framework/project.json"));
+    assert.deepEqual(skillWarnings, []);
   });
 
   it("reports stale managed files from an older framework version", () => {

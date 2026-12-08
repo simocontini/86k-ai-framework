@@ -6,6 +6,7 @@
  *   86k-check tests [--base <ref>] [--pr-body <file>]
  *   86k-check ci-policy
  *   86k-check adapters                    installed rules/skills/adapters match the framework version
+ *   86k-check project                     validate .framework/project.json when present
  *   86k-check rule-ids                    validate rule citations in tracked paths and text
  *   86k-check secrets --all               scan every tracked file
  *   86k-check dependencies --verify-registry
@@ -14,7 +15,7 @@
  * Base ref: --base, else $FRAMEWORK_BASE_REF, else `baseRef` in .framework/config.json.
  */
 import process from "node:process";
-import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkRuleIds, checkSecrets, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
+import { checkAdapters, checkApi, checkCiPolicy, checkDependencies, checkDocs, checkEslintDisables, checkProject, checkRuleIds, checkSecrets, checkTests, loadConfig, writeBaselineApprovals } from "./index.mjs";
 import { chooseBaseRef, git, refExists } from "./lib/git.mjs";
 
 const NEEDS_BASE = new Set(["api", "docs", "dependencies", "secrets", "tests"]);
@@ -25,6 +26,7 @@ const CHECKS = {
   dependencies: (context) => checkDependencies(context),
   docs: (context) => checkDocs(context),
   "eslint-disables": (context) => checkEslintDisables(context),
+  project: checkProject,
   "rule-ids": (context) => checkRuleIds(context),
   secrets: (context) => checkSecrets(context),
   tests: checkTests,

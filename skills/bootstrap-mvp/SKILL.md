@@ -1,0 +1,52 @@
+---
+name: bootstrap-mvp
+description: Start a new product (MVP) from the 86k starter. Asks the user what to build and which design system to use, runs `86k bootstrap`, verifies the gates and opens the first PR. Use on the first open of a project whose `.framework/project.json` is missing, or when the user asks to start a new MVP.
+---
+
+# Bootstrap an MVP
+
+Rules: `standards/core/06-documentation.md` (DOC-12), `docs/methodology/workflow.en.md`.
+Run this skill once per product, before any feature work. Report each step to the user.
+
+## 1. Check the starting point
+1. Run `pnpm exec 86k status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
+2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and point the user to the private access section of the getting-started guide.
+
+## 2. Ask the product questions
+Ask in one message and wait for the answers:
+1. **Product**: its name and one sentence on what it does and for whom.
+2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description.
+
+## 3. Ask the design questions
+Ask in one message and wait for the answers:
+1. **Design system**: "Do you have a design system to load? A) No, use the 86k Admin UI default. B) Yes, I will provide it (tokens file, archive or shadcn preset)."
+2. With the default (A), also ask:
+   - **Brand colour**: a hex value for `accent` (default `#2557D6`);
+   - **Logo**: an SVG file, or none (the wordmark is used);
+   - **AI assistant**: whether the product has one (yes/no);
+   - **Interface language**: Italian with "tu" (default), Italian with "lei", or English.
+3. With a custom design system (B), ask the user to add the files to the repository (for example `design/`), then ask the same brand, logo, assistant and language questions where the files do not answer them.
+
+Never invent answers. When the user says "use the defaults", use the defaults listed above and say so.
+
+## 4. Run the bootstrap
+Run one command with the answers. Quote values that contain spaces.
+
+```sh
+pnpm exec 86k bootstrap --name "<product name>" --summary "<one sentence>" \
+  --design 86k-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+# custom design system:   --design custom --source design/
+# logo provided:          --logo design/logo.svg
+```
+
+The command installs the framework layout and the blueprints for the chosen design system, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
+
+## 5. Verify
+1. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main`.
+2. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
+
+## 6. Record and hand over
+1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
+2. Write the first feature's spec in `docs/features/<feature>.md` with the acceptance criteria from step 2.
+3. Add a `CHANGELOG.md` entry, commit on a branch (`chore: bootstrap <product>`) and open a PR for human review.
+4. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature.

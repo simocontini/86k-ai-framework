@@ -1,5 +1,42 @@
 # Per iniziare
 
+## 0. Avviare un nuovo prodotto dalla starter
+
+Per un nuovo prodotto (MVP) non installare il framework a mano e non
+sviluppare in questa repository. Su GitHub apri la repository privata
+`86k-mvp-starter`, scegli **Use this template**, dai alla nuova repository il
+nome del prodotto e aprila nel tuo agente di sviluppo (Claude Code, Codex,
+Cursor o Replit Agent).
+
+La starter contiene già l'installazione del framework. Alla prima apertura
+l'agente legge `AGENTS.md`, non trova `.framework/project.json` ed esegue la
+skill `bootstrap-mvp`. La skill chiede:
+
+1. il nome del prodotto, una frase che lo descrive e i criteri di accettazione della prima funzionalità;
+2. se hai un design system. Se non lo hai usa il default 86k Admin UI e chiede
+   il colore del brand, il logo, se il prodotto ha un assistente IA e la lingua
+   dell'interfaccia.
+
+Poi esegue il comando deterministico e registra le risposte (DOC-12):
+
+```sh
+pnpm exec 86k bootstrap --name "Acme console" --summary "Back office per gli operatori Acme" \
+  --design 86k-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+```
+
+| Opzione | Valori | Predefinito |
+|---|---|---|
+| `--design` | `86k-admin-ui`, `custom` (richiede `--source <percorso>`) | `86k-admin-ui` |
+| `--accent` | colore esadecimale | `#2557D6` |
+| `--logo` | percorso di un SVG nel progetto | nessuno |
+| `--assistant` | `yes`, `no` | `no` |
+| `--locale` | `it-tu`, `it-lei`, `en` | `it-tu` |
+| `--tools`, `--dry-run`, `--force` | come per `86k init`; `--force` sostituisce un file di progetto esistente | |
+
+`86k status` avvisa finché il file di progetto manca, e `86k-check project`
+fallisce quando il file non rispetta lo schema o punta a file inesistenti.
+Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente.
+
 ## 1. Installare il pacchetto
 
 Usa Node.js 22.18 o successivo e una chiave SSH con accesso in lettura al
@@ -199,6 +236,7 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `86k-check dependencies` | una dipendenza è stata aggiunta o la sua dichiarazione è cambiata senza approvazione corrispondente (`--verify-registry` verifica su npm i pacchetti distribuiti tramite registry) |
 | `86k-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
 | `86k-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna |
+| `86k-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |
 | `86k-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |
 | `86k-check secrets` | le righe aggiunte sembrano credenziali, o sono committati file di chiavi/env (`--all` analizza tutta la repo) |
 | `eslint` | complessità, dimensioni, nomi, confini fra livelli, JSDoc mancante, costrutti insicuri |
