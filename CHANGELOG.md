@@ -5,7 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
-Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
+## [0.4.0] - 2026-12-08
+
+[English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
 - `86k bootstrap` starts a product from the starter: it renames a project still named `86k-mvp-starter` after the product, installs the framework, applies the blueprints for the chosen design system and records product and design choices in `.framework/project.json` (DOC-12). The `bootstrap-mvp` skill asks the product and design questions and runs it. `86k status` warns while the file is missing.
