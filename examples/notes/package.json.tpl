@@ -20,6 +20,7 @@
     "@types/react": "^19.3.3",
     "eslint": "^9.39.5",
     "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
     "vitest": "5.1.2",
     "typescript": "~5.9.3"
   }

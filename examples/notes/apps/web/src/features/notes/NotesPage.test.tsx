@@ -1,6 +1,9 @@
+// @vitest-environment happy-dom
 import assert from "node:assert/strict";
-import { it } from "vitest";
+import { act } from "react";
+import { it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NotesPage } from "./NotesPage.tsx";
 
@@ -30,4 +33,29 @@ void it("uses the empty state and hides continuation for the final page", () => 
   const html = renderPage(client);
   assert.match(html, /No notes yet/);
   assert.doesNotMatch(html, /Load more notes/);
+});
+
+void it("loads the next page when the user clicks the continuation control", async () => {
+  const client = new QueryClient();
+  client.setQueryData(["tenants", "tenant-1", "notes"], {
+    pages: [{ items: [], nextCursor: "second" }],
+    pageParams: [undefined],
+  });
+  const reply = { items: [{ id: "n2", tenantId: "tenant-1", title: "Next note" }] };
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(reply));
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><NotesPage tenantId="tenant-1" /></QueryClientProvider>));
+    const button = container.querySelector("button");
+    assert.ok(button);
+    await act(async () => button.click());
+    assert.match(String(fetch.mock.calls[0]?.[0]), /\?cursor=second$/);
+  } finally {
+    await act(async () => root.unmount());
+    client.clear();
+    fetch.mockRestore();
+    vi.unstubAllGlobals();
+  }
 });
