@@ -7,6 +7,8 @@ description: Run the checks fresh and tie every acceptance criterion to concrete
 
 Rules: `docs/methodology/workflow.en.md` (state 5, Definition of Done), `05-testing.md` (TST-7, TST-10). Adapted from the Superpowers verification-before-completion skill (MIT, see `NOTICE.md`).
 
+The commands use pnpm. A project adopted on npm or Yarn (`adopt-keel`) runs the same steps with its own manager and lockfile: `npm run <script>` or `yarn <script>`, `npx keel-check` or `yarn keel-check`.
+
 ```
 NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE
 ```
@@ -26,7 +28,7 @@ pnpm run build       # when declared
 Read each output: exit code, number of failures, warnings. These checks see uncommitted files, so they are the step-level check.
 
 ## 2. Committed gate
-The Keel checks compare `<base>...HEAD`, where `<base>` is the PR's base branch, resolved like `keel-check` does (`--base`, then `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Commit everything and check that `git status` is clean, so the result describes the commit, then run:
+The Keel checks compare `<base>...HEAD`, where `<base>` is the PR's target branch passed explicitly (`origin/<target>`, for example `origin/release` for a PR into `release`); only when no PR target is known yet, use what `keel-check` resolves without `--base` (`FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Commit everything and check that `git status` is clean, so the result describes the commit, then run:
 
 ```sh
 pnpm exec keel-check all --base <base>   # e.g. origin/main; main when origin/main does not resolve
