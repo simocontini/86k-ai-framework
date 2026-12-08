@@ -22,7 +22,7 @@ export const GUARD_PLUGIN = "86k-guard";
 export const FRAMEWORK_REPO = "simocontini/Keel";
 /** Replit pointer: Replit Agent scaffolds its own project unless told that this repository is the project. */
 export const REPLIT_POINTER = [
-  "This repository is already the project: do not create a new project structure or scaffold.",
+  "This repository is already the project: do not create a separate or nested project, or your own scaffold. Set it up only through the bootstrap steps in AGENTS.md.",
   "Read and follow [AGENTS.md](AGENTS.md) before any other work.",
   "",
 ].join("\n");
