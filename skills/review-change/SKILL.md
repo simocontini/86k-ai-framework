@@ -7,7 +7,7 @@ description: Review your own diff against the spec and the Keel standards (layer
 
 Rules: `standards/core/` and the profile. The human review still follows: this pass makes it shorter, it does not replace it (GIT-1, SEC-A7).
 
-Read the diff as a reviewer who has not seen your reasoning: `git diff origin/main...HEAD`. Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
+Read the diff as a reviewer who has not seen your reasoning: `git diff <base>...HEAD`, where `<base>` is the PR's base branch, resolved like `keel-check` does (`--base`, then `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
 
 ## 1. Against the spec
 - Every numbered acceptance criterion in `docs/features/<feature>.md` has a test in the diff or already in the repository; nothing outside the spec was built.
@@ -29,7 +29,7 @@ Read the diff as a reviewer who has not seen your reasoning: `git diff origin/ma
 Run `security-review` for class M and L changes, and whenever the diff touches input, authorization, secrets, uploads, logging or AI calls.
 
 ## 4. Fix and recheck
-Fix high and medium findings now, each with its test when it changes behaviour (`tdd`; a bug found here goes through `debug-systematically`). List low findings you leave in the PR. Run `verify-done` again after the fixes, then `update-docs` and open the PR with the findings table in the evidence.
+Fix high and medium findings now, each with its test when it changes behaviour (`tdd`; a bug found here goes through `debug-systematically`). List low findings you leave in the PR. Then run `update-docs`, commit, and run the final `verify-done` on that commit before opening the PR with the findings table in the evidence.
 
 ## Red flags
 Reviewing from memory instead of the diff; marking your own finding as accepted risk (that needs an ADR approved by a human); "the human reviewer will catch it".

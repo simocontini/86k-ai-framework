@@ -21,6 +21,7 @@ Rules: `standards/core/10-api-contracts.md`, `07-security.md`, profile backend l
    - route: validate with the generated schema → authorize (deny by default, check tenant/owner) → call one service → map to the response DTO;
    - service: use case, transaction, calls domain + repositories;
    - repository: parameterized queries only;
-   - errors: typed domain errors mapped to problem responses; no stack traces in responses.
-6. **Verify** with `verify-done`: typecheck, lint, tests, `keel check api` (freshness, examples, routes and compatibility), and `keel-check all`. Find the cause of any failure with `debug-systematically`.
-7. **Review and document**: `review-change` on the diff, then `docs/features/<feature>.md` API section, CHANGELOG entry; if the frontend consumes it, update the page hook.
+   - errors: typed domain errors mapped to problem responses; no stack traces in responses;
+   - frontend: if a page consumes the operation, update its hook to the regenerated client, with its test.
+6. **Review and document**: `review-change` on the diff, then `docs/features/<feature>.md` API section and CHANGELOG entry (`update-docs`). Commit.
+7. **Verify** with `verify-done` on that commit: typecheck, lint, tests, `keel check api` (freshness, examples, routes and compatibility), and `keel-check all`. Find the cause of any failure with `debug-systematically`.

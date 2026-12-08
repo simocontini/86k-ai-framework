@@ -10,7 +10,7 @@ Rules: `docs/methodology/workflow.en.md`, the profile's directory map. Adapted f
 The plan lives in the `## Plan` section of `docs/features/<feature>.md`. It is derived from the spec: never write it in a separate file, issue or chat-only list. When the criteria change, update the plan in the same commit.
 
 ## 1. Check the input
-The spec has numbered acceptance criteria the user agreed to. If not, run `write-spec` first. If the spec covers independent parts (for example a back-office and a public page), propose splitting it into separate features, each with its own spec.
+The spec exists and has numbered acceptance criteria the user agreed to. If not, run `write-spec` first. If the spec covers independent parts (for example a back-office and a public page), propose splitting it into separate features, each with its own spec.
 
 ## 2. Map the files
 Before the steps, list the files to create or change per layer, following the profile: contract (`packages/api-spec`), migrations, `domain/`, `services/`, `repositories/`, `routes/`, `features/<feature>/` (domain, hooks, components, page). Reuse the closest existing feature as the template. Note risks: schema change, auth change, new dependency (class L → `write-adr` first).
@@ -23,7 +23,7 @@ Before the steps, list the files to create or change per layer, following the pr
 - Write names, signatures and values the steps depend on; leave the obvious to the implementer.
 
 ## 4. Work the plan
-Follow the steps in order with `tdd`. Tick a step (`- [x]`) in the same commit that makes its tests pass, after `verify-done` for that step. A step that turns out wrong is rewritten in the plan before the code changes. When resuming, read the spec and the plan and continue from the first unticked step.
+Follow the steps in order with `tdd`. After each step run the step-level check of `verify-done` (working-tree checks and that step's criteria), then commit the code, its tests and the tick (`- [x]`) together. Review, docs and the PR come once, after the last step. A step that turns out wrong is rewritten in the plan before the code changes. When resuming, read the spec and the plan and continue from the first unticked step.
 
 ## Red flags
 A plan in another file; steps with no criterion; a criterion with no step; steps like "implement the backend"; changing course without updating the plan.

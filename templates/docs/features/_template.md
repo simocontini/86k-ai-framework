@@ -26,6 +26,6 @@ The `operationId`s from `packages/api-spec` this feature uses, or "None: <reason
 Page pattern (list, detail, form, settings, dashboard) and the shared components it composes.
 
 ## Plan
-Optional, written by the `plan-work` skill for features with more than a few steps. Small, checkable steps in order, each naming the criteria it covers; tick them as they are done.
+Optional, written by the `plan-work` skill for features with more than a few steps. Delete this section when the feature needs no plan. Small, checkable steps in order, each naming the criteria it covers; tick them as they are done.
 
 - [ ] 1. <step> (criteria 1, 2)

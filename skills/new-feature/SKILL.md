@@ -15,12 +15,13 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 ## 1. Analyze
 1. Read `AGENTS.md`, the profile (`standards/profiles/<profile>/README.md`) and the docs of the closest existing feature.
 2. Find the most similar feature in the codebase and use it as the template (structure, naming, tests).
-3. Plan: files to create/change per layer, contract changes, migrations, risks. For a feature with more than a few steps, run `plan-work`: the plan goes in the spec's `## Plan` section, never in a separate file.
+3. Note the files to create/change per layer, contract changes, migrations and risks. They go into the plan in state 2.
 
 ## 2. Specify
-1. Write the spec with `write-spec`: copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `keel-check specs` fails otherwise (DOC-3).
+1. Write the spec with `write-spec`. If `docs/features/<feature>.md` (the folder name under `features/`) already exists, keep its agreed criteria and plan and update it; otherwise copy `docs/features/_template.md` there. Fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `keel-check specs` fails otherwise (DOC-3).
 2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
 3. Schema involved → run `new-migration`.
+4. More than a few steps → run `plan-work`: the plan goes in the spec's `## Plan` section, never in a separate file.
 
 ## 3. Test first
 Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail.
@@ -41,9 +42,8 @@ Backend: `routes/` thin → `services/` use case → `domain/` rules → `reposi
 Respect: complexity ≤ 15, JSDoc on exported functions, verb-first names, boolean prefixes, semantic design tokens only.
 UI: compose the components of `shared/ui` (and `docs/design-system` when present); no raw controls, literal or palette colours, or arbitrary Tailwind values in features (UI-3). A missing component goes to `shared/ui` first, with its test. Duplicate functions are extracted and reused (CPX-8).
 
-## 5. Verify
-Run the `verify-done` skill: `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`, fresh, with every acceptance criterion mapped to a passing test.
-Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. If blocked, stop and report.
+## 5. Review and document
+Run the `review-change` skill on the diff and fix its findings, then the `update-docs` skill. Commit the results.
 
-## 6. Review and document
-Run the `review-change` skill on the diff and fix its findings, then the `update-docs` skill. Then open the PR with the template filled (class, states, evidence).
+## 6. Verify and open the PR
+Run the `verify-done` skill on the final commit: `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`, fresh, with every acceptance criterion mapped to a passing test. Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. If blocked, stop and report. Then open the PR with the template filled (class, states, evidence).

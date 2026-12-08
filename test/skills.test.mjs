@@ -109,4 +109,20 @@ describe("skills", () => {
     const spec = fs.readFileSync(path.join(SKILLS_DIR, "write-spec/SKILL.md"), "utf8");
     assert.match(spec, /No design document, brainstorming notes or second spec/);
   });
+
+  it("route new products and existing codebases to different first-open skills", () => {
+    const agents = fs.readFileSync(path.join(ROOT, "templates/AGENTS.md"), "utf8");
+    assert.match(agents, /holds only the Keel starter files/);
+    assert.match(agents, /predates Keel is not a new product/);
+    const adopt = fs.readFileSync(path.join(SKILLS_DIR, "adopt-keel/SKILL.md"), "utf8");
+    assert.match(adopt, /node_modules\/@keel\/ai-framework\/docs\/getting-started\.en\.md/);
+    assert.match(adopt, /run it once, when the file holds no approvals yet/);
+  });
+
+  it("run the committed gate after review and docs, and skip undeclared scripts", () => {
+    const verify = fs.readFileSync(path.join(SKILLS_DIR, "verify-done/SKILL.md"), "utf8");
+    assert.match(verify, /pnpm run typecheck {3}# when declared/);
+    assert.ok(verify.indexOf("`review-change` and `update-docs`") < verify.lastIndexOf("sections 1, 2 and 3"));
+    assert.match(verify, /A UI criterion also needs a passing test/);
+  });
 });

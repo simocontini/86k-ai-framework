@@ -19,10 +19,11 @@ Run `verify-done` on the current branch so you know the baseline is green. Read 
 
 ## 3. Update one
 1. `pnpm up -r <package>@<target>` (exact target, no `latest`). Check `pnpm-lock.yaml` changed only where expected.
-2. Update the approval entry in `.framework/approved-dependencies.json` (`spec`, `reason`, `approvedBy`, `date`) (DEP-1).
-3. Run typecheck, lint, tests, build and `pnpm exec keel-check dependencies --base origin/main --verify-registry`.
-4. A failure → `debug-systematically`. Adapt the code to the new API with tests (`tdd`), or revert this one package and report why. Never pin around a failing test or disable a rule to get green.
-5. Commit: `chore(deps): update <package> <from> → <to>` with the reason and the changelog notes that mattered.
+2. Update the approval entry in `.framework/approved-dependencies.json` with `section` and `spec` together, copied from the manifest (`devDependencies`, `^19.1.0`), plus `reason`, `approvedBy` and `date` (DEP-1). A name-only baseline entry does not approve a changed spec.
+3. For `@keel/ai-framework`, run `pnpm exec keel sync` and the migration steps of the framework's CHANGELOG now, and commit them with the update.
+4. Run the working-tree checks of `verify-done` (typecheck, lint, tests, build).
+5. A failure → `debug-systematically`. Adapt the code to the new API with tests (`tdd`), or revert this one package and report why. Never pin around a failing test or disable a rule to get green.
+6. Commit: `chore(deps): update <package> <from> → <to>` with the reason and the changelog notes that mattered. Then run `pnpm exec keel-check dependencies --base origin/main --verify-registry`, which only sees committed changes.
 
 ## 4. Next
-Repeat for the next package. At the end run the full `verify-done`, `update-docs` (CHANGELOG "Security" or "Changed" when users or operators notice it) and open the PR with the list of updates, the reasons and the evidence. Framework updates (`@keel/ai-framework`) also run `pnpm exec keel sync` and follow the framework's migration notes.
+Repeat for the next package. At the end run `update-docs` (CHANGELOG "Security" or "Changed" when users or operators notice it), commit, run the full `verify-done` on that commit and open the PR with the list of updates, the reasons and the evidence. 

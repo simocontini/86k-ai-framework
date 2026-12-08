@@ -63,7 +63,7 @@ Fa eccezione il repository modello della starter: la sua CI imposta
 controllo accetta il file mancante solo quando GitHub indica un repository modello. Il
 controllo `ci-policy` rifiuta qualsiasi altro valore. Fino al bootstrap lo script `test`
 della starter è un segnaposto; `keel bootstrap` lo sostituisce con quello del blueprint web.
-Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente. Un agente può farla con la skill `adopt-keel`: segue questi passi, descrive l'architettura attuale in `docs/architecture.md` e in `AGENTS.md` ed elenca le lacune senza riscrivere il codice che funziona.
+Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente. Un agente può farla con la skill `adopt-keel`: segue questi passi, descrive l'architettura attuale in `docs/architecture.md` e in `AGENTS.md` ed elenca le lacune senza riscrivere il codice che funziona. Prima di `keel init` la skill non è ancora nel progetto, quindi avvia l'agente con: "Segui https://github.com/simocontini/Keel/blob/main/skills/adopt-keel/SKILL.md per adottare Keel in questo repository."
 
 ## 1. Installare il pacchetto
 

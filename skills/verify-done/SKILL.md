@@ -11,23 +11,33 @@ Rules: `docs/methodology/workflow.en.md` (state 5, Definition of Done), `05-test
 NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE
 ```
 
-"Should pass", "looks right" and an earlier run are not evidence. If you did not run the command after your last change, you cannot claim its result.
+"Should pass", "looks right" and an earlier run are not evidence. If you did not run the command after your last change, you cannot claim its result. A failure is reported as it is and goes to `debug-systematically`; never weaken a gate to get green (TST-7, SEC-A3).
 
-## 1. Run the gates fresh
-From the repository root, after the last change is committed (the Keel checks only see `<base>...HEAD`):
+## 1. Working-tree checks
+Run the project's own scripts from the repository root; skip a script the project does not declare in `package.json`, and say so:
 
 ```sh
-pnpm run typecheck && pnpm run lint && pnpm run test
-pnpm exec keel-check all --base origin/main   # --base main when origin/main does not resolve
-pnpm run build                                # when the project has a build
+pnpm run typecheck   # when declared
+pnpm run lint
+pnpm run test
+pnpm run build       # when declared
 ```
 
-Read the whole output: exit code, number of failures, warnings. A failure is reported as it is and goes to `debug-systematically`; never weaken a gate to get green (TST-7, SEC-A3).
+Read each output: exit code, number of failures, warnings. These checks see uncommitted files, so they are the step-level check.
 
-## 2. Check the criteria one by one
-Open `docs/features/<feature>.md`. For each numbered acceptance criterion write the evidence: the test name that covers it and that it passed in this run, or for UI the screen and the action you checked. A criterion with no evidence is not done. Tick the plan steps that are now proven.
+## 2. Committed gate
+The Keel checks compare `<base>...HEAD` and only see committed changes. Commit first, then run:
 
-## 3. Check the claims
+```sh
+pnpm exec keel-check all --base origin/main   # --base main when origin/main does not resolve
+```
+
+Any change after this run (a fix, a docs edit, a plan tick) needs a new commit and a new run before you claim the gate passes.
+
+## 3. Evidence for the criteria
+When the change has a feature spec, open `docs/features/<feature>.md` and write, for each numbered acceptance criterion, the test that covers it and that passed in this run. A UI criterion also needs a passing test (component, feature or end-to-end); a screen you checked by hand is extra evidence, not a replacement. A criterion with no passing test is not done.
+When no feature spec applies (a class S change, a dependency update, a fix to tooling), say why, and the results of sections 1 and 2 are the evidence.
+
 | Claim | Evidence | Not enough |
 |---|---|---|
 | Tests pass | test output with 0 failures, this run | an earlier run, one file only |
@@ -36,8 +46,13 @@ Open `docs/features/<feature>.md`. For each numbered acceptance criterion write 
 | Spec met | every criterion mapped to a passing test | "tests pass" |
 | Delegated work done | the diff shows the change and the checks pass | the sub-agent said so |
 
-## 4. Report
-State the actual status with the evidence: commands run and their results, criteria → tests, anything failing or not verified, by name. This text goes in the PR "Evidence" section. Then `review-change`, `update-docs` and the PR.
+## 4. When to run what
+- **One plan step** (`plan-work`): section 1 and the criteria that step covers. Then commit the code, its tests and the plan tick together. No review, docs or PR yet.
+- **Before the PR**: run `review-change` and `update-docs` and commit their results first, then sections 1, 2 and 3 on that final commit.
+- **Before telling the user something is fixed or done**: the checks that prove that claim, in this session.
+
+## 5. Report
+State the actual status with the evidence: commands run and their results, criteria → tests, anything failing or not verified, by name. This text goes in the PR "Evidence" section.
 
 ## Red flags
 "Done!", "should work now", "probably", committing or opening the PR before running the checks, trusting a partial run, a red test you saw and did not mention.

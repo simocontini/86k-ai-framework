@@ -30,11 +30,12 @@ Something that changes what gets built is missing → ask (step 3). Typical gaps
 - Product name, summary and first feature in `bootstrap-mvp` are always the user's: never fill them in yourself.
 
 ## 4. Write the spec
-1. Copy the template to `docs/features/<feature>.md`, `<feature>` being the folder name under `features/`.
+1. If `docs/features/<feature>.md` exists (`<feature>` being the folder name under `features/`), update it and keep what the user already agreed. Otherwise copy the template there.
 2. Fill purpose, roles, rules and edge cases, API operations (or "None: <reason>") and UI.
 3. Write the acceptance criteria as a numbered list, one observable behaviour each: "Given <context>, when <action>, then <observable result>." No implementation details (tables, components, libraries) in criteria. Cover the main path, each rule, the empty state, invalid input and the unauthorized role.
 4. A decision you made for the user goes in the spec as yours ("Chosen by the agent: …"), so the reviewer can see it.
-5. Still-open questions that do not block the first slice go under `## Open questions` at the end; remove the section when answered.
+5. Delete the `## Plan` section when the feature needs no plan; `plan-work` fills it otherwise.
+6. Still-open questions that do not block the first slice go under `## Open questions` at the end; remove the section when answered.
 
 ## 5. Confirm
 Show the user the criteria in a short message and ask for corrections. Their approval of the criteria is the go-ahead for `plan-work` (long features) or `new-feature` step 2. Commit the spec with or before the first code change (`keel-check specs`).

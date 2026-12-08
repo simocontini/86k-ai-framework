@@ -5,9 +5,9 @@ description: Bring Keel into an existing repository that already has code - inst
 
 # Adopt Keel in an existing project
 
-Rules: `docs/getting-started.en.md` (sections 1–4), `standards/core/06-documentation.md` (DOC-9), `08-dependencies.md` (DEP-1). For a new product use `bootstrap-mvp` instead. Ideas from the BMad Method document-project workflow (MIT) and Claude Code `/init`.
+Rules: the getting started guide, sections 1–4 (`node_modules/@keel/ai-framework/docs/getting-started.en.md` once the package is installed, or [on GitHub](https://github.com/simocontini/Keel/blob/main/docs/getting-started.en.md)), `standards/core/06-documentation.md` (DOC-9), `08-dependencies.md` (DEP-1). For a new product use `bootstrap-mvp` instead. Ideas from the BMad Method document-project workflow (MIT) and Claude Code `/init`.
 
-Work on a branch (`chore/adopt-keel`). Do not move, rename or rewrite product code in this task: adoption documents what exists and plans the changes.
+Before `keel init` this skill is not in the project yet: read it from `node_modules/@keel/ai-framework/skills/adopt-keel/SKILL.md` after step 2's install, or from the framework repository. Work on a branch (`chore/adopt-keel`). Do not move, rename or rewrite product code in this task: adoption documents what exists and plans the changes.
 
 ## 1. Read the project
 1. Read the README, the package manifests, the lockfile type, CI workflows, existing agent files (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `.github/copilot-instructions.md`, `replit.md`) and any docs folder.
@@ -15,22 +15,26 @@ Work on a branch (`chore/adopt-keel`). Do not move, rename or rewrite product co
 3. Read two or three representative features end to end to learn the real conventions: folders, naming, error handling, test style.
 
 ## 2. Install the framework
-Ask the user before adding the dependency (SEC-A2), then follow the getting started guide: install `@keel/ai-framework` pinned to a release, run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
+List every package the guide's install command would add or change (`@keel/ai-framework` and, when missing or older, `eslint` and `typescript`) and ask the user to approve them all before running it (SEC-A2). Then follow the guide: install them with the framework pinned to a release, run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
 
 ## 3. Write the map
 1. Create `docs/architecture.md`: components and their responsibility, directory map, data flow of one request, where business rules live today, external services, how to run, test and deploy. Only facts you read, each with its path; mark guesses as questions.
 2. Compare with the profile's directory map (`standards/profiles/<profile>/structure.md`) and list the differences in a "Gaps" section: missing layers, logic in routes or components, missing tests, no API contract. Do not fix them here.
-3. Fill the "Project details" section of `AGENTS.md`: the product in one sentence, users, domain invariants, a link to `docs/architecture.md`, how to run the app and the tests, and conventions that differ from the profile. Move rules from the old agent files into `AGENTS.md` and leave the adapters as pointers (`keel status` shows them).
+3. `keel init` keeps an existing `AGENTS.md` as it is. If it lacks the Keel sections, merge them in from `node_modules/@keel/ai-framework/templates/AGENTS.md` (first open, required feature workflow, prohibited shortcuts, commands and standards, project details), keeping the project's own rules; where a rule conflicts with Keel, list it in the PR for the user to decide. Then fill "Project details": the product in one sentence, users, domain invariants, a link to `docs/architecture.md`, how to run the app and the tests, and conventions that differ from the profile. Move rules from the old agent files into `AGENTS.md` and leave the adapters as pointers (`keel status` shows them).
 4. Add domain terms to `docs/glossary.md`.
 
 ## 4. First checks
 ```sh
-pnpm exec keel-check dependencies --init     # current dependencies as the approved baseline
+pnpm exec keel-check dependencies --init     # only on first adoption, see below
 pnpm exec keel status
 pnpm exec keel-check all --base origin/main
 pnpm run lint
 ```
+`--init` rewrites `.framework/approved-dependencies.json` with name-only entries: run it once, when the file holds no approvals yet. If it already has entries (a second adoption run, an earlier upgrade), keep them and add the missing packages by hand with `update-dependency` step 3.2.
+
 Record what fails. Lint errors on legacy code are never silenced with disables: list them for `refactor-complexity`, or propose a path-scoped exception backed by an ADR with an expiry date (`write-adr`).
 
 ## 5. Hand over
+Adoption does not create `.framework/project.json`, which describes a product started from the starter; `AGENTS.md` routes a codebase that predates Keel here, not to `bootstrap-mvp`.
+
 Commit, push and open a PR with the map, the gaps and the check results. Propose the order for closing the gaps, each as its own feature or refactor with `write-spec` or `refactor-complexity`. Existing features get a spec in `docs/features/` when they are next changed (DOC-3), not all at once.
