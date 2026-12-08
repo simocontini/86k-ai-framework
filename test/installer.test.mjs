@@ -128,7 +128,7 @@ describe("86k init", () => {
     fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
     install(dir, lock);
     assert.match(read(dir, "replit.md"), /already the project/);
-    assert.match(read(dir, "replit.md"), /only by following AGENTS\.md, including its bootstrap steps/);
+    assert.match(read(dir, "replit.md"), /only by following AGENTS\.md, including its bootstrap steps when it has them\./);
     assert.match(read(dir, "replit.md"), /\[AGENTS\.md\]\(AGENTS\.md\)/);
     assert.deepEqual(verify(dir), []);
   });
