@@ -45,13 +45,13 @@ The sections below cover adopting the framework in an existing project.
 
 Use Node.js 22.18 or later and an SSH identity with read access to the private
 framework repository. Install the framework with ESLint 9 and TypeScript 5.9
-from the project root once the `v0.4.0` tag is published.
+from the project root.
 
 ```sh
 pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
-Before the tag is published, pin the same URL to the full commit SHA of a
+To try an unreleased revision, pin the same URL to the full commit SHA of a
 framework revision you can fetch. Replace `FULL_COMMIT_SHA` in the command.
 
 ```sh
