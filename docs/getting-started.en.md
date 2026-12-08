@@ -39,6 +39,11 @@ pnpm exec 86k bootstrap --name "Acme console" --summary "Back office for Acme op
 `86k status` warns while the project file is missing, and `86k-check project`
 fails when the file does not follow the schema or points to missing files. In the starter, `project.required` is
 true in `.framework/config.json`, so the check also fails while the file is missing.
+The starter's own template repository is the exception: its CI sets
+`FRAMEWORK_TEMPLATE_REPOSITORY: ${{ github.event.repository.is_template }}`, and the
+check accepts the missing file only when GitHub reports a template repository. The
+`ci-policy` check rejects any other value. Until the bootstrap the starter's `test`
+script is a placeholder; `86k bootstrap` replaces it with the web blueprint's script.
 The sections below cover adopting the framework in an existing project.
 
 ## 1. Install the package

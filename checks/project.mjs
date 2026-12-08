@@ -1,11 +1,16 @@
 /**
  * Check `project` (standard DOC-12): `.framework/project.json` follows the schema and points
- * to files that exist. A missing file fails only when `project.required` is true (the starter sets it).
+ * to files that exist. A missing file fails only when `project.required` is true (the starter sets it),
+ * except in the starter's own GitHub template repository, where CI sets FRAMEWORK_TEMPLATE_REPOSITORY
+ * to `github.event.repository.is_template` (ci-policy accepts no other value).
  */
 import fs from "node:fs";
 import path from "node:path";
 import { PROJECT_FILE, validateProjectSettings } from "../installer/project.mjs";
 import { createResult } from "./result.mjs";
+
+/** Environment variable CI sets from `github.event.repository.is_template`. */
+export const TEMPLATE_ENV = "FRAMEWORK_TEMPLATE_REPOSITORY";
 
 /**
  * Lists referenced design files that are missing from the project.
@@ -35,15 +40,16 @@ function parseProjectFile(file) {
 
 /**
  * Runs the project check.
- * @param {{ cwd: string, config?: { project?: { required?: boolean } } }} context
+ * @param {{ cwd: string, config?: { project?: { required?: boolean } }, env?: Record<string, string | undefined> }} context
  * @returns {import("./result.mjs").CheckResult}
  */
-export function checkProject({ cwd, config }) {
+export function checkProject({ cwd, config, env = process.env }) {
   const result = createResult("project");
   const file = path.join(cwd, PROJECT_FILE);
   if (!fs.existsSync(file)) {
     const message = `${PROJECT_FILE} not found: run the bootstrap-mvp skill to create it.`;
-    if (config?.project?.required) result.errors.push(message);
+    if (env[TEMPLATE_ENV] === "true") result.notes.push(`${message} Allowed in the template repository itself.`);
+    else if (config?.project?.required) result.errors.push(message);
     else result.notes.push(message);
     return result;
   }

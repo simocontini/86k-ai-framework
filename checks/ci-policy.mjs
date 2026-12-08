@@ -7,11 +7,25 @@ import path from "node:path";
 import { parseDocument } from "yaml";
 import { DEFAULT_CONFIG, readJson } from "./lib/config.mjs";
 import { globToRegex } from "./lib/glob.mjs";
+import { TEMPLATE_ENV } from "./project.mjs";
 import { createResult } from "./result.mjs";
 
 const PINNED_ACTION = /^([\w.-]+\/[\w.-]+)(?:\/[\w./-]+)?@([a-f0-9]{40})$/;
 const DEFAULT_PR_TYPES = ["opened", "synchronize", "reopened"];
 const SUPPORTED_BRANCH_PATTERN = /^[\w./*-]+$/u;
+const TEMPLATE_ENV_VALUE = "${{ github.event.repository.is_template }}";
+
+/**
+ * Rejects a template flag that does not come from GitHub's repository metadata, so a product
+ * cannot switch off the project gate (DOC-12).
+ * @param {unknown} env `env` block of a workflow, job or step
+ * @param {string} where location label
+ * @param {string[]} errors collector
+ */
+function checkTemplateEnv(env, where, errors) {
+  if (!env || typeof env !== "object" || !Object.hasOwn(env, TEMPLATE_ENV)) return;
+  if (String(env[TEMPLATE_ENV]).trim() !== TEMPLATE_ENV_VALUE) errors.push(`${where}: ${TEMPLATE_ENV} must be exactly '${TEMPLATE_ENV_VALUE}'.`);
+}
 
 /**
  * Parses workflow YAML rejecting duplicate keys and aliases.
@@ -67,6 +81,7 @@ function checkSteps(steps, pins, where, errors) {
     const location = `${where} step ${index + 1}`;
     if (step.uses !== undefined) checkAction(step, pins, location, errors);
     if (!isBlocking(step)) errors.push(`${location}: gates must block, remove continue-on-error.`);
+    checkTemplateEnv(step.env, location, errors);
   }
 }
 
@@ -84,6 +99,7 @@ function checkJobs(jobs, pins, file, errors) {
     if (job.secrets !== undefined) errors.push(`${where}: do not forward secrets to jobs.`);
     if (job.permissions !== undefined) checkPermissions(job.permissions, where, errors);
     if (!isBlocking(job)) errors.push(`${where}: gates must block, remove continue-on-error.`);
+    checkTemplateEnv(job.env, where, errors);
     checkSteps(job.steps ?? [], pins, where, errors);
   }
 }
@@ -112,6 +128,7 @@ export function checkWorkflow(workflow, policy, file) {
   const events = eventNames(workflow?.on);
   const forbidden = events.filter((event) => !policy.allowedEvents.includes(event));
   if (forbidden.length > 0) errors.push(`${file}: events not allowed by policy: ${forbidden.join(", ")} (e.g. pull_request_target).`);
+  checkTemplateEnv(workflow?.env, `${file} (top level)`, errors);
   checkJobs(workflow?.jobs ?? {}, policy.pins, file, errors);
   return errors;
 }
