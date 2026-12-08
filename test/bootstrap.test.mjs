@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { checkProject } from "../checks/index.mjs";
-import { blueprintsForDesign, bootstrapProject, isBootstrapped } from "../installer/bootstrap.mjs";
+import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_NAME, toPackageName } from "../installer/bootstrap.mjs";
 import { FRAMEWORK_VERSION, readLock, verify } from "../installer/index.mjs";
 import { buildProjectSettings, DEFAULT_ACCENT, PROJECT_FILE, readProjectSettings, validateProjectSettings } from "../installer/project.mjs";
 
@@ -101,6 +101,19 @@ describe("86k bootstrap", () => {
     bootstrapProject(dir, ANSWERS, { dryRun: true });
     assert.equal(readProjectSettings(dir), null);
     assert.equal(readLock(dir), null);
+  });
+
+  it("renames a project created from the starter template", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true }));
+    spawnSync(process.execPath, [BIN, "init"], { cwd: dir, encoding: "utf8" });
+    assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — 86k-mvp-starter\n/);
+    bootstrapProject(dir, ANSWERS, { now: NOW });
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    assert.equal(manifest.name, "demo-console");
+    assert.equal(manifest.private, true);
+    assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — Demo console\n/);
+    assert.equal(toPackageName("  Ops & Billing!  "), "ops-billing");
   });
 
   it("selects only blueprints this framework version provides", () => {

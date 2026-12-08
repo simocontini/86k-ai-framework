@@ -3,8 +3,14 @@
  * The `bootstrap-mvp` skill asks the questions; this module installs the framework with the
  * blueprints that match the answers and records the choices in `.framework/project.json` (DOC-12).
  */
+import fs from "node:fs";
+import path from "node:path";
+import { readText } from "./files.mjs";
 import { BLUEPRINTS, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
+
+/** Package name of the starter template repository; the bootstrap renames it after the product. */
+export const STARTER_NAME = "86k-mvp-starter";
 
 /** Blueprints applied for each design system choice. Entries missing from this framework version are skipped. */
 export const DESIGN_BLUEPRINTS = {
@@ -29,6 +35,37 @@ export function blueprintsForDesign(system, available = BLUEPRINTS) {
  */
 export function isBootstrapped(settings) {
   return typeof settings?.bootstrap?.completedAt === "string";
+}
+
+/**
+ * Converts a product name to a package name.
+ * @param {string} name product name
+ * @returns {string}
+ */
+export function toPackageName(name) {
+  return name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "").slice(0, 120) || "app";
+}
+
+/**
+ * Renames a project still named after the starter: package name and AGENTS.md title.
+ * @param {string} projectRoot project root
+ * @param {string} productName product name from the answers
+ * @param {boolean} dryRun report without writing
+ * @returns {{ path: string, action: string }[]}
+ */
+function renameStarter(projectRoot, productName, dryRun) {
+  const manifestFile = path.join(projectRoot, "package.json");
+  const manifest = JSON.parse(readText(manifestFile) ?? "{}");
+  if (manifest.name !== STARTER_NAME) return [];
+  const log = [{ path: "package.json", action: "updated" }];
+  const agentsFile = path.join(projectRoot, "AGENTS.md");
+  const agents = readText(agentsFile);
+  const title = `# AGENTS.md — ${STARTER_NAME}\n`;
+  if (agents?.startsWith(title)) log.push({ path: "AGENTS.md", action: "updated" });
+  if (dryRun) return log;
+  fs.writeFileSync(manifestFile, `${JSON.stringify({ ...manifest, name: toPackageName(productName) }, null, 2)}\n`);
+  if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
+  return log;
 }
 
 /**
@@ -60,7 +97,8 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
+  const renamed = renameStarter(projectRoot, settings.product.name, dryRun);
   const log = installForBootstrap(projectRoot, blueprintsForDesign(settings.design.system), { tools, dryRun });
   if (!dryRun) writeProjectSettings(projectRoot, settings);
-  return { settings, log: [...log, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
+  return { settings, log: [...renamed, ...log, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }
