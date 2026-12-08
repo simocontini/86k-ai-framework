@@ -34,7 +34,8 @@ pnpm exec 86k bootstrap --name "Acme console" --summary "Back office per gli ope
 | `--tools`, `--dry-run`, `--force` | come per `86k init`; `--force` sostituisce un file di progetto esistente | |
 
 `86k status` avvisa finché il file di progetto manca, e `86k-check project`
-fallisce quando il file non rispetta lo schema o punta a file inesistenti.
+fallisce quando il file non rispetta lo schema o punta a file inesistenti. Nella starter `project.required` vale
+true in `.framework/config.json`, quindi il controllo fallisce anche finché il file manca.
 Le sezioni seguenti riguardano l'adozione del framework in un progetto esistente.
 
 ## 1. Installare il pacchetto

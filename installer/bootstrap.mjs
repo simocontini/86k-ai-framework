@@ -91,7 +91,7 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
 export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, now = new Date() } = {}) {
-  if (isBootstrapped(readProjectSettings(projectRoot)) && !answers.force) {
+  if (!answers.force && isBootstrapped(readProjectSettings(projectRoot))) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
   const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });

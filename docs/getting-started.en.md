@@ -33,7 +33,8 @@ pnpm exec 86k bootstrap --name "Acme console" --summary "Back office for Acme op
 | `--tools`, `--dry-run`, `--force` | as for `86k init`; `--force` replaces an existing project file | |
 
 `86k status` warns while the project file is missing, and `86k-check project`
-fails when the file does not follow the schema or points to missing files.
+fails when the file does not follow the schema or points to missing files. In the starter, `project.required` is
+true in `.framework/config.json`, so the check also fails while the file is missing.
 The sections below cover adopting the framework in an existing project.
 
 ## 1. Install the package

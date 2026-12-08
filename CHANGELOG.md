@@ -8,8 +8,8 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
-- `86k bootstrap` starts a product from the starter: it renames a project still named `86k-mvp-starter` after the product, installs the framework, applies the blueprints for the chosen design system and records product and design choices in `.framework/project.json` (DOC-12). The `bootstrap-mvp` skill asks the product and design questions and runs it. `86k status` warns while the file is missing.
-- `86k-check project` validates `.framework/project.json` when present: schema, brand colour, locale and referenced design files.
+- `86k bootstrap` starts a product from the starter: it renames a project still named `86k-mvp-starter` after the product, installs the framework, applies the blueprints mapped to the design choice (none yet) and records product and design choices in `.framework/project.json` (DOC-12). The `bootstrap-mvp` skill asks the product and design questions and runs it. `86k status` warns while the file is missing.
+- `86k-check project` validates `.framework/project.json`: schema, brand colour, locale and referenced design files. A missing file fails when `project.required` is true in `.framework/config.json`, as in the starter.
 - Root and installed `AGENTS.md` route new products to the `86k-mvp-starter` template and the `bootstrap-mvp` skill. The getting-started guides describe the flow in both languages.
 - Fresh consumer CI rehearses all eight AGENTS.md steps on a product-free install, including a failing assertion before implementation. The bilingual Replit checklist specifies the expected results.
 - Bilingual guides document approved installation paths for GitHub Spec Kit, Superpowers and optional BMad Method. Status warns about absent project markers without installing external skills.
