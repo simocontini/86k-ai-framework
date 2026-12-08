@@ -20,6 +20,13 @@ export const SKILL_DIRS = {
 export const MARKETPLACE_NAME = "86k";
 export const GUARD_PLUGIN = "86k-guard";
 export const FRAMEWORK_REPO = "simocontini/Keel";
+/** Replit pointer: Replit Agent scaffolds its own project unless told that this repository is the project. */
+export const REPLIT_POINTER = [
+  "This repository is already the project: do not create a new project structure or scaffold.",
+  "Read and follow [AGENTS.md](AGENTS.md) before any other work.",
+  "",
+].join("\n");
+
 export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.";
 
 /**
@@ -57,7 +64,7 @@ export function instructionEntries(tools) {
     claude: { path: "CLAUDE.md", content: "@AGENTS.md\n" },
     cursor: { path: ".cursor/rules/86k-framework.mdc", content: cursorRule() },
     copilot: { path: ".github/copilot-instructions.md", content: "Read and follow [AGENTS.md](../AGENTS.md).\n" },
-    replit: { path: "replit.md", content: "Read and follow [AGENTS.md](AGENTS.md).\n", legacy: LEGACY_REPLIT_POINTER },
+    replit: { path: "replit.md", content: REPLIT_POINTER, legacy: LEGACY_REPLIT_POINTER },
   };
   return tools.filter((tool) => Object.hasOwn(entries, tool)).map((tool) => ({ kind: "adapter", ...entries[tool] }));
 }

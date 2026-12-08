@@ -5,6 +5,10 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- `86k new [--ref <ref>] [--no-install]` copies the `Keel-starter` template into an empty folder, runs `pnpm install` and prints the next steps for the agent (follow `AGENTS.md` and the `bootstrap-mvp` skill). It refuses a folder that already holds a project and writes nothing in that case. A prompt can now start with `npx --yes --package github:simocontini/Keel 86k new` instead of asking the agent to "use the template", which agents had read as reference material (DOC-12).
+- The Replit adapter `replit.md` now says the repository is already the project and must not be scaffolded again, then points to `AGENTS.md`. `86k sync` upgrades the previous generated pointer.
+
 ### Changed
 - The repositories are renamed: the framework is `simocontini/Keel` and the starter template is `Keel-starter`. Install commands, the `package.json` template, the Claude Code marketplace source (`FRAMEWORK_REPO`), the guard plugin message and the guides use the new names. The starter's package name stays `86k-mvp-starter`, which `86k bootstrap` still recognises. GitHub redirects the old URLs.
 - First open: the bootstrap instruction comes first in `AGENTS.md`, names the skill file, and says to ask every question, to work in the project root and not to copy components from the framework repository by hand. The `bootstrap-mvp` skill states the same ground rules and forbids prefilling the product name. An agent given only the starter URL had cloned it as reference, copied components from the framework and proposed a product name.
