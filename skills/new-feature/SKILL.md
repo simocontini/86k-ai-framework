@@ -18,7 +18,7 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 3. Write the plan: files to create/change per layer, contract changes, migrations, risks.
 
 ## 2. Specify
-1. Draft `docs/features/<feature>.md`: purpose, roles, rules, edge cases, API operations.
+1. Copy `docs/features/_template.md` to `docs/features/<feature>.md` (the folder name under `features/`) and fill purpose, roles, acceptance criteria, rules, edge cases, API operations and UI pattern. Commit it before or with the first code change: `86k-check specs` fails otherwise (DOC-3).
 2. Backend involved → run the `new-endpoint` skill steps 2–3 (contract first, regenerate).
 3. Schema involved → run `new-migration`.
 
@@ -37,6 +37,7 @@ features/<feature>/
 ```
 Backend: `routes/` thin → `services/` use case → `domain/` rules → `repositories/` data.
 Respect: complexity ≤ 15, JSDoc on exported functions, verb-first names, boolean prefixes, semantic design tokens only.
+UI: compose the components of `shared/ui` (and `docs/design-system` when present); no raw controls, literal or palette colours, or arbitrary Tailwind values in features (UI-3). A missing component goes to `shared/ui` first, with its test. Duplicate functions are extracted and reused (CPX-8).
 
 ## 5. Verify
 Run `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec 86k-check all --base origin/main`.

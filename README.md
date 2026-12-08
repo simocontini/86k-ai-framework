@@ -24,7 +24,7 @@ runtime and builds its own starter. Use optional blueprints for development tool
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, tests) |
+| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
@@ -65,7 +65,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
 - **Next** — ESLint 10 and a changelog-driven `86k sync` report.
 
-For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md).
+For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).
 
 ## Development
 ```

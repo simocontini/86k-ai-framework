@@ -69,7 +69,8 @@ describe("blueprints", () => {
       "docs/features", "docs/adr", "docs/api",
     ];
     for (const directory of leaves) {
-      assert.deepEqual(fs.readdirSync(path.join(dir, directory)), ["README.md"], directory);
+      const expected = directory === "docs/features" ? ["README.md", "_template.md"] : ["README.md"];
+      assert.deepEqual(fs.readdirSync(path.join(dir, directory)).sort(), expected, directory);
       assert.match(fs.readFileSync(path.join(dir, directory, "README.md"), "utf8"), /^[^\n]+\n$/);
     }
     assert.ok(exists(dir, "tsconfig.json"));

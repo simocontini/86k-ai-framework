@@ -88,6 +88,7 @@ function ownedEntries({ frameworkRoot, gates, values }) {
     ["AGENTS.md", "AGENTS.md"],
     ["CHANGELOG.md", "CHANGELOG.md"],
     ["docs/glossary.md", "docs/glossary.md"],
+    ["docs/features/_template.md", "docs/features/_template.md"],
     [".github/pull_request_template.md", "github/pull_request_template.md"],
   ];
   if (gates) {

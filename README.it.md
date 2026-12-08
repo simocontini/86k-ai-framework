@@ -24,7 +24,7 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 | Standard | `standards/` | Regole con ID stabili: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profilo `ts-fullstack` con la struttura delle cartelle FE/BE |
 | Metodologia | `docs/methodology/` | Flusso a stati, classi di compito S/M/L, Definition of Done |
 | Skill | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `86k-check` (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, tests) |
+| Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `86k-check` (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Template | `templates/` | Workflow CI, template PR, CODEOWNERS, template ADR, configurazione `.framework/` |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: copia delle regole, skill e adattatori per Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Plugin Claude | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` con il plugin di hook `86k-guard` |
@@ -68,7 +68,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
 - **Prossimi passi** — ESLint 10 e report di `86k sync` guidato dal changelog.
 
-Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md).
+Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 
 ## Sviluppo
 ```

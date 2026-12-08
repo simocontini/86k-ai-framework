@@ -226,7 +226,7 @@ For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line an
 
 On first opening a project, read the [recommended skills guide](methodology/recommended-skills.en.md). `86k status` warns when it cannot detect a skill set in project files. Check host-level plugins and ask before installing anything. 86k governs the feature workflow.
 
-The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature workflow and its expected results.
+The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature workflow and its expected results. The [MVP rehearsal](mvp-rehearsal.en.md) checks that any coding agent starts a product from the starter with the same questions, folders and gates.
 
 ## Gates reference
 | Command | Blocks when |
@@ -239,6 +239,7 @@ The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature
 | `86k-check docs` | source changed without docs and without `Docs-Impact: none - <reason>` |
 | `86k-check eslint-disables` | an inline directive disables all rules or a preset rule, or lacks a specific reason for an external rule |
 | `86k-check project` | `.framework/project.json` exists but does not follow the schema or points to missing files |
+| `86k-check specs` | code under `features/<name>/` changes without `docs/features/<name>.md`, the spec has no "Acceptance criteria" list, or it was committed after the code (`Spec-Impact: none - <reason>` waives it) |
 | `86k-check rule-ids` | code or documentation cites a framework rule ID that is missing from the core standards |
 | `86k-check secrets` | added lines look like credentials, or key/env files are committed (`--all` scans the whole repo) |
 | `eslint` | complexity, size, naming, layer boundaries, missing JSDoc, unsafe constructs |
