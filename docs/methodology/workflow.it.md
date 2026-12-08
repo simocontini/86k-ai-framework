@@ -50,9 +50,13 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 ## 4. Come lo usano gli agenti
 
 - Le skill in `skills/` implementano gli stati 1–6 per i compiti ricorrenti
-  (`new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`,
-  `update-docs`, `security-review`, `write-adr`).
+  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
+  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
-- Quando un controllo fallisce, l'agente corregge la causa oppure si ferma e
-  lo segnala. Non indebolisce il controllo.
+- Lo stato 3 segue la skill `tdd`: ogni criterio di accettazione della spec in
+  `docs/features/` diventa almeno un test che si vede fallire. La spec resta
+  l'unica fonte: nessun piano o elenco di test separato.
+- Quando un controllo fallisce o emerge un bug, l'agente cerca la causa con la
+  skill `debug-systematically`, chiude ogni bug con un test di regressione,
+  oppure si ferma e lo segnala. Non indebolisce il controllo.

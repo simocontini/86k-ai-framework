@@ -50,9 +50,13 @@ When in doubt, pick the higher class. The class is written in the PR template.
 ## 4. How agents use this workflow
 
 - The skills in `skills/` implement states 1–6 for the common tasks
-  (`new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`,
-  `update-docs`, `security-review`, `write-adr`).
+  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
+  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
-- When a gate fails, the agent fixes the cause or stops and reports. It does not
-  weaken the gate.
+- State 3 follows the `tdd` skill: each acceptance criterion in the spec in
+  `docs/features/` becomes at least one test that is watched failing. The spec
+  stays the only source: no separate plan or test list.
+- When a gate fails or a bug appears, the agent finds the cause with the
+  `debug-systematically` skill and closes every bug with a regression test, or
+  stops and reports. It does not weaken the gate.

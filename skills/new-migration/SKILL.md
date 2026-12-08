@@ -16,5 +16,5 @@ Rules: `standards/core/11-database.md`. Class L task: an ADR is required for new
 4. Create `migrations/NNNN_<snake_description>.sql` with the next number. One transaction; mark exceptions explicitly and document recovery.
 5. Put constraints in the database (FK, NOT NULL, CHECK, UNIQUE/EXCLUDE). Multi-tenant tables carry the tenant key and an index on it.
 6. Update ORM types (types only) and repositories.
-7. Tests: migration from empty DB, migration from previous schema fixture, idempotent second run, repository tests on the new shape.
+7. Tests, written first with the `tdd` skill: migration from empty DB, migration from previous schema fixture, idempotent second run, repository tests on the new shape.
 8. Docs: data model section of the feature doc, `docs/runbooks/` if operators must do anything, CHANGELOG.

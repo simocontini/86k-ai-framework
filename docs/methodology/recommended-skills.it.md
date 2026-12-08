@@ -1,11 +1,11 @@
 # Skill esterne consigliate
 
-Alla prima apertura del repository, controlla il catalogo delle skill dello strumento e `keel status`. Segnala all'utente le skill consigliate mancanti, proponi i comandi qui sotto e ottieni un consenso esplicito prima di installare. La procedura rimane disponibile in `AGENTS.md` e nelle skill incluse con Keel. In caso di conflitto segui gli standard keel.
+Alla prima apertura del repository, controlla il catalogo delle skill dello strumento e `keel status`. Segnala all'utente le skill consigliate mancanti, proponi i comandi qui sotto e ottieni un consenso esplicito prima di installare. La procedura rimane disponibile in `AGENTS.md` e nelle skill incluse con Keel. In caso di conflitto segui gli standard Keel.
 
 | Set di skill | Uso nella procedura | Release verificata su fonti ufficiali l'8 dicembre 2026 |
 |---|---|---|
 | GitHub Spec Kit | Prepara specifica, piano e task per i passi 1–2. Inserisci i criteri di accettazione in `docs/features/` e mantieni OpenAPI come contratto. | [v1.4.8](https://github.com/github/spec-kit/tree/4ffb98d96e958f51492544e31a6edeee2f029cfd) |
-| Superpowers | TDD, debug sistematico e piani brevi per i passi 4–6. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
+| Superpowers (opzionale) | Keel include già le sue skill di TDD e debug sistematico, adattate come `tdd` e `debug-systematically`. Installa il set completo solo per le altre skill. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
 | BMad Method | Analisi e coordinamento opzionali per i progetti più grandi. | [v7.2.1](https://github.com/bmad-code-org/bmad-installer/blob/v7.2.1/README.md) |
 
 Le release e le istruzioni sono state verificate sulle fonti ufficiali. I test Keel coprono il rilevamento nel repository. I comandi dei marketplace installano la versione offerta dallo strumento. Verifica la versione effettivamente installata prima di registrarla nel progetto.
@@ -31,6 +31,8 @@ In un progetto già inizializzato con Spec Kit, esegui `specify integration inst
 Su Replit, controlla prima `.agents/skills/speckit-*` già presenti. Usa l'integrazione generica su un checkout separato se Codex gestisce già quei percorsi. [Integrazione generica](https://github.github.io/spec-kit/integrations/generic.html) · [Selettore di skill Replit](https://docs.replit.com/features/agent/skills)
 
 ## Superpowers
+
+Keel include `tdd` e `debug-systematically`, adattate dalle skill `test-driven-development` e `systematic-debugging` di Superpowers (MIT). Partono dai criteri di accettazione in `docs/features/<feature>.md` e chiudono ogni bug con un test di regressione. Se installi il set completo, usa le skill Keel per test e debug, e non usare le sue skill di brainstorming o di pianificazione per scrivere documenti di design o piani separati: la spec in `docs/features/` resta l'unica.
 
 | Agente | Installazione o utilizzo |
 |---|---|

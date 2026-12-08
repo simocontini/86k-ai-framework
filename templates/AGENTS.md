@@ -11,15 +11,16 @@
 1. Write a short spec with testable acceptance criteria in `docs/features/<feature>.md`, starting from `docs/features/_template.md`, and commit it before or with the first code change. (DOC-3, TST-2)
 2. Define or update the OpenAPI contract in `packages/api-spec` before writing code. For a feature with no API impact, record the reason in the spec. (API-1, API-6, API-10, ARC-8)
 3. Run `keel codegen` to generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
-4. Write tests and see them fail for the new behaviour. Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5, TST-13)
+4. Write tests from the spec's acceptance criteria and see them fail for the new behaviour (`tdd` skill). Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5, TST-13)
 5. Implement by layer using the profile's directory and dependency map. Keep domain functions pure, routes thin, I/O in repositories and UI components driven by props. (ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6)
-6. Run lint, typecheck, tests and all Keel checks. Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
+6. Run lint, typecheck, tests and all Keel checks. Find the root cause of any failure before fixing it (`debug-systematically` skill). Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
 7. Update the bilingual guides, feature docs, CHANGELOG and any ADR required by the change. (DOC-1, DOC-2, DOC-4, DOC-8)
 8. Open a PR with the completed checklist and verification evidence. A human reviews it. (GIT-1, GIT-5, SEC-A7)
 
 ## Prohibited shortcuts
 
 - Skipping or weakening tests, including during refactoring. (TST-3, TST-7)
+- Fixing a bug without first finding its root cause and writing a failing regression test. (TST-2)
 - Writing endpoint implementation before the contract or editing generated code. (API-1, API-2)
 - Putting business logic in routes or UI components. (ARC-1, ARC-3, ARC-5, ARC-6)
 - Disabling ESLint without a justified exception permitted by the security standard. (SEC-A3)
@@ -38,4 +39,4 @@ Use the project's declared package scripts and run `pnpm exec keel-check all --b
 
 <Describe the product, its users, key domain invariants and decisions in this section.>
 
-Framework v{{FRAMEWORK_VERSION}}. Use the procedure skills installed by Keel for recurring feature, endpoint, migration, refactoring, documentation and security work.
+Framework v{{FRAMEWORK_VERSION}}. Use the procedure skills installed by Keel for recurring feature, endpoint, migration, test-first, debugging, refactoring, documentation and security work.

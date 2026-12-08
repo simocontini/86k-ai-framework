@@ -5,7 +5,7 @@ On first opening the repository, inspect the host's available skills and `keel s
 | Skill set | Use in the feature procedure | Upstream release verified on 2026-12-08 |
 |---|---|---|
 | GitHub Spec Kit | Draft the spec, plan and tasks for steps 1–2. Put acceptance criteria in `docs/features/` and keep OpenAPI as the API contract. | [v1.4.8](https://github.com/github/spec-kit/tree/4ffb98d96e958f51492544e31a6edeee2f029cfd) |
-| Superpowers | Test-driven development, systematic debugging and small implementation plans for steps 4–6. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
+| Superpowers (optional) | Keel already includes its test-driven development and systematic debugging skills, adapted as `tdd` and `debug-systematically`. Install the full set only for its other skills. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
 | BMad Method | Optional analysis and coordination for larger projects. | [v7.2.1](https://github.com/bmad-code-org/bmad-installer/blob/v7.2.1/README.md) |
 
 The release references and installation instructions were checked against upstream sources. Keel tests exercise repository detection. Marketplace commands resolve the version served by each host. Check the installed version in the host before recording it in your project.
@@ -31,6 +31,8 @@ For an existing, Spec Kit-initialized project, run `specify integration install 
 For Replit, check existing `.agents/skills/speckit-*` first. Use the generic integration in a separate checkout if Codex already owns those paths. [Spec Kit generic integration](https://github.github.io/spec-kit/integrations/generic.html) · [Replit skill picker](https://docs.replit.com/features/agent/skills)
 
 ## Superpowers
+
+Keel ships `tdd` and `debug-systematically`, adapted from the Superpowers `test-driven-development` and `systematic-debugging` skills (MIT). They start from the acceptance criteria in `docs/features/<feature>.md` and close every bug with a regression test. When the full set is installed, use the Keel skills for testing and debugging, and do not use its brainstorming or planning skills to write separate design or plan documents: the spec in `docs/features/` stays the only one.
 
 | Agent | Install or use |
 |---|---|

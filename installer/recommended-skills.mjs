@@ -48,7 +48,7 @@ export function recommendedSkillWarnings(cwd, tools) {
   const dirs = [...new Set(tools.flatMap((tool) => [SKILL_DIRS[tool], NATIVE_SKILL_DIRS[tool]]).filter(Boolean))];
   const catalog = [
     [hasSpecKit(cwd, dirs), "Recommended GitHub Spec Kit"],
-    [hasSuperpowers(cwd, dirs, tools), "Recommended Superpowers"],
+    [hasSuperpowers(cwd, dirs, tools), "Optional Superpowers"],
     [hasBmad(cwd, dirs), "Optional BMad Method"],
   ];
   return catalog.filter(([present]) => !present).map(([, label]) =>
