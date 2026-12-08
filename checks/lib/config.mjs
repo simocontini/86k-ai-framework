@@ -25,6 +25,16 @@ export const DEFAULT_CONFIG = {
   adapters: {
     required: true,
   },
+  tests: {
+    sourceGlobs: [
+      "{apps,packages,src}/**/{services,domain,routes,repositories,features}/**",
+      "{services,domain,routes,repositories,features}/**",
+    ],
+    ignoreGlobs: ["**/{node_modules,dist,build,coverage,generated,test,tests,__tests__,e2e}/**"],
+    coverageReport: "coverage/lcov.info",
+    minLineCoverage: 80,
+    mappings: [],
+  },
   secrets: {
     ignoreGlobs: ["**/pnpm-lock.yaml", "**/package-lock.json", "**/yarn.lock", "**/*.snap"],
   },
@@ -49,7 +59,7 @@ export function readJson(file, fallback) {
 export function loadConfig(cwd) {
   const user = readJson(path.join(cwd, CONFIG_FILE), {});
   const merged = { ...DEFAULT_CONFIG, ...user };
-  for (const key of ["docs", "dependencies", "ci", "secrets", "adapters"]) {
+  for (const key of ["docs", "dependencies", "ci", "secrets", "adapters", "tests"]) {
     merged[key] = { ...DEFAULT_CONFIG[key], ...(user[key] ?? {}) };
   }
   return merged;

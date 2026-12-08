@@ -1,7 +1,7 @@
 /**
  * Tenant-scoped data access for Notes (ARC-2, DB-7). The in-memory adapter supports local demos and tests.
  */
-import type { Note } from "../domain/note.ts";
+import type { Note } from "../domain/note.d.ts";
 
 /** Persistence operations scoped by the tenant and, for individual notes, the note ID. */
 export interface NoteRepository {

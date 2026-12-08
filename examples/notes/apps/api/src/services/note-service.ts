@@ -4,7 +4,7 @@
 import { normalizeNoteTitle } from "../../../../packages/domain-shared/src/domain/note-title.ts";
 import { canAccessNotes, type NoteAction, type SessionUser } from "../domain/access.ts";
 import { DomainError } from "../domain/errors.ts";
-import type { Note } from "../domain/note.ts";
+import type { Note } from "../domain/note.d.ts";
 import type { NoteRepository } from "../repositories/note-repository.ts";
 
 /** The writable fields of a note. */

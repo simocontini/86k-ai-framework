@@ -8,6 +8,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
+- `86k check tests` requires changed tests related to production changes and a configurable per-file LCOV threshold. The distributed workflow runs the test gate, and an exceptional waiver is read from the pull request body.
 - `86k codegen` generates OpenAPI types, JSON validators and a validated fetch client. `86k check api` checks the contract and examples, generated output, runtime route parity and version compatibility.
 - Root and installed `AGENTS.md` define the eight-step feature procedure. The adapter gate rejects extra instructions or missing pointers.
 - `86k-check rule-ids` validates references to framework rules in code and documentation.

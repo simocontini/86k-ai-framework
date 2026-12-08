@@ -171,9 +171,18 @@ Run `pnpm exec 86k codegen --check` to check freshness or `pnpm exec 86k check a
 
 The built-in profile uses a single OpenAPI 3.1 file with internal references, JSON bodies, and scalar path, query and header parameters. Record any other media type, schema layout or serialization requirement in an ADR before extending the project profile.
 
+## 9. Verify tests on changed files
+
+Run your project test suite with LCOV output and then run `pnpm exec 86k check tests --base origin/main`. The gate covers committed production changes in services, domain, routes, repositories and features. It requires a changed test with the same file stem, colocated or under a test directory, or one matched by a configured suite mapping. Every qualifying file must meet the configured line coverage across its executable lines.
+
+The default report is `coverage/lcov.info` and the default minimum is 80%. Set `tests.coverageReport`, `tests.minLineCoverage` and any `tests.mappings` in `.framework/config.json`. A mapping is an object such as `{ "source": "apps/api/src/routes/note-*.ts", "tests": ["apps/api/src/routes/notes-http.test.ts"] }`. Generate the coverage and route inventory during CI tests, keep coverage artifacts out of Git and run the framework gates afterwards.
+
+For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line and supporting evidence in the PR body for the human reviewer. The runner reads the GitHub pull request payload. To reproduce it locally, pass `--pr-body <file>`. All other checks still run. See the [testing standard](../standards/core/05-testing.md).
+
 ## Gates reference
 | Command | Blocks when |
 |---|---|
+| `86k check tests` | a changed production file lacks a corresponding test or required line coverage |
 | `86k check api` | contract, examples, generated files, route inventory or version compatibility fail |
 | `86k-check adapters` | managed framework files are missing, edited locally or from another version |
 | `86k-check ci-policy` | workflow security settings are invalid or a required command is missing, conditional, or allowed to fail |

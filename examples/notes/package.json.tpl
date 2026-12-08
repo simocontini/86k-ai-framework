@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "test": "node --test \"apps/**/*.test.ts\" \"packages/**/*.test.ts\"",
+    "test": "node scripts/run-tests.mjs",
     "test:e2e": "pnpm --filter ./apps/web run test:e2e",
     "codegen": "86k codegen",
     "test:routes": "node scripts/report-routes.mjs",
@@ -19,6 +19,8 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "eslint": "^9.39.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2",
     "typescript": "~5.9.3"
   }
 }

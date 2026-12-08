@@ -19,7 +19,7 @@
 - [ ] No new dependency  - [ ] New dependency approved in `.framework/approved-dependencies.json` (DEP-1)
 
 ## Evidence
-<!-- Test names, screenshots for UI, CI run link. -->
+<!-- Test names, screenshots for UI, CI run link. If you need an exception under TST-12, include a visible Tests-Waiver line with the specific reason and supporting evidence. -->
 
 ## Authored by
 - [ ] Human  - [ ] AI agent (tool: ______) — reviewed by a human before merge

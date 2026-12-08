@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
@@ -37,7 +38,7 @@ jobs:
         run: pnpm run typecheck
       - name: Lint (complexity, naming, layers, doc comments)
         run: pnpm run lint
-      - name: Tests and route inventory
+      - name: Tests, LCOV coverage and route inventory
         run: pnpm run test
       - name: Install pinned OpenAPI comparison tool
         run: bash .framework/tooling/install-oasdiff.sh
