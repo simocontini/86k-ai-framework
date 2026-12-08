@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,6 +24,7 @@ function createProject(files = {}) {
   return dir;
 }
 
+const BIN = path.resolve(import.meta.dirname, "../bin/86k.mjs");
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 
 describe("86k init", () => {
@@ -114,6 +116,31 @@ describe("86k init", () => {
     fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
     install(dir, lock);
     assert.deepEqual(verify(dir), []);
+  });
+
+  it("warns about absent recommended skills without blocking status or changing the project", () => {
+    const dir = createProject();
+    install(dir, { tools: ["codex", "replit"] });
+    const before = fs.readdirSync(dir).sort();
+    const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
+    assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stderr, /Recommended GitHub Spec Kit was not detected/);
+    assert.match(status.stderr, /Recommended Superpowers was not detected/);
+    assert.match(status.stderr, /Optional BMad Method was not detected/);
+    assert.deepEqual(fs.readdirSync(dir).sort(), before);
+    assert.ok(read(dir, ".framework/methodology/recommended-skills.it.md").includes("v1.4.8"));
+  });
+
+  it("recognizes visible project skill markers and enabled Claude plugin settings", () => {
+    const dir = createProject({
+      ".agents/skills/speckit-specify/SKILL.md": "# Spec Kit\n",
+      ".agents/skills/bmad-help/SKILL.md": "# BMad\n",
+      ".claude/settings.json": JSON.stringify({ enabledPlugins: { "superpowers@claude-plugins-official": true } }),
+    });
+    install(dir, { tools: ["claude", "codex"] });
+    const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
+    assert.equal(status.status, 0, status.stderr);
+    assert.equal(status.stderr, "");
   });
 
   it("reports stale managed files from an older framework version", () => {

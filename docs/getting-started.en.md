@@ -179,6 +179,10 @@ The default report is `coverage/lcov.info` and the default minimum is 80%. Set `
 
 For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line and supporting evidence in the PR body for the human reviewer. The runner reads the GitHub pull request payload. To reproduce it locally, pass `--pr-body <file>`. All other checks still run. See the [testing standard](../standards/core/05-testing.md).
 
+## 10. Review the recommended skill sets
+
+On first opening a project, read the [recommended skills guide](methodology/recommended-skills.en.md). `86k status` warns when it cannot detect a skill set in project files. Check host-level plugins and ask before installing anything. 86k governs the feature workflow.
+
 ## Gates reference
 | Command | Blocks when |
 |---|---|

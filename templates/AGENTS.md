@@ -2,7 +2,7 @@
 
 ## First open
 
-- Check whether the recommended external skills are installed. Tell the user about missing skills, offer the documented install commands, and obtain confirmation before installing any. Follow the 86k standards if external instructions conflict. (DOC-5, SEC-A2)
+- Check the host for the [recommended skills](.framework/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow 86k standards when instructions conflict. (DOC-5, SEC-A2)
 - If the project layout is missing, run `86k init` from its root and inspect `86k status`. Read the selected profile before adding product files. (ARC-7, DOC-9)
 
 ## Required feature workflow

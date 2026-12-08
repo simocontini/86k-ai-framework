@@ -6,8 +6,7 @@ and **blocking gates** so that every project and every tool follows the same
 architecture, naming, complexity, security and documentation practices.
 
 Use 86k for development standards and tooling. Each project chooses its own
-runtime and builds its own starter. The optional blueprints illustrate selected
-patterns and include a small notes reference feature.
+runtime and builds its own starter. Use optional blueprints for development tooling.
 
 🇮🇹 [Versione italiana](README.it.md)
 
@@ -25,11 +24,13 @@ patterns and include a small notes reference feature.
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, ci-policy, dependencies, docs, eslint-disables, rule-ids, secrets) |
+| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, rule-ids, secrets, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
 | Blueprints | `blueprints/` | Opt-in tooling: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+
+Check the [recommended skills](docs/methodology/recommended-skills.en.md) when opening a project. Ask before installing any external skill.
 
 The default [TypeScript profile layout](standards/profiles/ts-fullstack/structure.md) contains directory READMEs and framework tooling. The [Notes reference](examples/notes/README.md) stays in this repository.
 
