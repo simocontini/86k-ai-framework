@@ -8,7 +8,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
-- `86k bootstrap` starts a product from the starter: it renames a project still named `86k-mvp-starter` after the product, installs the framework, applies the blueprints mapped to the design choice (none yet) and records product and design choices in `.framework/project.json` (DOC-12). The `bootstrap-mvp` skill asks the product and design questions and runs it. `86k status` warns while the file is missing.
+- `86k bootstrap` starts a product from the starter: it renames a project still named `86k-mvp-starter` after the product, installs the framework, applies the blueprints for the chosen design system and records product and design choices in `.framework/project.json` (DOC-12). The `bootstrap-mvp` skill asks the product and design questions and runs it. `86k status` warns while the file is missing.
+- Blueprint `web-vite-shadcn` (ADR-0009): `apps/web` with React, Vite, React Router, Tailwind v4 and shadcn/ui primitives vendored from `shadcn@4.24.1`, themed by the 86k design tokens through a Tailwind bridge. `86k bootstrap` installs it, writes the brand overrides from `design.accent` and records the blueprint's exact dependencies as approvals.
+- Standard UI with UI-1 (primitives only inside `shared/ui`, enforced by ESLint) and UI-2 (tokens only).
 - `86k-check project` validates `.framework/project.json`: schema, brand colour, locale and referenced design files. A missing file fails when `project.required` is true in `.framework/config.json`, as in the starter.
 - Root and installed `AGENTS.md` route new products to the `86k-mvp-starter` template and the `bootstrap-mvp` skill. The getting-started guides describe the flow in both languages.
 - Fresh consumer CI rehearses all eight AGENTS.md steps on a product-free install, including a failing assertion before implementation. The bilingual Replit checklist specifies the expected results.
@@ -23,6 +25,7 @@ Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [No
 - Added the `eslint-disables` gate and a production dependency audit in the distributed workflow.
 
 ### Changed
+- NAM-3 accepts destructured booleans that keep their contract's names, such as React props (`disabled`, `open`, `asChild`).
 - The Notes reference uses versioned paths, bounded cursor pagination and Problem Details. The distributed CI runs the API gate after the integration tests.
 - Init creates the TypeScript profile directories with one-line READMEs, plus generic TypeScript tooling. Status reports missing and unexpected layers.
 - Notes now lives in the repository-only example. The TypeScript blueprint name remains a compatibility alias, and layered ESLint boundaries use the documented paths.

@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { APPROVALS_FILE, blueprintDeclarations, missingApprovals } from "../installer/approvals.mjs";
+import { bootstrapProject } from "../installer/bootstrap.mjs";
+import { BRAND_FILE, buildBrandCss } from "../installer/brand.mjs";
+import { FRAMEWORK_ROOT } from "../installer/index.mjs";
+
+const WEB = path.join(FRAMEWORK_ROOT, "blueprints/web-vite-shadcn/files/apps/web");
+const NOW = new Date("2026-12-08T10:00:00.000Z");
+const read = (file) => fs.readFileSync(file, "utf8");
+
+/**
+ * Lists custom property names declared in a CSS block.
+ * @param {string} css stylesheet text
+ * @returns {string[]}
+ */
+function declaredTokens(css) {
+  return [...css.matchAll(/^\s+--([a-z0-9-]+):\s*([^;]+);/gm)].map((match) => [match[1], match[2]]);
+}
+
+describe("web-vite-shadcn blueprint", () => {
+  it("exposes every colour token through the Tailwind bridge", () => {
+    const light = read(path.join(WEB, "src/shared/ui/tokens.css")).split('[data-theme="dark"]')[0];
+    const theme = read(path.join(WEB, "src/shared/ui/theme.css"));
+    const colours = declaredTokens(light).filter(([, value]) => /^(?:#|rgba?\(|var\(--)/.test(value)).map(([name]) => name);
+    assert.ok(colours.length > 50, `${colours.length} colour tokens`);
+    for (const name of colours) assert.match(theme, new RegExp(`: var\\(--${name}\\);`), name);
+    assert.match(theme, /--color-brand: var\(--accent\);/);
+    assert.match(theme, /--color-accent: var\(--surface-sunken\);/);
+  });
+
+  it("vendors shadcn primitives with imports that resolve in the 86k layout", () => {
+    const dir = path.join(WEB, "src/shared/ui/primitives");
+    const files = fs.readdirSync(dir);
+    assert.ok(files.includes("button.tsx") && files.includes("dialog.tsx"));
+    for (const file of files) {
+      const source = read(path.join(dir, file));
+      assert.match(source, /^\/\/ Vendored from shadcn\/ui/, file);
+      assert.doesNotMatch(source, /from "(?:cn|@\/registry\/[^"]*)"/, file);
+    }
+  });
+
+  it("pins every dependency to an exact version", () => {
+    const declarations = blueprintDeclarations(FRAMEWORK_ROOT, "web-vite-shadcn");
+    assert.ok(declarations.some(({ name }) => name === "shadcn"));
+    for (const { name, spec } of declarations) assert.match(spec, /^\d+\.\d+\.\d+$/, name);
+  });
+});
+
+describe("brand overrides", () => {
+  it("leaves the default accent untouched and derives both themes from a custom one", () => {
+    assert.doesNotMatch(buildBrandCss("#2557d6"), /--accent:/);
+    const css = buildBrandCss("#0A7F5A");
+    assert.match(css, /:root, \[data-theme="light"\] \{\n {2}--accent: #0A7F5A;/);
+    assert.match(css, /\[data-theme="dark"\] \{\n {2}--accent: color-mix\(in oklab, #0A7F5A 60%, white\);/);
+    for (const token of ["accent-hover", "accent-text", "accent-soft", "accent-border", "focus-ring", "row-selected"]) {
+      assert.equal(css.match(new RegExp(`--${token}:`, "g"))?.length, 2, token);
+    }
+  });
+});
+
+describe("blueprint dependency approvals", () => {
+  it("adds only missing exact declarations", () => {
+    const declarations = [{ name: "react", section: "dependencies", spec: "19.3.1" }, { name: "vite", section: "devDependencies", spec: "8.4.2" }];
+    const approvals = { dependencies: [{ name: "react", section: "dependencies", spec: "19.3.1", reason: "x", approvedBy: "y", date: "2026-01-01" }] };
+    const added = missingApprovals(approvals, [{ blueprint: "web", declarations }], { version: "1.0.0", date: "2026-12-08" });
+    assert.deepEqual(added, [{
+      name: "vite", section: "devDependencies", spec: "8.4.2",
+      reason: "Installed by the 86k blueprint web", approvedBy: "86k framework v1.0.0 (blueprint web)", date: "2026-12-08",
+    }]);
+  });
+
+  it("installs the web app, approves its dependencies and applies the brand during bootstrap", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-web-"));
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "86k-mvp-starter" }));
+    bootstrapProject(dir, { name: "Demo console", summary: "Back office for demo operators.", accent: "#0A7F5A" }, { now: NOW });
+    for (const file of ["apps/web/index.html", "apps/web/components.json", "apps/web/src/app/main.tsx", "pnpm-workspace.yaml"]) {
+      assert.ok(fs.existsSync(path.join(dir, file)), file);
+    }
+    assert.match(read(path.join(dir, BRAND_FILE)), /--accent: #0A7F5A;/);
+    assert.match(read(path.join(dir, "apps/web/package.json")), /"name": "@demo-console\/web"/);
+    const approvals = JSON.parse(read(path.join(dir, APPROVALS_FILE))).dependencies;
+    assert.equal(approvals.length, blueprintDeclarations(FRAMEWORK_ROOT, "web-vite-shadcn").length);
+    assert.ok(approvals.every((entry) => entry.date === "2026-12-08" && entry.approvedBy.startsWith("86k framework v")));
+    const scripts = JSON.parse(read(path.join(dir, "package.json"))).scripts;
+    assert.equal(scripts.test, "pnpm -r --if-present run test");
+  });
+});

@@ -1,0 +1,126 @@
+/*
+ * Bridge between the 86k design tokens (tokens.css) and Tailwind/shadcn utilities.
+ * Generated from tokens.css by the web-vite-shadcn blueprint: every colour token is a utility
+ * with the same name (bg-surface-subtle, text-ink, border-border-input), except the brand family,
+ * exposed as brand-* because shadcn uses `accent` for hover surfaces. Never write literal colours.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --font-sans: "Geist Variable", Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme inline {
+  /* shadcn/ui roles mapped to 86k tokens. `accent` is the shadcn hover surface; the brand tint is `brand`. */
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--action-primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-sunken);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger-solid);
+  --color-input: var(--border-input);
+  --color-ring: var(--focus-ring);
+
+  /* 86k colour tokens */
+  --color-shell-bg: var(--shell-bg);
+  --color-shell-text: var(--shell-text);
+  --color-shell-text-strong: var(--shell-text-strong);
+  --color-shell-label: var(--shell-label);
+  --color-shell-hover: var(--shell-hover);
+  --color-shell-active-bg: var(--shell-active-bg);
+  --color-shell-divider: var(--shell-divider);
+  --color-shell-field-bg: var(--shell-field-bg);
+  --color-shell-field-border: var(--shell-field-border);
+  --color-shell-field-text: var(--shell-field-text);
+  --color-shell-accent: var(--shell-accent);
+  --color-panel-border: var(--panel-border);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-row-selected: var(--row-selected);
+  --color-overlay: var(--overlay);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+  --color-border-input: var(--border-input);
+  --color-ink: var(--ink);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-text-disabled: var(--text-disabled);
+  --color-link: var(--link);
+  --color-avatar-bg: var(--avatar-bg);
+  --color-avatar-text: var(--avatar-text);
+  --color-action-primary: var(--action-primary);
+  --color-action-primary-hover: var(--action-primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-focus-ring: var(--focus-ring);
+  --color-brand: var(--accent);
+  --color-brand-hover: var(--accent-hover);
+  --color-on-brand: var(--on-accent);
+  --color-brand-text: var(--accent-text);
+  --color-brand-soft: var(--accent-soft);
+  --color-brand-border: var(--accent-border);
+  --color-brand-bright: var(--accent-bright);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-success-dot: var(--success-dot);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-warning-dot: var(--warning-dot);
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+  --color-info-dot: var(--info-dot);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-text: var(--neutral-text);
+  --color-neutral-dot: var(--neutral-dot);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-on-danger: var(--on-danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-bulk-bg: var(--bulk-bg);
+  --color-bulk-text: var(--bulk-text);
+  --color-bulk-text-muted: var(--bulk-text-muted);
+  --color-bulk-border: var(--bulk-border);
+  --color-bulk-hover: var(--bulk-hover);
+  --color-danger-on-dark: var(--danger-on-dark);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-overlay: var(--shadow-overlay);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--surface);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

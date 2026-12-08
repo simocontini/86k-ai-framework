@@ -44,8 +44,6 @@ NODE
 # Install only the framework and inspect skill warnings before building the feature.
 pnpm install --no-lockfile --no-frozen-lockfile
 pnpm exec 86k init --blueprints ci-contract-db
-pnpm exec 86k bootstrap --name "Smoke console" --summary "Back office used by the framework smoke test." --locale en
-pnpm exec 86k check project
 pnpm exec 86k status
 if [[ -n "$(find apps packages -type f ! -name README.md -print -quit)" ]]; then
   printf '%s\n' "The installer created product files in the new workspace." >&2
@@ -156,3 +154,40 @@ pnpm exec 86k check tests --base "$base" --pr-body "$scratch/pull-request.md"
 git diff --check "$base"...HEAD
 git log --reverse --format='%s' "$base"..HEAD
 cat -- "$scratch/pull-request.md"
+
+printf '\n%s\n' "Starter rehearsal · Bootstrap a product from the starter template"
+mkdir -- "$scratch/starter"
+cd -- "$scratch/starter"
+git init --initial-branch=main
+git config user.name "86k CI"
+git config user.email "ci@86k.invalid"
+printf 'node_modules/\ncoverage/\ndist/\n.framework/routes.json\n' > .gitignore
+node --input-type=module - "$framework_root/package.json" <<'NODE'
+import fs from "node:fs";
+
+const { name, packageManager, devDependencies } = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const manifest = {
+  name: "86k-mvp-starter",
+  private: true,
+  packageManager,
+  devDependencies: { [name]: "file:../framework.tgz", eslint: devDependencies.eslint, typescript: devDependencies.typescript },
+};
+fs.writeFileSync("package.json", `${JSON.stringify(manifest, null, 2)}\n`);
+NODE
+pnpm install --no-lockfile --no-frozen-lockfile
+pnpm exec 86k init
+pnpm exec 86k-check dependencies --init
+git add -- .
+git commit --quiet -m "Create the starter"
+starter_base="$(git rev-parse HEAD)"
+pnpm exec 86k bootstrap --name "Smoke console" --summary "Back office used by the framework smoke test." --accent "#0A7F5A" --locale en
+pnpm exec 86k status
+pnpm install --lockfile-only --no-frozen-lockfile
+pnpm install --frozen-lockfile
+git add -- .
+git commit --quiet -m "chore: bootstrap Smoke console" -m "Docs-Impact: none - rehearsal of the bootstrap without product documentation"
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run build
+pnpm exec 86k check all --base "$starter_base"

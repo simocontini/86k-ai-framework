@@ -39,7 +39,7 @@ pnpm exec 86k bootstrap --name "<product name>" --summary "<one sentence>" \
 # logo provided:          --logo design/logo.svg
 ```
 
-The command installs the framework layout and the blueprints mapped to the design choice (this framework version maps none yet: the web app blueprint comes in a later release), then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
+The command installs the framework layout and the web app (`web-vite-shadcn`), applies the brand colour, approves the blueprint's dependencies, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
 
 ## 5. Record
 1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
@@ -47,7 +47,7 @@ The command installs the framework layout and the blueprints mapped to the desig
 3. Add a `CHANGELOG.md` entry.
 
 ## 6. Verify
-1. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main`. Run them after step 5 so they cover every file of the first PR.
+1. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main`. Run them after step 5 so they cover every file of the first PR. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
 2. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over

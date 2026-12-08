@@ -29,4 +29,6 @@ export const typedNamingRules = [
     leadingUnderscore: "allow",
   },
   { selector: ["variable", "parameter"], modifiers: ["destructured"], format: null },
+  // Unpacked component props and options keep the contract's names (`disabled`, `asChild`, `open`).
+  { selector: ["variable", "parameter"], modifiers: ["destructured"], types: ["boolean"], format: null },
 ];

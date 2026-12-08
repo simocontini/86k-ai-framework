@@ -16,7 +16,10 @@ agent reads `AGENTS.md`, finds no `.framework/project.json` and runs the
    and asks for the brand colour, the logo, whether the product has an AI
    assistant, and the interface language.
 
-It then runs the deterministic command and records the answers (DOC-12):
+It then runs the deterministic command. The command renames the project, installs
+the `web-vite-shadcn` web app (React, Vite, Tailwind v4, shadcn/ui primitives on
+the 86k tokens), applies the brand colour, pre-approves the blueprint's exact
+dependencies and records the answers (DOC-12):
 
 ```sh
 pnpm exec 86k bootstrap --name "Acme console" --summary "Back office for Acme operators" \
@@ -185,6 +188,7 @@ pnpm exec 86k add iac-adr                                 # on an installed proj
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 via Compose, and the PostgreSQL client), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml` validates OpenAPI response examples, checks generated code, applies migrations, and requires zero pending files on the second run | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (decision checklist), `infra/README.md` | INF-2..INF-9 |
+| `web-vite-shadcn` | `apps/web`: React, Vite, React Router, Tailwind v4, shadcn/ui primitives in `shared/ui/primitives`, 86k tokens and brand overrides, Vitest with LCOV at the root. Applied by `86k bootstrap`. | UI-1, UI-2, ARC-5, TST-1 |
 
 Blueprint files belong to the project. Apply them with `init` or `add`. On
 `add`, `--force` applies only to the requested blueprints. Existing files are

@@ -1,0 +1,8 @@
+/* Global styles: Tailwind, fonts, 86k tokens, brand overrides and the shadcn bridge. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "../shared/ui/tokens.css";
+@import "../shared/ui/brand.css";
+@import "../shared/ui/theme.css";

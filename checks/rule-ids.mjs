@@ -11,7 +11,7 @@ import { createResult } from "./result.mjs";
 
 const CORE_DIRECTORY = path.resolve(import.meta.dirname, "../standards/core");
 // Match the reserved prefixes listed in standards/README.md, even if a rule is removed.
-const RULE_FAMILIES = "API|ARC|CMT|CPX|DB|DEP|DOC|ERR|GIT|INF|NAM|SEC|TST";
+const RULE_FAMILIES = "API|ARC|CMT|CPX|DB|DEP|DOC|ERR|GIT|INF|NAM|SEC|TST|UI";
 const RULE_NUMBER = String.raw`[A-Z]?\d+`;
 const RULE_ID = `(?:${RULE_FAMILIES})-${RULE_NUMBER}`;
 
