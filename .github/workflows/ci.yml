@@ -73,7 +73,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends postgresql-client
       - name: Install pinned OpenAPI comparison tool
         run: bash templates/framework/tooling/install-oasdiff.sh
-      - name: Exercise the packaged framework and repository example
+      - name: Rehearse the eight steps from AGENTS.md in an empty repository
         env:
           DATABASE_URL: postgres://app:app@127.0.0.1:5432/app
         run: bash .github/scripts/smoke-fresh-consumer.sh --verify-database

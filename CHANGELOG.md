@@ -8,6 +8,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
+- Fresh consumer CI rehearses all eight AGENTS.md steps on a product-free install, including a failing assertion before implementation. The bilingual Replit checklist specifies the expected results.
 - Bilingual guides document approved installation paths for GitHub Spec Kit, Superpowers and optional BMad Method. Status warns about absent project markers without installing external skills.
 - `86k check tests` requires changed tests related to production changes and a configurable per-file LCOV threshold. The distributed workflow runs the test gate, and an exceptional waiver is read from the pull request body.
 - `86k codegen` generates OpenAPI types, JSON validators and a validated fetch client. `86k check api` checks the contract and examples, generated output, runtime route parity and version compatibility.

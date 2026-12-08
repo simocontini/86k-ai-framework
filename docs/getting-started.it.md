@@ -187,6 +187,8 @@ In un caso eccezionale inserisci la riga visibile `Tests-Waiver: <motivazione sp
 
 Alla prima apertura del progetto, leggi la [guida alle skill consigliate](methodology/recommended-skills.it.md). `86k status` emette un avviso quando non rileva un set di skill nei file del progetto. Controlla i plugin dello strumento e chiedi conferma prima di installare. La procedura di sviluppo segue le regole 86k.
 
+La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo e i risultati attesi.
+
 ## Riferimento dei controlli
 | Comando | Blocca quando |
 |---|---|
