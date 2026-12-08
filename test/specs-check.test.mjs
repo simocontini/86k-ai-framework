@@ -58,7 +58,7 @@ describe("specs check", () => {
     const vague = createRepo();
     vague.write({ "docs/features/invites.md": "# Invites\n\nTo do.\n", ...CODE });
     vague.commit("feat: invites");
-    assert.equal(checkSpecs({ cwd: vague.dir, base: vague.base, config }).errors.length, 2);
+    assert.deepEqual(checkSpecs({ cwd: vague.dir, base: vague.base, config }).errors, ["docs/features/invites.md has no list item under an \"Acceptance criteria\" heading (TST-2)."]);
   });
 
   it("skips the template and accepts a waiver with a reason for feature code", () => {
