@@ -53,7 +53,15 @@ pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
 pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec 86k status
 ```
-Leggere il `CHANGELOG.md` del framework, rivedere il diff, committare.
+Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
+fornisce le nuove versioni del preset ESLint e dei controlli. `86k sync` aggiorna
+regole, skill e adattatori gestiti. Rivedi il diff e salvalo in un commit.
+
+Per una correzione di sicurezza in un blueprint già copiato, installa la nuova
+versione in un progetto temporaneo con lo stesso blueprint. Confronta i file
+interessati, applica la correzione nel tuo progetto insieme al test di regressione
+ed esegui i controlli pertinenti. Conserva le personalizzazioni dell'applicazione
+e lascia intatte le migrazioni già applicate (DB-1).
 
 ## 6. Proteggere main
 Protezione del branch `main`: controllo `CI / verify` obbligatorio, una review approvata, review dei CODEOWNERS.
@@ -72,8 +80,19 @@ pnpm exec 86k add iac-adr                                 # su un progetto già 
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
 | `ts-fullstack-skeleton` | Workspace TypeScript con CRUD delle note, isolamento tramite `tenantId` e una regola per il titolo condivisa in `packages/notes-domain`. Include test unitari. | ARC, API, DB, TST |
 
-I file dei blueprint sono **del progetto**: creati una volta, mai sovrascritti senza `--force`, non controllati da `86k sync`.
-I file esistenti (per esempio il tuo `package.json`) restano invariati. Lo strumento IaC e il provider si scelgono nell'ADR, non sono imposti.
+I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
+Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante
+l'installazione normale i file esistenti vengono conservati. Scegli lo
+strumento IaC e il provider nell'ADR.
+
+Per rimuovere l'esempio Note, usa i percorsi indicati in `removable.notes` nel
+manifest di `ts-fullstack-skeleton`. Rimuovi i file dell'esempio o sostituiscili
+con una tua funzionalità e aggiorna i link nel README del progetto. Se cancelli
+anche `packages/notes-domain`, rimuovi i
+riferimenti nei manifest di API e web e aggiorna il lockfile. Conserva le
+migrazioni già applicate (DB-1). In un checkout privo di file di migrazione non
+ci sono operazioni da applicare. `86k status` accetta l'assenza dei file rimovibili
+e `86k sync` lascia intatti i file dei blueprint.
 
 ## Riferimento dei controlli
 | Comando | Blocca quando |

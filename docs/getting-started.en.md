@@ -52,7 +52,15 @@ pnpm add -D "@86k/ai-framework@github:simocontini/86k-ai-framework#vX.Y.Z"
 pnpm exec 86k sync        # rewrites managed files; owned files untouched
 pnpm exec 86k status
 ```
-Read `CHANGELOG.md` of the framework, review the diff, commit.
+Read the framework `CHANGELOG.md` before updating. The installed package supplies
+the new ESLint preset and checks. `86k sync` refreshes the managed rules, skills
+and tool adapters. Review and commit the diff.
+
+For a security fix in an already copied blueprint, install the new version into
+a temporary project with the same blueprint. Compare the affected files, port
+the fix into your project with its regression test, and run the relevant checks.
+Preserve existing application customizations and keep applied database migrations
+immutable (DB-1).
 
 ## 6. Protect main
 Branch protection on `main`: require the `CI / verify` check, one approving review, CODEOWNERS review.
@@ -71,8 +79,18 @@ pnpm exec 86k add iac-adr                                 # on an installed proj
 | `iac-adr` | `docs/adr/0001-production-platform.md` (decision checklist), `infra/README.md` | INF-2..INF-9 |
 | `ts-fullstack-skeleton` | TypeScript workspace showing notes CRUD, tenant scoping via `tenantId`, and one shared title rule in `packages/notes-domain`. Includes unit tests. | ARC, API, DB, TST |
 
-Blueprint files are **owned**: created once, never overwritten without `--force`, not checked by `86k sync`.
-Existing files (e.g. your `package.json`) are kept. The IaC tool and the provider are chosen in the ADR, not imposed.
+Blueprint files belong to the project. Apply them with `init` or `add`. On
+`add`, `--force` applies only to the requested blueprints. Existing files are
+kept during normal installation. Choose an IaC tool and provider in the ADR.
+
+To remove the Notes example, use the paths under `removable.notes` in the
+`ts-fullstack-skeleton` manifest. Remove the sample files or replace them with
+your own feature and update the links in the project README. If you also delete
+`packages/notes-domain`, remove its references
+from the API and web manifests and update the lockfile. Keep any already applied
+migration (DB-1). A checkout with no migration files has nothing to apply.
+`86k status` accepts missing files marked as removable and `86k sync` leaves
+blueprint files alone.
 
 ## Gates reference
 | Command | Blocks when |

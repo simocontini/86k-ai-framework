@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -58,6 +58,86 @@ describe("blueprints", () => {
     assert.deepEqual(readLock(dir).blueprints, ["iac-adr"]);
     assert.deepEqual(readLock(dir).tools, ["claude"]);
     assert.match(execFileSync("node", [BIN, "blueprints"], { encoding: "utf8" }), /ts-fullstack-skeleton/);
+  });
+
+  it("keeps a removed notes example out of status and sync while refreshing managed rules", () => {
+    const dir = createProject();
+    const rules = ".framework/standards/core/01-architecture.md";
+    const removed = [
+      "apps/api/src/domain/access.ts",
+      "apps/api/src/domain/errors.ts",
+      "apps/api/src/domain/note.ts",
+      "apps/api/src/integration/notes-routes.test.ts",
+      "apps/api/src/lib/http.ts",
+      "apps/api/src/repositories/note-repository.ts",
+      "apps/api/src/routes/notes.ts",
+      "apps/api/src/services/note-service.test.ts",
+      "apps/api/src/services/note-service.ts",
+      "apps/web/src/features/notes/NotesPage.tsx",
+      "apps/web/src/features/notes/components/NoteList.tsx",
+      "apps/web/src/features/notes/domain/note-view.test.ts",
+      "apps/web/src/features/notes/domain/note-view.ts",
+      "apps/web/src/features/notes/hooks/useNotes.ts",
+      "apps/web/src/shared/api/client.ts",
+      "packages/api-spec/openapi.yaml",
+      "packages/notes-domain/package.json",
+      "packages/notes-domain/src/domain/note-title.test.ts",
+      "packages/notes-domain/src/domain/note-title.ts",
+      "packages/db/migrations/0001_create_notes.sql",
+      "docs/features/notes.md",
+      "docs/features/notes.it.md",
+    ];
+    execFileSync(process.execPath, [BIN, "init", "--blueprints", "ts-fullstack-skeleton"], { cwd: dir });
+    for (const file of removed) fs.unlinkSync(path.join(dir, file));
+    const status = execFileSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
+    assert.match(status, /In sync/);
+
+    fs.writeFileSync(path.join(dir, "README.md"), "# My product\n");
+    const originalRules = fs.readFileSync(path.join(dir, rules), "utf8");
+    fs.appendFileSync(path.join(dir, rules), "\nStale wording.\n");
+    execFileSync(process.execPath, [BIN, "sync"], { cwd: dir });
+
+    assert.ok(removed.every((file) => !exists(dir, file)));
+    assert.equal(fs.readFileSync(path.join(dir, "README.md"), "utf8"), "# My product\n");
+    assert.equal(fs.readFileSync(path.join(dir, rules), "utf8"), originalRules);
+    assert.deepEqual(readLock(dir).blueprints, ["ts-fullstack-skeleton"]);
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("leaves previously installed blueprint files alone when adding another blueprint", () => {
+    const dir = createProject();
+    const notes = "apps/api/src/routes/notes.ts";
+    execFileSync(process.execPath, [BIN, "init", "--blueprints", "ts-fullstack-skeleton"], { cwd: dir });
+    fs.unlinkSync(path.join(dir, notes));
+    fs.writeFileSync(path.join(dir, "README.md"), "# My product\n");
+    execFileSync(process.execPath, [BIN, "add", "iac-adr", "--force"], { cwd: dir });
+    assert.ok(exists(dir, "docs/adr/0001-production-platform.md"));
+    assert.ok(!exists(dir, notes));
+    assert.equal(fs.readFileSync(path.join(dir, "README.md"), "utf8"), "# My product\n");
+  });
+
+  it("preserves removal when refreshing an installation through the public installer", () => {
+    const dir = createProject();
+    const noteRoute = "apps/api/src/routes/notes.ts";
+    install(dir, { blueprints: ["ts-fullstack-skeleton"] });
+    fs.unlinkSync(path.join(dir, noteRoute));
+    install(dir, readLock(dir));
+    assert.ok(!exists(dir, noteRoute));
+    assert.deepEqual(verify(dir), []);
+  });
+
+  it("has no pending migrations after the last sample migration disappears from a checkout", () => {
+    const dir = createProject();
+    install(dir, { blueprints: ["ts-fullstack-skeleton", "ci-contract-db"] });
+    fs.unlinkSync(path.join(dir, "packages/db/migrations/0001_create_notes.sql"));
+    fs.rmdirSync(path.join(dir, "packages/db/migrations"));
+    const result = spawnSync(process.execPath, ["packages/db/src/migrate.ts"], {
+      cwd: dir,
+      env: { ...process.env, DATABASE_URL: "postgresql://127.0.0.1:1/unused" },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /No pending migrations/);
   });
 
   it("ships CI workflows that pass the ci-policy gate with the template pins", () => {

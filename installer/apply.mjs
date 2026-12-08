@@ -50,12 +50,13 @@ export function desiredContent(entry, current, force) {
 /**
  * Applies the plan to the project and writes the lock file.
  * @param {object[]} plan entries from buildPlan
- * @param {{ projectRoot: string, force?: boolean, dryRun?: boolean, lock: Record<string, unknown> }} options
+ * @param {{ projectRoot: string, force?: boolean, dryRun?: boolean, lock: Record<string, unknown>, shouldApply?: (entry: object) => boolean }} options
  * @returns {{ path: string, action: string }[]} what was done
  */
-export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lock }) {
+export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lock, shouldApply = () => true }) {
   const log = [];
   for (const entry of plan) {
+    if (!shouldApply(entry)) continue;
     const file = path.join(projectRoot, entry.path);
     const current = readText(file);
     const next = desiredContent(entry, current, force);
@@ -80,6 +81,7 @@ export function verifyPlan(plan, { projectRoot, lockedPaths }) {
   for (const entry of plan) {
     const current = readText(path.join(projectRoot, entry.path));
     if (entry.kind === "managed") expected.add(entry.path);
+    if (current === null && entry.removable) continue;
     if (current === null) errors.push(`Missing ${entry.path}`);
     else if (entry.kind === "managed" && current !== entry.content) errors.push(`${entry.path} differs from the framework version (edited locally or framework upgraded)`);
     else if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) errors.push(`${entry.path} lacks the framework settings`);

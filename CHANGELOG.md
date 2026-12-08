@@ -11,6 +11,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ### Changed
 - The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
+- Blueprint manifests can mark reference files as removable. `86k sync` refreshes managed files without recreating example files. `86k add` applies project files only for the selected blueprints. The migration example exits successfully when the checkout has no migration files.
 
 ## [0.3.0] - 2026-12-07
 
