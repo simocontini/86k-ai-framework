@@ -65,7 +65,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
 - **Next** — ESLint 10 and a changelog-driven `86k sync` report.
 
-For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md).
+For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).
 
 ## Development
 ```

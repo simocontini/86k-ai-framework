@@ -68,7 +68,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
 - **Prossimi passi** — ESLint 10 e report di `86k sync` guidato dal changelog.
 
-Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md).
+Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 
 ## Sviluppo
 ```
