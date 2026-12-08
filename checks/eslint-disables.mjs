@@ -23,7 +23,7 @@ function hasExplanation(explanation) {
 /**
  * Checks the contents of a parser comment for an ESLint disable directive.
  * @param {string} value comment body
- * @param {Set<string>} protectedRules all rule IDs configured by the 86k preset
+ * @param {Set<string>} protectedRules all rule IDs configured by the Keel preset
  * @returns {string | undefined}
  */
 function directiveError(value, protectedRules) {

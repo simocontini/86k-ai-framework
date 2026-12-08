@@ -11,7 +11,7 @@ import { createRepo } from "./helpers.mjs";
 const FILE = "apps/api/src/services/save-note.ts";
 const TEST = "apps/api/src/services/save-note.test.ts";
 const SOURCE = "export const title = 'note';\n";
-const CLI = fileURLToPath(new URL("../bin/86k.mjs", import.meta.url));
+const CLI = fileURLToPath(new URL("../bin/keel.mjs", import.meta.url));
 
 /** Creates line data for the source with the given executed and unexecuted lines. */
 function coverageFor(file, hits) {
@@ -81,7 +81,7 @@ describe("changed tests gate", () => {
     assert.deepEqual(run(repo, {}, "body.md").errors, []);
   });
 
-  it("reads a reason from the GitHub pull request payload through the 86k CLI", () => {
+  it("reads a reason from the GitHub pull request payload through the Keel CLI", () => {
     const repo = createRepo();
     repo.write({ [FILE]: SOURCE, "event.json": JSON.stringify({ pull_request: { body: "Tests-Waiver: Existing test evidence is linked in the PR." } }) });
     repo.commit("Relocate a tested service");

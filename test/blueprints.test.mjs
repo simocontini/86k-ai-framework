@@ -9,16 +9,16 @@ import { DEFAULT_CONFIG } from "../checks/index.mjs";
 import { checkWorkflow, parseWorkflow } from "../checks/ci-policy.mjs";
 import { BLUEPRINTS, FRAMEWORK_ROOT, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 import { createConfig } from "../eslint/index.mjs";
-import { decideBash } from "../plugins/86k-guard/scripts/policy.mjs";
+import { decideBash } from "../plugins/keel-guard/scripts/policy.mjs";
 
-const BIN = path.join(FRAMEWORK_ROOT, "bin/86k.mjs");
+const BIN = path.join(FRAMEWORK_ROOT, "bin/keel.mjs");
 
 /**
  * Creates an empty project directory with a package.json.
  * @returns {string}
  */
 function createProject() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-bp-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-bp-"));
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-app" }));
   return dir;
 }
@@ -27,7 +27,7 @@ const exists = (dir, file) => fs.existsSync(path.join(dir, file));
 
 describe("blueprints", () => {
   it("lists every blueprint with a description", () => {
-    assert.deepEqual(BLUEPRINTS, ["86k-admin-ui", "ci-contract-db", "devcontainer", "iac-adr", "ts-fullstack-skeleton", "web-vite-shadcn"]);
+    assert.deepEqual(BLUEPRINTS, ["ci-contract-db", "devcontainer", "iac-adr", "keel-admin-ui", "ts-fullstack-skeleton", "web-vite-shadcn"]);
     for (const { description } of listBlueprints()) assert.ok(description.length > 20);
   });
 
@@ -107,7 +107,7 @@ describe("blueprints", () => {
       packageManager: "pnpm@10.27.0",
       scripts: { lint: "eslint apps", preview: "node preview.mjs" },
       engines: { pnpm: ">=10" },
-      devDependencies: { "@86k/ai-framework": "file:./framework.tgz", typescript: "~5.9.3" },
+      devDependencies: { "@keel/ai-framework": "file:./framework.tgz", typescript: "~5.9.3" },
     };
     fs.writeFileSync(root, JSON.stringify(existing));
     const args = [BIN, "init", "--blueprints", "ts-fullstack-skeleton", "--force"];
@@ -119,7 +119,7 @@ describe("blueprints", () => {
     const result = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /package\.json.*packageManager/);
-    assert.match(result.stderr, /package\.json.*devDependencies\.@86k\/ai-framework/);
+    assert.match(result.stderr, /package\.json.*devDependencies\.@keel\/ai-framework/);
     const merged = JSON.parse(fs.readFileSync(root, "utf8"));
     assert.equal(merged.name, existing.name);
     assert.equal(merged.packageManager, existing.packageManager);
@@ -128,7 +128,7 @@ describe("blueprints", () => {
     assert.equal(merged.scripts.preview, existing.scripts.preview);
     assert.match(merged.scripts.typecheck, /tsc/);
     assert.deepEqual(merged.engines, { pnpm: ">=10", node: ">=22.18" });
-    assert.equal(merged.devDependencies["@86k/ai-framework"], "file:./framework.tgz");
+    assert.equal(merged.devDependencies["@keel/ai-framework"], "file:./framework.tgz");
     assert.match(merged.devDependencies.eslint, /9\./);
     assert.ok(!exists(dir, "apps/api/package.json"));
   });

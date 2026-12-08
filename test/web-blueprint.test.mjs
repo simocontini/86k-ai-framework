@@ -32,7 +32,7 @@ describe("web-vite-shadcn blueprint", () => {
     assert.match(theme, /--color-accent: var\(--surface-sunken\);/);
   });
 
-  it("vendors shadcn primitives with imports that resolve in the 86k layout", () => {
+  it("vendors shadcn primitives with imports that resolve in the Keel layout", () => {
     const dir = path.join(WEB, "src/shared/ui/primitives");
     const files = fs.readdirSync(dir);
     assert.ok(files.includes("button.tsx") && files.includes("dialog.tsx"));
@@ -69,13 +69,13 @@ describe("blueprint dependency approvals", () => {
     const added = missingApprovals(approvals, [{ blueprint: "web", declarations }], { version: "1.0.0", date: "2026-12-08" });
     assert.deepEqual(added, [{
       name: "vite", section: "devDependencies", spec: "8.4.2",
-      reason: "Installed by the 86k blueprint web", approvedBy: "86k framework v1.0.0 (blueprint web)", date: "2026-12-08",
+      reason: "Installed by the Keel blueprint web", approvedBy: "Keel framework v1.0.0 (blueprint web)", date: "2026-12-08",
     }]);
   });
 
   it("installs the web app, approves its dependencies and applies the brand during bootstrap", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-web-"));
-    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "86k-mvp-starter" }));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-web-"));
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "keel-starter" }));
     bootstrapProject(dir, { name: "Demo console", summary: "Back office for demo operators.", accent: "#0A7F5A" }, { now: NOW });
     for (const file of ["apps/web/index.html", "apps/web/components.json", "apps/web/src/app/main.tsx", "pnpm-workspace.yaml"]) {
       assert.ok(fs.existsSync(path.join(dir, file)), file);
@@ -84,15 +84,15 @@ describe("blueprint dependency approvals", () => {
     assert.match(read(path.join(dir, "apps/web/package.json")), /"name": "@demo-console\/web"/);
     const approvals = JSON.parse(read(path.join(dir, APPROVALS_FILE))).dependencies;
     assert.equal(approvals.length, blueprintDeclarations(FRAMEWORK_ROOT, "web-vite-shadcn").length);
-    assert.ok(approvals.every((entry) => entry.date === "2026-12-08" && entry.approvedBy.startsWith("86k framework v")));
+    assert.ok(approvals.every((entry) => entry.date === "2026-12-08" && entry.approvedBy.startsWith("Keel framework v")));
     const scripts = JSON.parse(read(path.join(dir, "package.json"))).scripts;
     assert.equal(scripts.test, "pnpm -r --if-present run test");
   });
 });
 
-describe("86k-admin-ui blueprint", () => {
-  const UI = path.join(FRAMEWORK_ROOT, "blueprints/86k-admin-ui/files/apps/web/src/shared/ui");
-  const DOCS = path.join(FRAMEWORK_ROOT, "blueprints/86k-admin-ui/files/docs/design-system");
+describe("keel-admin-ui blueprint", () => {
+  const UI = path.join(FRAMEWORK_ROOT, "blueprints/keel-admin-ui/files/apps/web/src/shared/ui");
+  const DOCS = path.join(FRAMEWORK_ROOT, "blueprints/keel-admin-ui/files/docs/design-system");
 
   it("implements every component documented by the design system", () => {
     const documented = fs.readdirSync(path.join(DOCS, "components")).filter((name) => fs.statSync(path.join(DOCS, "components", name)).isDirectory());
@@ -113,19 +113,19 @@ describe("86k-admin-ui blueprint", () => {
   });
 
   it("adds no dependency beyond the web app", () => {
-    assert.deepEqual(blueprintDeclarations(FRAMEWORK_ROOT, "86k-admin-ui"), []);
+    assert.deepEqual(blueprintDeclarations(FRAMEWORK_ROOT, "keel-admin-ui"), []);
   });
 
   it("is installed with the web app for the default design system and sets the page language", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-admin-"));
-    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "86k-mvp-starter" }));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-admin-"));
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "keel-starter" }));
     const { log } = bootstrapProject(dir, { name: "Demo console", summary: "Back office for demo operators.", locale: "en" }, { now: NOW });
     for (const file of ["apps/web/src/shared/ui/DataTable.tsx", "apps/web/src/shared/ui/admin-ui.css", "docs/design-system/README.md"]) {
       assert.ok(fs.existsSync(path.join(dir, file)), file);
     }
     assert.match(read(path.join(dir, INDEX_FILE)), /<html lang="en"/);
     assert.ok(log.some((entry) => entry.path === INDEX_FILE));
-    const custom = fs.mkdtempSync(path.join(os.tmpdir(), "86k-custom-"));
+    const custom = fs.mkdtempSync(path.join(os.tmpdir(), "keel-custom-"));
     fs.mkdirSync(path.join(custom, "design"));
     bootstrapProject(custom, { name: "Demo console", summary: "Back office for demo operators.", design: "custom", source: "design/" }, { now: NOW });
     assert.ok(fs.existsSync(path.join(custom, "apps/web/src/shared/ui/theme.css")));

@@ -3,7 +3,7 @@ set -euo pipefail
 
 : "${RUNNER_TEMP:?Run this helper in GitHub Actions on a Linux x64 runner}"
 : "${GITHUB_PATH:?GitHub Actions must provide GITHUB_PATH}"
-target="$(mktemp -d "$RUNNER_TEMP/86k-oasdiff.XXXXXXXX")"
+target="$(mktemp -d "$RUNNER_TEMP/keel-oasdiff.XXXXXXXX")"
 asset="oasdiff_1.42.0_linux_amd64.tar.gz"
 sha256="38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462"
 

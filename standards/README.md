@@ -10,7 +10,7 @@ link with a ticket key in its URL).
 a reason written in the PR. MAY is optional.
 
 **Enforcement column.** Every MUST names how it is enforced:
-`eslint` (preset `@86k/ai-framework/eslint`), `86k-check <name>`, `ci-policy`,
+`eslint` (preset `@keel/ai-framework/eslint`), `keel-check <name>`, `ci-policy`,
 `typecheck`, `tests`, or `review` (human review, checked through the PR template).
 A MUST enforced only by `review` is a candidate for automation: open an issue.
 

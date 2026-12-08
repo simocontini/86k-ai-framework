@@ -1,4 +1,4 @@
-/* 86k Admin UI — generated from tokens.json */
+/* Keel Admin UI — generated from tokens.json */
 :root, [data-theme="light"] {
   --shell-bg: #eeeff1; /* Fondo di topbar e sidebar: un unico piano su cui poggia il pannello contenuti. */
   --shell-text: #3b3f46; /* Voci di menu e icone della shell, su shell-bg e shell-hover. */

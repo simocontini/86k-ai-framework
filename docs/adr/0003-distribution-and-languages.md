@@ -7,8 +7,8 @@ Projects must consume the same framework version and upgrade deliberately. The t
 code and AI tooling work best in English.
 
 ## Decision
-1. The repository is one npm package, `@86k/ai-framework`, consumed from git with a tag:
-   `"@86k/ai-framework": "github:simocontini/86k-ai-framework#v0.1.0"`. Publishing to a registry can come later without changing imports.
+1. The repository is one npm package, `@keel/ai-framework`, consumed from git with a tag:
+   `"@keel/ai-framework": "github:simocontini/Keel#v0.1.0"`. Publishing to a registry can come later without changing imports.
 2. Semantic versioning: rule IDs, config keys and CLI flags are the public API; removing or tightening a gate is a major or minor change announced in `CHANGELOG.md`.
 3. Language: code, identifiers, rules (`standards/`), skills and ADRs in English. User guides and methodology in English and Italian (`*.en.md`, `*.it.md`), updated together.
 4. Core rules are stack-agnostic; stack choices live in profiles (first profile: `ts-fullstack`).

@@ -11,7 +11,7 @@ can enforce a measurable limit such as cognitive complexity ≤ 15.
 2. **Every MUST maps to a blocking gate (lint, check, CI policy, test) or, when not automatable, to an explicit review item.**
 
 ## Decision
-Option 2. All preset rules are `error`. `86k-check` exits non-zero on any finding.
+Option 2. All preset rules are `error`. `keel-check` exits non-zero on any finding.
 Exceptions are configured per path in versioned config with an ADR, never with inline disables
 (`reportUnusedDisableDirectives: error`, SEC-A3 for agents).
 

@@ -1,7 +1,7 @@
 /**
  * Check `secrets` (standard SEC-3): no credentials or key files in the repository.
  * Scans lines added since the base ref, or every tracked file with `--all`.
- * A line may be waived with `86k-allow-secret: <reason>` when it is a known fake.
+ * A line may be waived with `keel-allow-secret: <reason>` when it is a known fake.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +24,7 @@ export const SECRET_PATTERNS = [
 
 const FORBIDDEN_FILES = ["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx", "**/id_rsa*", "**/id_ed25519*"];
 const ALLOWED_FILES = ["**/.env.example", "**/.env.sample", "**/.env.template"];
-const WAIVER = /86k-allow-secret:\s*\S{3,}/;
+const WAIVER = /keel-allow-secret:\s*\S{3,}/;
 const MAX_FILE_BYTES = 1024 * 1024;
 
 /**
@@ -94,7 +94,7 @@ export function checkSecrets({ cwd, base, config, all = false }) {
   for (const { file, line, text } of lines) {
     if (matchesAny(file, config.secrets.ignoreGlobs)) continue;
     const ids = findSecrets(text);
-    if (ids.length > 0) result.errors.push(`Possible secret (${ids.join(", ")}) at ${file}:${line}. Remove it and rotate it; if it is a known fake add '86k-allow-secret: <reason>' on the line.`);
+    if (ids.length > 0) result.errors.push(`Possible secret (${ids.join(", ")}) at ${file}:${line}. Remove it and rotate it; if it is a known fake add 'keel-allow-secret: <reason>' on the line.`);
   }
   result.notes.push(`${lines.length} line(s) scanned${all ? " in all tracked files" : " added since base"}.`);
   return result;

@@ -131,7 +131,7 @@ function listTrackedPaths(cwd) {
 
 /** Reports each distinct unknown ID found at the given location. */
 function checkCitations(text, location, declared, errors) {
-  for (const id of findUnknownRuleIds(text, declared)) errors.push(`${location}: unknown 86k rule ID ${id}.`);
+  for (const id of findUnknownRuleIds(text, declared)) errors.push(`${location}: unknown Keel rule ID ${id}.`);
 }
 
 /** Checks a tracked path and scans its working-tree contents when it is a regular text file. */

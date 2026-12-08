@@ -1,12 +1,12 @@
 {
-  "name": "86k",
+  "name": "keel",
   "owner": { "name": "simocontini" },
-  "description": "Plugins of the 86k AI framework.",
+  "description": "Plugins of the Keel AI framework.",
   "plugins": [
     {
-      "name": "86k-guard",
-      "source": "./plugins/86k-guard",
-      "description": "Hooks that enforce 86k framework rules while Claude Code works: lint every edited file, block rule bypasses, ask before new dependencies.",
+      "name": "keel-guard",
+      "source": "./plugins/keel-guard",
+      "description": "Hooks that enforce Keel framework rules while Claude Code works: lint every edited file, block rule bypasses, ask before new dependencies.",
       "version": "0.4.0"
     }
   ]

@@ -3,7 +3,7 @@ set -euo pipefail
 
 framework_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 temp_root="$(cd -- "${RUNNER_TEMP:-${TMPDIR:-/tmp}}" && pwd -P)"
-scratch="$(mktemp -d "$temp_root/86k-consumer.XXXXXXXX")"
+scratch="$(mktemp -d "$temp_root/keel-consumer.XXXXXXXX")"
 [[ "$(cd -- "$scratch" && pwd -P)" == "$scratch" ]]
 trap 'cd -- "$temp_root" && rm -rf -- "$scratch"' EXIT
 
@@ -17,8 +17,8 @@ fi
 mkdir -- "$scratch/consumer"
 cd -- "$scratch/consumer"
 git init --initial-branch=main
-git config user.name "86k CI"
-git config user.email "ci@86k.invalid"
+git config user.name "Keel CI"
+git config user.email "ci@keel.invalid"
 git commit --allow-empty -m "Create consumer baseline"
 printf 'node_modules/\ncoverage/\n.framework/routes.json\n' > .gitignore
 
@@ -27,7 +27,7 @@ import fs from "node:fs";
 
 const { name, packageManager, devDependencies } = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const manifest = {
-  name: "86k-smoke-consumer",
+  name: "keel-smoke-consumer",
   private: true,
   type: "module",
   packageManager,
@@ -43,8 +43,8 @@ NODE
 
 # Install only the framework and inspect skill warnings before building the feature.
 pnpm install --no-lockfile --no-frozen-lockfile
-pnpm exec 86k init --blueprints ci-contract-db
-pnpm exec 86k status
+pnpm exec keel init --blueprints ci-contract-db
+pnpm exec keel status
 if [[ -n "$(find apps packages -type f ! -name README.md -print -quit)" ]]; then
   printf '%s\n' "The installer created product files in the new workspace." >&2
   exit 1
@@ -66,7 +66,7 @@ mv -- "$scratch/consumer/node_modules" "$scratch/bootstrap-node-modules"
 pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile
 git add -- .
-pnpm exec 86k-check dependencies --init
+pnpm exec keel-check dependencies --init
 commit_step "Install the framework and test tooling"
 base="$(git rev-parse HEAD)"
 git switch --create feat/notes
@@ -83,8 +83,8 @@ test ! -e apps/api/src/routes/notes.ts
 commit_step "docs(api): define Notes operations"
 
 printf '\n%s\n' "Step 3 · Generate types, validators and the client"
-pnpm exec 86k codegen
-pnpm exec 86k codegen --check
+pnpm exec keel codegen
+pnpm exec keel codegen --check
 commit_step "build(contracts): generate Notes API artifacts"
 
 printf '\n%s\n' "Step 4 · Write tests and observe the expected failure"
@@ -109,7 +109,7 @@ pnpm run typecheck
 pnpm run lint
 pnpm run test
 pnpm audit --prod --audit-level high
-pnpm exec 86k codegen --check
+pnpm exec keel codegen --check
 if [[ "${1:-}" == "--verify-database" ]]; then
   : "${DATABASE_URL:?The database smoke test requires DATABASE_URL}"
   pnpm run db:migrate
@@ -123,7 +123,7 @@ if [[ "${1:-}" == "--verify-database" ]]; then
   grep -F 'Applied migration is missing: 0001_create_notes.sql.' "$scratch/removed-migration.log"
   mv -- "$scratch/applied-notes-migration.sql" "$migration"
 fi
-pnpm exec 86k check all --base "$base"
+pnpm exec keel check all --base "$base"
 
 printf '\n%s\n' "Step 7 · Publish feature documentation and changelog"
 apply_fixture docs
@@ -137,7 +137,7 @@ NODE
 test -s docs/api/notes.en.md
 test -s docs/api/notes.it.md
 commit_step "docs(notes): describe usage and record the feature"
-pnpm exec 86k check docs --base "$base"
+pnpm exec keel check docs --base "$base"
 
 printf '\n%s\n' "Step 8 · Prepare the pull request evidence"
 cat > "$scratch/pull-request.md" <<'CHECKLIST'
@@ -150,7 +150,7 @@ cat > "$scratch/pull-request.md" <<'CHECKLIST'
 - [x] English and Italian API documentation and changelog
 - [ ] Human review in the adopting repository
 CHECKLIST
-pnpm exec 86k check tests --base "$base" --pr-body "$scratch/pull-request.md"
+pnpm exec keel check tests --base "$base" --pr-body "$scratch/pull-request.md"
 git diff --check "$base"...HEAD
 git log --reverse --format='%s' "$base"..HEAD
 cat -- "$scratch/pull-request.md"
@@ -159,15 +159,15 @@ printf '\n%s\n' "Starter rehearsal · Bootstrap a product from the starter templ
 mkdir -- "$scratch/starter"
 cd -- "$scratch/starter"
 git init --initial-branch=main
-git config user.name "86k CI"
-git config user.email "ci@86k.invalid"
+git config user.name "Keel CI"
+git config user.email "ci@keel.invalid"
 printf 'node_modules/\ncoverage/\ndist/\n.framework/routes.json\n' > .gitignore
 node --input-type=module - "$framework_root/package.json" <<'NODE'
 import fs from "node:fs";
 
 const { name, packageManager, devDependencies } = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const manifest = {
-  name: "86k-mvp-starter",
+  name: "keel-starter",
   private: true,
   packageManager,
   devDependencies: { [name]: "file:../framework.tgz", eslint: devDependencies.eslint, typescript: devDependencies.typescript },
@@ -175,13 +175,13 @@ const manifest = {
 fs.writeFileSync("package.json", `${JSON.stringify(manifest, null, 2)}\n`);
 NODE
 pnpm install --no-lockfile --no-frozen-lockfile
-pnpm exec 86k init
-pnpm exec 86k-check dependencies --init
+pnpm exec keel init
+pnpm exec keel-check dependencies --init
 git add -- .
 git commit --quiet -m "Create the starter"
 starter_base="$(git rev-parse HEAD)"
-pnpm exec 86k bootstrap --name "Smoke console" --summary "Back office used by the framework smoke test." --accent "#0A7F5A" --locale en
-pnpm exec 86k status
+pnpm exec keel bootstrap --name "Smoke console" --summary "Back office used by the framework smoke test." --accent "#0A7F5A" --locale en
+pnpm exec keel status
 pnpm install --lockfile-only --no-frozen-lockfile
 pnpm install --frozen-lockfile
 git add -- .
@@ -190,4 +190,4 @@ pnpm run typecheck
 pnpm run lint
 pnpm run test
 pnpm run build
-pnpm exec 86k check all --base "$starter_base"
+pnpm exec keel check all --base "$starter_base"

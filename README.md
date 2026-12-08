@@ -5,7 +5,7 @@ Shared development framework for teams that build software with AI coding agents
 and **blocking gates** so that every project and every tool follows the same
 architecture, naming, complexity, security and documentation practices.
 
-Use 86k for development standards and tooling. Each project chooses its own
+Use Keel for development standards and tooling. Each project chooses its own
 runtime and builds its own starter. Use optional blueprints for development tooling.
 
 🇮🇹 [Versione italiana](README.it.md)
@@ -24,10 +24,10 @@ runtime and builds its own starter. Use optional blueprints for development tool
 | Standards | `standards/` | Rules with stable IDs: ARC, NAM, CPX, CMT, TST, DOC, SEC, DEP, GIT, API, DB, ERR, INF; profile `ts-fullstack` with FE/BE folder structure |
 | Methodology | `docs/methodology/` | State-machine workflow, task classes S/M/L, Definition of Done |
 | Skills | `skills/` | `new-feature`, `new-endpoint`, `new-migration`, `refactor-complexity`, `update-docs`, `security-review`, `write-adr` |
-| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `86k-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
+| Enforcement | `eslint/`, `checks/`, `bin/` | ESLint preset (complexity, size, naming, layer boundaries, JSDoc) and `keel-check` gates (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
-| Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
-| Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
+| Installer | `installer/`, `bin/keel.mjs` | `keel init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
+| Claude plugin | `.claude-plugin/`, `plugins/keel-guard/` | Marketplace `keel` with the `keel-guard` hooks plugin |
 | Blueprints | `blueprints/` | Opt-in tooling: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
 
 Check the [recommended skills](docs/methodology/recommended-skills.en.md) when opening a project. Ask before installing any external skill.
@@ -41,29 +41,29 @@ or deploy key. To try an unreleased revision, replace `v0.4.0` in the command wi
 commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
-pnpm exec 86k init
-pnpm exec 86k-check all --base origin/main
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm exec keel init
+pnpm exec keel-check all --base origin/main
 ```
 
 Claude Code guard plugin:
 ```
 /plugin marketplace add simocontini/Keel
-/plugin install 86k-guard@86k
+/plugin install keel-guard@keel
 ```
 
 ```js
 // eslint.config.mjs
-import { createConfig } from "@86k/ai-framework/eslint";
+import { createConfig } from "@keel/ai-framework/eslint";
 export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname });
 ```
 
 ## Roadmap
-- **v0.1** — standards, methodology, skills, ESLint preset, `86k-check`, templates.
-- **v0.2** — `86k init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `86k-guard` hooks plugin; `adapters` gate.
+- **v0.1** — standards, methodology, skills, ESLint preset, `keel-check`, templates.
+- **v0.2** — `keel init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `keel-guard` hooks plugin; `adapters` gate.
 - **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
 - **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
-- **Next** — ESLint 10 and a changelog-driven `86k sync` report.
+- **Next** — ESLint 10 and a changelog-driven `keel sync` report.
 
 For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).
 
@@ -72,6 +72,6 @@ For a hands-on import and agent session, use the [Replit workflow checklist](doc
 pnpm install --frozen-lockfile
 pnpm run lint
 pnpm run test
-node bin/86k-check.mjs all --base origin/main
+node bin/keel-check.mjs all --base origin/main
 ```
 Rules for changing the framework: [AGENTS.md](AGENTS.md).

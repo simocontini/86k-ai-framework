@@ -9,7 +9,7 @@ import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_NAME, ST
 import { FRAMEWORK_VERSION, readLock, verify } from "../installer/index.mjs";
 import { buildProjectSettings, DEFAULT_ACCENT, PROJECT_FILE, readProjectSettings, validateProjectSettings } from "../installer/project.mjs";
 
-const BIN = path.resolve(import.meta.dirname, "../bin/86k.mjs");
+const BIN = path.resolve(import.meta.dirname, "../bin/keel.mjs");
 const NOW = new Date("2026-12-08T10:00:00.000Z");
 const ANSWERS = { name: "Demo console", summary: "Back office for demo operators." };
 
@@ -18,7 +18,7 @@ const ANSWERS = { name: "Demo console", summary: "Back office for demo operators
  * @returns {string}
  */
 function createProject() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-bootstrap-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-bootstrap-"));
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-console" }));
   return dir;
 }
@@ -37,7 +37,7 @@ describe("project settings", () => {
   it("builds valid defaults from the minimum answers", () => {
     const settings = buildProjectSettings(ANSWERS, { version: "1.2.3", now: NOW });
     assert.deepEqual(validateProjectSettings(settings), []);
-    assert.equal(settings.design.system, "86k-admin-ui");
+    assert.equal(settings.design.system, "keel-admin-ui");
     assert.equal(settings.design.accent, DEFAULT_ACCENT);
     assert.equal(settings.design.locale, "it-tu");
     assert.equal(settings.design.assistant, false);
@@ -66,7 +66,7 @@ describe("project settings", () => {
   });
 });
 
-describe("86k bootstrap", () => {
+describe("keel bootstrap", () => {
   it("installs the framework and records the answers in a new project", () => {
     const dir = createProject();
     const { settings, log } = bootstrapProject(dir, { ...ANSWERS, accent: "#0A7F5A", assistant: true, locale: "en" }, { now: NOW });
@@ -107,7 +107,7 @@ describe("86k bootstrap", () => {
     const dir = createProject();
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true }));
     spawnSync(process.execPath, [BIN, "init"], { cwd: dir, encoding: "utf8" });
-    assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — 86k-mvp-starter\n/);
+    assert.match(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), /^# AGENTS\.md — keel-starter\n/);
     bootstrapProject(dir, ANSWERS, { now: NOW });
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
     assert.equal(manifest.name, "demo-console");
@@ -132,7 +132,7 @@ describe("86k bootstrap", () => {
   });
 
   it("selects only blueprints this framework version provides", () => {
-    assert.deepEqual(blueprintsForDesign("86k-admin-ui", []), []);
+    assert.deepEqual(blueprintsForDesign("keel-admin-ui", []), []);
     assert.deepEqual(blueprintsForDesign("unknown"), []);
   });
 
@@ -171,7 +171,7 @@ describe("86k bootstrap", () => {
   });
 });
 
-describe("86k-check project", () => {
+describe("keel-check project", () => {
   it("passes with a note when the project file is missing", () => {
     const result = checkProject({ cwd: createProject() });
     assert.deepEqual(result.errors, []);

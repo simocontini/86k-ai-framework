@@ -47,7 +47,7 @@ void describe("notes HTTP boundary", () => {
     assert.equal(response.headers.get("cache-control"), "no-store");
     assert.equal(response.headers.get("content-type"), "application/problem+json");
     assert.deepEqual(await response.json(), {
-      type: "urn:86k:notes:unauthorized", title: "Unauthorized", status: 401, detail: "A valid session is required",
+      type: "urn:keel:notes:unauthorized", title: "Unauthorized", status: 401, detail: "A valid session is required",
     });
   });
 
@@ -73,7 +73,7 @@ void describe("notes HTTP boundary", () => {
     const response = await signedRequest(COLLECTION, jsonWrite("POST", { title: "Draft" }));
     assert.equal(response.status, 403);
     const body = await response.json();
-    assert.equal(body.type, "urn:86k:notes:forbidden");
+    assert.equal(body.type, "urn:keel:notes:forbidden");
   });
 
   void it("denies deletion by an editor", async () => {
@@ -85,7 +85,7 @@ void describe("notes HTTP boundary", () => {
     const response = await buildBoundary(ADMIN).signedRequest("/api/v2/tenants/tenant-2/notes/draft");
     assert.equal(response.status, 403);
     const body = await response.json();
-    assert.equal(body.type, "urn:86k:notes:forbidden");
+    assert.equal(body.type, "urn:keel:notes:forbidden");
   });
 
   void it("lists notes for the viewer's tenant", async () => {
@@ -166,7 +166,7 @@ void describe("notes HTTP boundary", () => {
     const response = await signedRequest(COLLECTION, jsonWrite("POST", { title: "Draft", tags: [] }));
     assert.equal(response.status, 400);
     const body = await response.json();
-    assert.equal(body.type, "urn:86k:notes:validation_failed");
+    assert.equal(body.type, "urn:keel:notes:validation_failed");
     assert.deepEqual(await (await signedRequest(COLLECTION)).json(), { items: [NOTE] });
   });
 

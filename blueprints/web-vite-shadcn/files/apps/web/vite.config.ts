@@ -11,7 +11,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/app/main.tsx"],
-      // One LCOV report at the repository root, with paths relative to it, for `86k-check tests`.
+      // One LCOV report at the repository root, with paths relative to it, for `keel-check tests`.
       reporter: ["text-summary", ["lcov", { projectRoot: "../.." }]],
       reportsDirectory: "../../coverage",
     },

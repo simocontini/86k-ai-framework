@@ -9,14 +9,14 @@ A shared IaC blueprint was suggested; our projects run on different platforms (R
 and an imposed provider would be wrong for most of them.
 
 ## Decision
-1. Ship **blueprints**: folders of files installed once as project-owned (`86k init --blueprints`, `86k add`).
-   They are starting points, not managed files: `86k sync` never rewrites them.
+1. Ship **blueprints**: folders of files installed once as project-owned (`keel init --blueprints`, `keel add`).
+   They are starting points, not managed files: `keel sync` never rewrites them.
 2. Four blueprints: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton`.
 3. **No IaC provider is imposed.** `iac-adr` installs an ADR with a decision checklist (provider, region, data
    residency, backups, cost, IaC tool) and the INF rules; the project fills it before its first deploy.
 4. The framework's own tests keep the blueprints honest: workflows pass `ci-policy`, the skeleton is clean under
    the preset and its tests run in the framework CI.
-5. `86k-guard` asks before infrastructure-changing commands from an agent session (INF-5).
+5. `keel-guard` asks before infrastructure-changing commands from an agent session (INF-5).
 
 ## Consequences
 - New projects get a working layout, environment and CI in one command; the reference feature shows every layer.

@@ -18,4 +18,4 @@ Rules: `standards/core/06-documentation.md`.
 7. Bilingual guides (`*.en.md` / `*.it.md`): update both in the same commit.
 8. If truly nothing needs documenting (pure refactor, test-only, internal rename), add to the commit body:
    `Docs-Impact: none - <reason of at least 10 characters>`.
-9. Run `pnpm exec 86k-check docs --base origin/main`.
+9. Run `pnpm exec keel-check docs --base origin/main`.

@@ -1,5 +1,5 @@
 /**
- * Brand overrides for the 86k design tokens. `86k bootstrap` writes them to the web app so the
+ * Brand overrides for the Keel design tokens. `keel bootstrap` writes them to the web app so the
  * whole interface takes the product colour from one value (design.accent in .framework/project.json).
  */
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import path from "node:path";
 import { DEFAULT_ACCENT } from "./project.mjs";
 
 export const BRAND_FILE = "apps/web/src/shared/ui/brand.css";
-const HEADER = "/* Brand overrides written by `86k bootstrap` from .framework/project.json (design.accent).";
+const HEADER = "/* Brand overrides written by `keel bootstrap` from .framework/project.json (design.accent).";
 
 /**
  * Builds the brand stylesheet: light values darken the accent, dark values lighten it.

@@ -36,7 +36,7 @@ export type HttpResponse<Body = unknown> =
 /** Creates the public Problem Details body, with matching transport and body statuses. */
 export function problem(code: ProblemCode, detail: string, errors: readonly FieldError[] = []): ProblemResponse {
   const [status, title] = PROBLEMS[code];
-  return { status, body: { type: `urn:86k:notes:${code}`, title, status, detail, ...(errors.length > 0 ? { errors } : {}) } };
+  return { status, body: { type: `urn:keel:notes:${code}`, title, status, detail, ...(errors.length > 0 ? { errors } : {}) } };
 }
 
 /** Maps known failures and redacts unexpected errors at the HTTP boundary (SEC-10). */

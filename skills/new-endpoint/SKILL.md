@@ -22,5 +22,5 @@ Rules: `standards/core/10-api-contracts.md`, `07-security.md`, profile backend l
    - service: use case, transaction, calls domain + repositories;
    - repository: parameterized queries only;
    - errors: typed domain errors mapped to problem responses; no stack traces in responses.
-6. **Verify**: typecheck, lint, tests, `86k check api` (freshness, examples, routes and compatibility), and `86k-check all`.
+6. **Verify**: typecheck, lint, tests, `keel check api` (freshness, examples, routes and compatibility), and `keel-check all`.
 7. **Document**: `docs/features/<feature>.md` API section, CHANGELOG entry; if the frontend consumes it, update the page hook.

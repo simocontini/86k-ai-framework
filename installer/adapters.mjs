@@ -17,8 +17,8 @@ export const SKILL_DIRS = {
   copilot: ".agents/skills",
 };
 
-export const MARKETPLACE_NAME = "86k";
-export const GUARD_PLUGIN = "86k-guard";
+export const MARKETPLACE_NAME = "keel";
+export const GUARD_PLUGIN = "keel-guard";
 export const FRAMEWORK_REPO = "simocontini/Keel";
 /** Replit pointer: Replit Agent scaffolds its own project unless told that this repository is the project. */
 export const REPLIT_POINTER = [
@@ -27,7 +27,7 @@ export const REPLIT_POINTER = [
   "",
 ].join("\n");
 
-export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.";
+export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (Keel AI framework). Skills live in `.agents/skills/`.";
 
 /**
  * Returns the distinct skill directories needed by the selected tools.
@@ -45,7 +45,7 @@ export function skillDirsFor(tools) {
 export function cursorRule() {
   return [
     "---",
-    "description: 86k AI framework entry point",
+    "description: Keel AI framework entry point",
     "alwaysApply: true",
     "---",
     "",
@@ -62,7 +62,7 @@ export function cursorRule() {
 export function instructionEntries(tools) {
   const entries = {
     claude: { path: "CLAUDE.md", content: "@AGENTS.md\n" },
-    cursor: { path: ".cursor/rules/86k-framework.mdc", content: cursorRule() },
+    cursor: { path: ".cursor/rules/keel-framework.mdc", content: cursorRule() },
     copilot: { path: ".github/copilot-instructions.md", content: "Read and follow [AGENTS.md](../AGENTS.md).\n" },
     replit: { path: "replit.md", content: REPLIT_POINTER, legacy: LEGACY_REPLIT_POINTER },
   };

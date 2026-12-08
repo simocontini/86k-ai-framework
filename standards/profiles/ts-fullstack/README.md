@@ -19,7 +19,7 @@ pnpm run test
 pnpm run test:e2e
 pnpm run codegen
 pnpm run db:migrate
-pnpm exec 86k-check all
+pnpm exec keel-check all
 ```
 
-`86k codegen` generates the contract artifacts. `86k check api` verifies contract integrity, route parity and version compatibility. See [API-1 through API-11](../../core/10-api-contracts.md). The project supplies the test runner, route inventory integration, browser tests and migration tool.
+`keel codegen` generates the contract artifacts. `keel check api` verifies contract integrity, route parity and version compatibility. See [API-1 through API-11](../../core/10-api-contracts.md). The project supplies the test runner, route inventory integration, browser tests and migration tool.

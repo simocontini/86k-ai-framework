@@ -1,7 +1,7 @@
 # Home
 
 ## Purpose
-Starting page of the web app installed by the 86k starter. Replace it with the product's first page.
+Starting page of the web app installed by the Keel starter. Replace it with the product's first page.
 
 ## Roles
 Public: no permission is checked.

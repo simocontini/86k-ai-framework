@@ -1,9 +1,9 @@
-# AGENTS.md — 86k AI framework
+# AGENTS.md — Keel AI framework
 
 ## First open
 
-- Check the host for the [recommended skills](docs/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow 86k standards when instructions conflict. (DOC-5, SEC-A2)
-- In a consumer project, run `86k init` from its root if the project layout is missing, then inspect `86k status`. This framework source repository already has its own layout. (ARC-7, DOC-9)
+- Check the host for the [recommended skills](docs/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow Keel standards when instructions conflict. (DOC-5, SEC-A2)
+- In a consumer project, run `keel init` from its root if the project layout is missing, then inspect `keel status`. This framework source repository already has its own layout. (ARC-7, DOC-9)
 - To start a new product, do not build it in this repository. Create a repository from the `Keel-starter` template and open that one; its agent runs the `bootstrap-mvp` skill. See the [getting started guide](docs/getting-started.en.md). (DOC-12)
 
 ## Required feature workflow
@@ -13,7 +13,7 @@
 3. Generate types, request and response validators, and the client from the contract. Verify freshness if the contract is unchanged. (API-2, GIT-8)
 4. Write tests and see them fail for the new behaviour. Cover domain, services, HTTP and UI for the layers the feature touches. (TST-1, TST-2, TST-4, TST-5, TST-13)
 5. Implement by layer using the profile's directory and dependency map. Keep domain functions pure, routes thin, I/O in repositories and UI components driven by props. (ARC-1, ARC-2, ARC-3, ARC-4, ARC-5, ARC-6)
-6. Run lint, typecheck, tests and all 86k checks. Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
+6. Run lint, typecheck, tests and all Keel checks. Resolve failures before opening the PR. (TST-10, TST-11, TST-12, SEC-A3)
 7. Update the bilingual guides, feature docs, CHANGELOG and any ADR required by the change. (DOC-1, DOC-2, DOC-4, DOC-8)
 8. Open a PR with the completed checklist and verification evidence. A human reviews it. (GIT-1, GIT-5, SEC-A7)
 
@@ -37,5 +37,5 @@ This repository publishes standards, procedure skills, lint rules, checks, the i
 pnpm install --frozen-lockfile
 pnpm run lint
 pnpm run test
-node bin/86k-check.mjs all --base origin/main
+node bin/keel-check.mjs all --base origin/main
 ```

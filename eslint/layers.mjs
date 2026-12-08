@@ -170,7 +170,7 @@ function canonicalLayerBoundaries(guards) {
   const pureGlobals = BROWSER_AND_IO_GLOBALS.map((name) => ({ name, message: "Pass this value as a parameter in pure code (ARC-1)." }));
   const uiGlobals = [{ name: "fetch", message: "Fetch data in hooks through shared/api (ARC-5)." }];
   return [
-    { files: CANONICAL_FILES, rules: { "86k/layer-imports": "error", "86k/config-env": "error" } },
+    { files: CANONICAL_FILES, rules: { "keel/layer-imports": "error", "keel/config-env": "error" } },
     guardLayers([`${API}/{routes,middleware,middlewares}/**`], [noData]),
     guardLayers([`${API}/{services,config}/**`], [noData, noHttp]),
     guardLayers([`${API}/repositories/**`], [noHttp]),

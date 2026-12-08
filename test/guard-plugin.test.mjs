@@ -3,10 +3,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { decideBash, decideEdit, editFromPayload, packagesAdded } from "../plugins/86k-guard/scripts/policy.mjs";
+import { decideBash, decideEdit, editFromPayload, packagesAdded } from "../plugins/keel-guard/scripts/policy.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const PLUGIN = path.join(ROOT, "plugins/86k-guard");
+const PLUGIN = path.join(ROOT, "plugins/keel-guard");
 
 /**
  * Runs a hook script with a JSON payload on stdin and returns stdout.
@@ -76,7 +76,7 @@ describe("guard plugin wiring", () => {
     const marketplace = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin/marketplace.json"), "utf8"));
     const plugin = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-    assert.equal(marketplace.plugins[0].source, "./plugins/86k-guard");
+    assert.equal(marketplace.plugins[0].source, "./plugins/keel-guard");
     assert.equal(plugin.name, marketplace.plugins[0].name);
     assert.equal(plugin.version, pkg.version);
     assert.equal(marketplace.plugins[0].version, pkg.version);

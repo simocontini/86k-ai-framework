@@ -2,7 +2,7 @@
  * Builds the installation plan: every file the framework adds to a project.
  *
  * Kinds:
- *   managed  — owned by the framework, rewritten by `86k sync`, hash-checked by `86k-check adapters`
+ *   managed  — owned by the framework, rewritten by `keel sync`, hash-checked by `keel-check adapters`
  *   owned    — created once from a template, then owned by the project (never overwritten without --force)
  *   json     — JSON keys merged into an existing file (e.g. .claude/settings.json)
  *   adapter  — instruction pointer, replaced only when the previous installed content is intact
@@ -153,7 +153,7 @@ function toolEntries(tools) {
  */
 function toWorkspaceScope(name) {
   const leaf = name.slice(name.lastIndexOf("/") + 1);
-  return leaf.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "").slice(0, 120) || "86k-project";
+  return leaf.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "").slice(0, 120) || "keel-project";
 }
 
 /**

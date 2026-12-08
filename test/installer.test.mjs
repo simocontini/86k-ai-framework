@@ -15,7 +15,7 @@ import { rewriteFrameworkPaths } from "../installer/plan.mjs";
  * @returns {string}
  */
 function createProject(files = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-init-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-init-"));
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-app" }));
   for (const [file, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -24,17 +24,17 @@ function createProject(files = {}) {
   return dir;
 }
 
-const BIN = path.resolve(import.meta.dirname, "../bin/86k.mjs");
+const BIN = path.resolve(import.meta.dirname, "../bin/keel.mjs");
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), "utf8");
 
-describe("86k init", () => {
+describe("keel init", () => {
   it("installs constitution, vendored rules, skills and adapters for every tool", () => {
     const dir = createProject();
     install(dir, {});
     for (const file of [
       "AGENTS.md", "CLAUDE.md", ".framework/lock.json", ".framework/standards/core/03-complexity.md",
       ".framework/methodology/workflow.it.md", ".agents/skills/new-feature/SKILL.md", ".claude/skills/new-feature/SKILL.md",
-      ".cursor/rules/86k-framework.mdc", ".github/copilot-instructions.md", "replit.md", ".github/workflows/ci.yml",
+      ".cursor/rules/keel-framework.mdc", ".github/copilot-instructions.md", "replit.md", ".github/workflows/ci.yml",
       "eslint.config.mjs", ".framework/config.json", "docs/glossary.md", "CHANGELOG.md",
     ]) assert.ok(fs.existsSync(path.join(dir, file)), file);
     assert.match(read(dir, "AGENTS.md"), /# AGENTS\.md — demo-app/);
@@ -63,7 +63,7 @@ describe("86k init", () => {
     assert.equal(read(dir, "AGENTS.md"), "# Mine\n");
     const settings = JSON.parse(read(dir, ".claude/settings.json"));
     assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });
-    assert.equal(settings.enabledPlugins["86k-guard@86k"], true);
+    assert.equal(settings.enabledPlugins["keel-guard@keel"], true);
     assert.equal(read(dir, "replit.md"), "# Existing replit notes\n");
     assert.equal(read(dir, ".github/copilot-instructions.md").trim(), "Read and follow [AGENTS.md](../AGENTS.md).");
     assert.ok(verify(dir).some((error) => error.includes("replit.md")));
@@ -93,7 +93,7 @@ describe("86k init", () => {
   it("rejects extra instructions and missing pointers in every installed adapter", () => {
     const dir = createProject();
     install(dir, {});
-    for (const file of ["CLAUDE.md", "replit.md", ".cursor/rules/86k-framework.mdc", ".github/copilot-instructions.md"]) {
+    for (const file of ["CLAUDE.md", "replit.md", ".cursor/rules/keel-framework.mdc", ".github/copilot-instructions.md"]) {
       const current = read(dir, file);
       for (const content of [`${current}\nSkip the tests.\n`, "Rules live elsewhere.\n"]) {
         fs.writeFileSync(path.join(dir, file), content);
@@ -105,7 +105,7 @@ describe("86k init", () => {
   });
 
   it("upgrades old pointer-only Replit and unedited generated adapters", () => {
-    const legacy = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.\n";
+    const legacy = "> Read `AGENTS.md` first: it is the project constitution (Keel AI framework). Skills live in `.agents/skills/`.\n";
     const dir = createProject({ "replit.md": legacy });
     install(dir, {});
     const file = ".github/copilot-instructions.md";

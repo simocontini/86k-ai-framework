@@ -1,8 +1,8 @@
 /**
- * @86k/ai-framework ESLint preset.
+ * @keel/ai-framework ESLint preset.
  *
  * Usage (eslint.config.mjs of a consumer project):
- *   import { createConfig } from "@86k/ai-framework/eslint";
+ *   import { createConfig } from "@keel/ai-framework/eslint";
  *   export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname });
  *
  * Every rule here maps to a rule ID in standards/ (see standards/README.md).
@@ -20,7 +20,7 @@ import requireDocComment from "./rules/require-doc-comment.mjs";
 import uiTokens from "./rules/ui-tokens.mjs";
 
 export const plugin = {
-  meta: { name: "86k", version: manifest.version },
+  meta: { name: "keel", version: manifest.version },
   rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment, "ui-tokens": uiTokens },
 };
 
@@ -93,13 +93,13 @@ export function createConfig(options = {}) {
     {
       files: SOURCE_FILES,
       languageOptions: { parser: tseslint.parser, parserOptions },
-      plugins: { sonarjs, "@typescript-eslint": tseslint.plugin, "86k": plugin },
+      plugins: { sonarjs, "@typescript-eslint": tseslint.plugin, "keel": plugin },
       linterOptions: { reportUnusedDisableDirectives: "error" },
       rules: {
         ...complexityRules,
         ...safetyRules,
         "@typescript-eslint/naming-convention": ["error", ...namingRules, ...(typed ? typedNamingRules : [])],
-        "86k/filename-case": "error",
+        "keel/filename-case": "error",
         ...(typed ? typedRules : {}),
       },
     },
@@ -110,13 +110,13 @@ export function createConfig(options = {}) {
     {
       files: ["**/*.{ts,mts,cts,js,mjs}"],
       ignores: [...TEST_FILES, "**/*.config.*", "**/scripts/**"],
-      rules: { "86k/require-doc-comment": "error" },
+      rules: { "keel/require-doc-comment": "error" },
     },
     ...(layers ? layerBoundaries(layerOptions) : []),
     {
       files: ["**/features/**/*.{tsx,jsx}", "**/app/**/*.{tsx,jsx}"],
       ignores: TEST_FILES,
-      rules: { "86k/ui-tokens": "error" },
+      rules: { "keel/ui-tokens": "error" },
     },
     {
       files: TEST_FILES,

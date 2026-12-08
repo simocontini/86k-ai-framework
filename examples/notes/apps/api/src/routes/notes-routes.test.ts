@@ -48,18 +48,18 @@ void describe("notes routes", () => {
     const response = await buildRoutes().createNote({ user: EDITOR, params: COLLECTION, body: { title: " " } });
     assert.deepEqual(response, {
       status: 400,
-      body: { type: "urn:86k:notes:validation_failed", status: 400, title: "Invalid request", detail: "Invalid note", errors: [{ path: "title", message: "Enter a title" }] },
+      body: { type: "urn:keel:notes:validation_failed", status: 400, title: "Invalid request", detail: "Invalid note", errors: [{ path: "title", message: "Enter a title" }] },
     });
   });
 
   void it("responds to a forbidden role with a 403 error", async () => {
     const response = await buildRoutes().deleteNote({ user: EDITOR, params: RESOURCE, body: undefined });
-    assert.deepEqual(response, { status: 403, body: { type: "urn:86k:notes:forbidden", title: "Forbidden", status: 403, detail: "You cannot access these notes" } });
+    assert.deepEqual(response, { status: 403, body: { type: "urn:keel:notes:forbidden", title: "Forbidden", status: 403, detail: "You cannot access these notes" } });
   });
 
   void it("responds to a missing note with a 404 error", async () => {
     const request = { user: VIEWER, params: { ...RESOURCE, noteId: "missing" }, body: undefined };
     const response = await buildRoutes().getNote(request);
-    assert.deepEqual(response, { status: 404, body: { type: "urn:86k:notes:not_found", title: "Not found", status: 404, detail: "Note not found" } });
+    assert.deepEqual(response, { status: 404, body: { type: "urn:keel:notes:not_found", title: "Not found", status: 404, detail: "Note not found" } });
   });
 });

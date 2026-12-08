@@ -58,8 +58,8 @@ export function findSpecWaiver(messages) {
  * @returns {string[][]} files per commit
  */
 function commitFiles(base, cwd) {
-  const output = git(["log", "--reverse", "--format=format:---86k---", "--name-only", `${base}..HEAD`], cwd);
-  return output.split("---86k---").slice(1).map((block) => block.split("\n").filter(Boolean));
+  const output = git(["log", "--reverse", "--format=format:---keel---", "--name-only", `${base}..HEAD`], cwd);
+  return output.split("---keel---").slice(1).map((block) => block.split("\n").filter(Boolean));
 }
 
 /**

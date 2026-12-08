@@ -61,7 +61,7 @@ export function changedFiles(base, cwd) {
  * @returns {string}
  */
 export function commitMessages(base, cwd) {
-  return git(["log", "--format=%B%n---86k---", `${base}..HEAD`], cwd);
+  return git(["log", "--format=%B%n---keel---", `${base}..HEAD`], cwd);
 }
 
 /**

@@ -9,7 +9,7 @@ import { findInvalidSegment } from "../eslint/rules/filename-case.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "fixtures-virtual");
 const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: true, overrideConfig: createConfig() });
-const layerRule = "86k/layer-imports";
+const layerRule = "keel/layer-imports";
 
 /**
  * Lints a snippet as if it lived at `relativePath` and returns the rule ids reported.
@@ -91,7 +91,7 @@ describe("canonical layer imports", () => {
   }
 
   it("allows component domain types and frontend contract types", async () => {
-    const contracts = 'import type { Note } from "@86k-example/contracts";\nexport type Response = Note;';
+    const contracts = 'import type { Note } from "@keel-example/contracts";\nexport type Response = Note;';
     const domain = 'import type { Note } from "../domain/example";\nexport type Props = Note;';
     for (const source of [layers.featureDomain, layers.page, layers.components]) {
       assert.ok(!(await ruleIds(source, contracts)).includes(layerRule), source);
@@ -100,21 +100,21 @@ describe("canonical layer imports", () => {
   });
 
   it("keeps package type imports independent of apps", async () => {
-    const contracts = 'import type { Note } from "@86k-example/contracts";\nexport type Response = Note;';
-    const app = 'import type { App } from "@86k-example/web/app/example";\nexport type Response = App;';
+    const contracts = 'import type { Note } from "@keel-example/contracts";\nexport type Response = Note;';
+    const app = 'import type { App } from "@keel-example/web/app/example";\nexport type Response = App;';
     assert.ok(!(await ruleIds(layers.db, contracts)).includes(layerRule));
     assert.ok((await ruleIds(layers.contracts, app)).includes(layerRule));
   });
 
   it("resolves scoped workspace and local path imports", async () => {
-    const webImports = 'import "@/shared/api/client";\nimport "~/shared/api/client";\nimport "@86k-example/contracts";';
+    const webImports = 'import "@/shared/api/client";\nimport "~/shared/api/client";\nimport "@keel-example/contracts";';
     assert.equal((await ruleIds(layers.components, webImports)).filter((id) => id === layerRule).length, 3);
-    const apiImports = 'import "@86k-example/api/repositories/notes";\nimport "@/repositories/notes";';
+    const apiImports = 'import "@keel-example/api/repositories/notes";\nimport "@/repositories/notes";';
     assert.equal((await ruleIds(layers.routes, apiImports)).filter((id) => id === layerRule).length, 2);
   });
 
   it("resolves TypeScript paths aliases to their actual layers", async (test) => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "86k-layer-alias-"));
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "keel-layer-alias-"));
     test.after(() => fs.rmSync(cwd, { force: true, recursive: true }));
     const files = {
       "tsconfig.json": JSON.stringify({
@@ -162,7 +162,7 @@ describe("canonical layer imports", () => {
   it("only reads application environment variables in configuration", async () => {
     const nodeEnv = 'String(process.env.MODE);\nString(globalThis.process["env"].MODE);\nconst { env } = process;\nString(env.MODE);';
     const webEnv = 'String(import.meta.env.MODE);';
-    const envRule = "86k/config-env";
+    const envRule = "keel/config-env";
     assert.equal((await ruleIds(layers.services, nodeEnv)).filter((id) => id === envRule).length, 3);
     assert.ok(!(await ruleIds(layers.config, nodeEnv)).includes(envRule));
     assert.ok((await ruleIds(layers.app, webEnv)).includes(envRule));
@@ -191,14 +191,14 @@ describe("eslint preset", () => {
 
   it("requires JSDoc on exported functions outside tests", async () => {
     const code = "export const formatSeconds = (durationMs: number): string => (durationMs / 1000).toFixed(2);\n";
-    assert.deepEqual(await ruleIds("src/lib/format-seconds.ts", code), ["86k/require-doc-comment"]);
+    assert.deepEqual(await ruleIds("src/lib/format-seconds.ts", code), ["keel/require-doc-comment"]);
     assert.deepEqual(await ruleIds("src/lib/format-seconds.test.ts", code), []);
   });
 
   it("enforces file and identifier naming", async () => {
     const code = "/** Doc. */\nexport function Do_thing(): void {}\n";
     const ids = await ruleIds("src/lib/myHelper.ts", code);
-    assert.ok(ids.includes("86k/filename-case"), ids.join());
+    assert.ok(ids.includes("keel/filename-case"), ids.join());
     assert.ok(ids.includes("@typescript-eslint/naming-convention"), ids.join());
   });
 
@@ -263,7 +263,7 @@ describe("UI primitives (UI-1)", () => {
 
 describe("typed boolean naming (NAM-3)", () => {
   it("accepts destructured props named by their contract and rejects other unprefixed booleans", async () => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "86k-naming-"));
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "keel-naming-"));
     const file = "src/lib/toggle.ts";
     fs.mkdirSync(path.join(cwd, "src/lib"), { recursive: true });
     fs.writeFileSync(path.join(cwd, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true }, include: ["src/**/*.ts"] }));
@@ -303,7 +303,7 @@ describe("filename-case", () => {
 });
 
 describe("feature screens use shared components and tokens (UI-3)", () => {
-  const rule = "86k/ui-tokens";
+  const rule = "keel/ui-tokens";
   const screen = (body) => `/** Example screen. */\nexport function Example() {\n  return ${body};\n}\n`;
 
   it("reports raw controls, literal and palette colours and arbitrary values in features and app", async () => {

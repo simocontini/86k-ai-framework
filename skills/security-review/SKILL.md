@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Review a change for security issues against the 86k SEC standard (input validation, authorization, secrets, injection, uploads, logging, dependencies, CI, AI-agent rules). Use before requesting human review on any class M/L change, or when asked for a security review.
+description: Review a change for security issues against the Keel SEC standard (input validation, authorization, secrets, injection, uploads, logging, dependencies, CI, AI-agent rules). Use before requesting human review on any class M/L change, or when asked for a security review.
 ---
 
 # Security review
@@ -15,8 +15,8 @@ Rules: `standards/core/07-security.md`. Output a table: finding, rule ID, file:l
    - **SEC-8** uploads: size, content type by bytes, storage location, parser limits;
    - **SEC-9/10** logs and errors leak nothing sensitive;
    - **SEC-12** LLM output validated and never executed or auto-activated.
-3. Secrets: `pnpm exec 86k-check secrets --base origin/main`.
-4. Dependencies: `pnpm exec 86k-check dependencies --base origin/main --verify-registry`; run the package manager audit.
-5. CI changes: `pnpm exec 86k-check ci-policy`.
+3. Secrets: `pnpm exec keel-check secrets --base origin/main`.
+4. Dependencies: `pnpm exec keel-check dependencies --base origin/main --verify-registry`; run the package manager audit.
+5. CI changes: `pnpm exec keel-check ci-policy`.
 6. Tests: confirm unauthorized/other-tenant tests exist for each new operation (TST-4).
 7. Report findings; fix high severity before review. Never mark a finding as accepted yourself: accepted risk needs an ADR approved by a human.

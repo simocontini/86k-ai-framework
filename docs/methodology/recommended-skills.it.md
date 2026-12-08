@@ -1,6 +1,6 @@
 # Skill esterne consigliate
 
-Alla prima apertura del repository, controlla il catalogo delle skill dello strumento e `86k status`. Segnala all'utente le skill consigliate mancanti, proponi i comandi qui sotto e ottieni un consenso esplicito prima di installare. La procedura rimane disponibile in `AGENTS.md` e nelle skill incluse con 86k. In caso di conflitto segui gli standard 86k.
+Alla prima apertura del repository, controlla il catalogo delle skill dello strumento e `keel status`. Segnala all'utente le skill consigliate mancanti, proponi i comandi qui sotto e ottieni un consenso esplicito prima di installare. La procedura rimane disponibile in `AGENTS.md` e nelle skill incluse con Keel. In caso di conflitto segui gli standard keel.
 
 | Set di skill | Uso nella procedura | Release verificata su fonti ufficiali l'8 dicembre 2026 |
 |---|---|---|
@@ -8,7 +8,7 @@ Alla prima apertura del repository, controlla il catalogo delle skill dello stru
 | Superpowers | TDD, debug sistematico e piani brevi per i passi 4–6. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
 | BMad Method | Analisi e coordinamento opzionali per i progetti più grandi. | [v7.2.1](https://github.com/bmad-code-org/bmad-installer/blob/v7.2.1/README.md) |
 
-Le release e le istruzioni sono state verificate sulle fonti ufficiali. I test 86k coprono il rilevamento nel repository. I comandi dei marketplace installano la versione offerta dallo strumento. Verifica la versione effettivamente installata prima di registrarla nel progetto.
+Le release e le istruzioni sono state verificate sulle fonti ufficiali. I test Keel coprono il rilevamento nel repository. I comandi dei marketplace installano la versione offerta dallo strumento. Verifica la versione effettivamente installata prima di registrarla nel progetto.
 
 ## GitHub Spec Kit
 
@@ -62,9 +62,9 @@ Dopo l'installazione, esegui nell'agente `bmad setup` e `bmad status`. [Installe
 
 ## Risolvere le sovrapposizioni
 
-- Spec Kit e BMad possono creare specifiche, piani ed elenchi di task. Affida ciascuna funzionalità a un solo strumento. Mantieni `docs/features/<feature>.md` e il contratto OpenAPI come artefatti richiesti da 86k.
+- Spec Kit e BMad possono creare specifiche, piani ed elenchi di task. Affida ciascuna funzionalità a un solo strumento. Mantieni `docs/features/<feature>.md` e il contratto OpenAPI come artefatti richiesti da Keel.
 - I file di contesto BMad e gli hook di Spec Kit possono aggiungere istruzioni. Mantieni gli adattatori come rimandi e raccogli le regole del progetto in `AGENTS.md`. Rivedi le modifiche a CI, permessi e configurazione Claude prima di accettarle. (DOC-11, SEC-A2)
 - Superpowers può proporre la chiusura del branch o la revisione. Rispetta i permessi del repository e la revisione umana obbligatoria della PR. L'agente può proporre le opzioni all'utente. (GIT-1, SEC-A7)
-- Se una skill propone di saltare un passo, segui la procedura in `AGENTS.md` ed esegui i controlli 86k nell'ordine stabilito. (TST-10, SEC-A3)
+- Se una skill propone di saltare un passo, segui la procedura in `AGENTS.md` ed esegui i controlli Keel nell'ordine stabilito. (TST-10, SEC-A3)
 
-`86k status` segnala con avvisi le skill che non rileva nei file del progetto. Per le installazioni a livello utente o da marketplace, verifica la disponibilità nel catalogo dello strumento.
+`keel status` segnala con avvisi le skill che non rileva nei file del progetto. Per le installazioni a livello utente o da marketplace, verifica la disponibilità nel catalogo dello strumento.

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { Linter } from "eslint";
 import { createRepo } from "./helpers.mjs";
 
-const cli = fileURLToPath(new URL("../bin/86k-check.mjs", import.meta.url));
+const cli = fileURLToPath(new URL("../bin/keel-check.mjs", import.meta.url));
 const run = (repo, ...args) => spawnSync(process.execPath, [cli, ...args], { cwd: repo.dir, encoding: "utf8" });
 
 describe("ESLint disable directives", () => {

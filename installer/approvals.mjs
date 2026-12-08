@@ -1,6 +1,6 @@
 /**
  * Pre-approved dependencies of blueprints (DEP-1). A blueprint's package manifests are reviewed
- * with the framework, so `86k bootstrap` records their exact declarations in the project's
+ * with the framework, so `keel bootstrap` records their exact declarations in the project's
  * approvals file. The project's CODEOWNERS still review that file in the bootstrap PR.
  */
 import fs from "node:fs";
@@ -39,8 +39,8 @@ export function missingApprovals(approvals, sources, { version, date }) {
     .filter(({ name, section, spec }) => !known.has(`${name}|${section}|${spec}`))
     .map((declaration) => ({
       ...declaration,
-      reason: `Installed by the 86k blueprint ${blueprint}`,
-      approvedBy: `86k framework v${version} (blueprint ${blueprint})`,
+      reason: `Installed by the Keel blueprint ${blueprint}`,
+      approvedBy: `Keel framework v${version} (blueprint ${blueprint})`,
       date,
     })));
 }

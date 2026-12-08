@@ -11,9 +11,9 @@
 | TST-7 | Tests MUST NOT be skipped, deleted, weakened or marked as expected failures to make CI green. A flaky test is fixed or quarantined through an issue with an owner and a date. | review (agents: hard rule) |
 | TST-8 | Tests are deterministic: no real network, no shared database, no wall clock (inject `now`), no random without seed. | review |
 | TST-9 | Test names describe behaviour: `it("rejects an empty note title")`. | review |
-| TST-10 | The full suite and the 86k test gate run in blocking CI steps on every pull request. | ci-policy (`requiredCommands`) |
-| TST-11 | A change to production code in services, domain, routes, repositories or features adds or changes a corresponding test. Use a matching test filename or an explicit source-to-suite mapping. | `86k check tests` |
-| TST-12 | Changed production files meet the project’s per-file line threshold, 80% by default, based on a fresh LCOV report. For an exceptional case, the PR body may include a `Tests-Waiver` line with the reason and evidence for the human reviewer. | `86k check tests` and PR review |
+| TST-10 | The full suite and the Keel test gate run in blocking CI steps on every pull request. | ci-policy (`requiredCommands`) |
+| TST-11 | A change to production code in services, domain, routes, repositories or features adds or changes a corresponding test. Use a matching test filename or an explicit source-to-suite mapping. | `keel check tests` |
+| TST-12 | Changed production files meet the project’s per-file line threshold, 80% by default, based on a fresh LCOV report. For an exceptional case, the PR body may include a `Tests-Waiver` line with the reason and evidence for the human reviewer. | `keel check tests` and PR review |
 | TST-13 | UI components have behavioural tests. Database migrations must run twice with zero pending files on the second run. | review and CI |
 
 ## Test pyramid

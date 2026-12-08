@@ -2,7 +2,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import standaloneCode from "ajv/dist/standalone/index.js";
 import addFormats from "ajv-formats";
 
-const schemaId = "https://contract.86k.invalid/schema";
+const schemaId = "https://contract.keel.invalid/schema";
 const schemaPrefix = "#/components/schemas/";
 const sections = ["path", "query", "header"];
 const helpers = new Set([

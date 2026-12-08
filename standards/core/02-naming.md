@@ -9,7 +9,7 @@ keep the original word; record each such term once in the project glossary
 
 | ID | Rule | Enforcement |
 |---|---|---|
-| NAM-F1 | File names are `kebab-case`; dotted suffixes are allowed (`user.service.test.ts`, `vite.config.ts`). React components in `.tsx/.jsx` and their test/stories files MAY be `PascalCase` (`NoteList.tsx`, `AppShell.test.ts`); React hook files MAY be `useCamelCase` (`useNotesPage.ts`). | eslint `86k/filename-case` |
+| NAM-F1 | File names are `kebab-case`; dotted suffixes are allowed (`user.service.test.ts`, `vite.config.ts`). React components in `.tsx/.jsx` and their test/stories files MAY be `PascalCase` (`NoteList.tsx`, `AppShell.test.ts`); React hook files MAY be `useCamelCase` (`useNotesPage.ts`). | eslint `keel/filename-case` |
 | NAM-F2 | One main export per file; the file is named after it (`calculate-page-count.ts` exports `calculatePageCount`). | review |
 | NAM-F3 | Tests sit next to the code: `<name>.test.ts`. End-to-end tests live in `e2e/`. | review |
 

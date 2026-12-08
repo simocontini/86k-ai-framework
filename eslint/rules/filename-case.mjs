@@ -1,5 +1,5 @@
 /**
- * Rule `86k/filename-case` (standard NAM-F1).
+ * Rule `keel/filename-case` (standard NAM-F1).
  * Every dot-separated segment of a file name must be kebab-case, with two React conventions:
  * - the first segment may be PascalCase in `.tsx`/`.jsx` files (components) and in their
  *   test/spec/stories companions (`AppShell.test.ts`);

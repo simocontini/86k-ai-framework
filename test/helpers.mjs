@@ -12,7 +12,7 @@ import path from "node:path";
  * @returns {{ dir: string, write: (files: Record<string, string>) => void, commit: (message: string) => void, base: string }}
  */
 export function createRepo(files = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "86k-check-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "keel-check-"));
   const run = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   run("init", "-q", "-b", "main");
   run("config", "user.email", "test@example.invalid");

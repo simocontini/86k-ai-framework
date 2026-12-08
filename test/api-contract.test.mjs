@@ -208,13 +208,13 @@ describe("offline OpenAPI profile", () => {
   it("requires an idempotency header only for mutations declaring the policy", () => {
     const raw = contract();
     const base = raw.paths[itemPath].get;
-    const post = { ...base, operationId: "createShipment", "x-86k-idempotent": true };
+    const post = { ...base, operationId: "createShipment", "x-keel-idempotent": true };
     raw.paths[itemPath].post = post;
     assert.throws(() => validateContract(raw), /Idempotency-Key/i);
     post.parameters = [{ name: "idempotency-key", in: "header", required: true, schema: shipment }];
     assert.equal(validateContract(raw).operations.at(-1).id, "createShipment");
-    delete post["x-86k-idempotent"];
-    assert.throws(() => validateContract(raw), /x-86k-idempotent/i);
+    delete post["x-keel-idempotent"];
+    assert.throws(() => validateContract(raw), /x-keel-idempotent/i);
     post.parameters[0].required = false;
     assert.equal(validateContract(raw).operations.length, 2);
   });

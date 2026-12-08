@@ -41,7 +41,7 @@ function hasBmad(cwd, dirs) {
 /**
  * Lists skill sets without visible project markers. Hosts may also have user-level plugins.
  * @param {string} cwd consumer repository
- * @param {string[]} tools installed 86k adapter names
+ * @param {string[]} tools installed Keel adapter names
  * @returns {string[]} advisory status messages
  */
 export function recommendedSkillWarnings(cwd, tools) {

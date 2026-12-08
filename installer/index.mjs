@@ -1,5 +1,5 @@
 /**
- * Installer entry points shared by `86k init`, `86k sync` and `86k-check adapters`.
+ * Installer entry points shared by `keel init`, `keel sync` and `keel-check adapters`.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -67,10 +67,10 @@ export function install(projectRoot, options) {
  */
 export function verify(projectRoot) {
   const lock = readLock(projectRoot);
-  if (lock === null) return [`${LOCK_FILE} not found: run '86k init'.`];
+  if (lock === null) return [`${LOCK_FILE} not found: run 'keel init'.`];
   const settings = normalizeOptions(lock);
   const plan = buildPlan({ frameworkRoot: FRAMEWORK_ROOT, projectRoot, ...settings, version: FRAMEWORK_VERSION });
   const errors = verifyPlan(plan, { projectRoot, lockedPaths: Object.keys(lock.managed ?? {}) });
   if (lock.framework !== FRAMEWORK_VERSION) errors.unshift(`Installed with framework ${lock.framework}, running ${FRAMEWORK_VERSION}.`);
-  return errors.length > 0 ? [...errors, "Run '86k sync' for managed files. Restore missing project-owned files explicitly."] : [];
+  return errors.length > 0 ? [...errors, "Run 'keel sync' for managed files. Restore missing project-owned files explicitly."] : [];
 }

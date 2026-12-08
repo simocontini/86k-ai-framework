@@ -1,0 +1,91 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Keel Admin UI — copertina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  html, body { margin: 0; background: var(--surface); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .cover svg { position: absolute; inset: 0; }
+  .ink { fill: var(--action-primary); }
+  .accent { fill: var(--accent); }
+  .tint { fill: var(--accent-border); }
+  .mid { fill: var(--border-input); }
+  .ok { fill: var(--success-dot); }
+  .tile-lg { rx: var(--radius-lg); }
+  .tile-xs { rx: var(--radius-xs); }
+  .tile-pill-s { rx: 27px; }
+  .name { position: absolute; left: 40px; bottom: 32px; max-width: 440px; }
+  .name h1 { margin: 0; font-family: var(--font-sans); font-size: 88px; line-height: .95; font-weight: 600; letter-spacing: -0.035em; color: var(--ink); }
+  .name p { margin: 12px 0 0; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+  <!--
+  blocks: action-primary 56×240 (lastra), accent 176×116, accent-border 184×54, border-input 56×54 pillola, success-dot 120×54 pillola
+  arrangement: una lastra alta con satelliti in griglia modulare a destra di x=480, come shell + pannello di un'admin
+  pattern: "geometric, modular, dense UI → tiles cut by the radius tokens" — un sistema fatto di tabelle e controlli densi; righe di tessere con una riga selezionata in accent
+  scales: colonne 56px, gap space-2 (8px), margini space-6 (24px), passo del pattern space-8 (32px); raggi radius-lg (blocchi), radius-xs (tessere), pillole a metà del lato corto
+  -->
+  <rect class="ink tile-lg" x="496" y="24" width="56" height="240"/>
+  <rect class="accent tile-lg" x="560" y="24" width="184" height="116"/>
+  <rect class="tint tile-lg" x="752" y="24" width="184" height="54"/>
+  <rect class="mid tile-pill-s" x="752" y="86" width="56" height="54"/>
+  <rect class="ok tile-pill-s" x="816" y="86" width="120" height="54"/>
+  <rect class="mid tile-xs" x="560" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="592" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="624" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="656" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="688" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="720" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="752" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="784" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="816" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="848" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="880" y="148" width="20" height="20"/>
+  <rect class="tint tile-xs" x="912" y="148" width="20" height="20"/>
+  <rect class="accent tile-xs" x="560" y="180" width="20" height="20"/>
+  <rect class="accent tile-xs" x="592" y="180" width="20" height="20"/>
+  <rect class="accent tile-xs" x="624" y="180" width="20" height="20"/>
+  <rect class="accent tile-xs" x="656" y="180" width="20" height="20"/>
+  <rect class="accent tile-xs" x="688" y="180" width="20" height="20"/>
+  <rect class="accent tile-xs" x="720" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="752" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="784" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="816" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="848" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="880" y="180" width="20" height="20"/>
+  <rect class="tint tile-xs" x="912" y="180" width="20" height="20"/>
+  <rect class="mid tile-xs" x="560" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="592" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="624" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="656" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="688" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="720" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="752" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="784" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="816" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="848" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="880" y="212" width="20" height="20"/>
+  <rect class="tint tile-xs" x="912" y="212" width="20" height="20"/>
+  <rect class="mid tile-xs" x="560" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="592" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="624" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="656" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="688" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="720" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="752" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="784" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="816" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="848" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="880" y="244" width="20" height="20"/>
+  <rect class="tint tile-xs" x="912" y="244" width="20" height="20"/>
+</svg>
+<div class="name"><h1>Keel<br>Admin UI</h1><p>Sistema neutro per interfacce d'amministrazione.</p></div>
+</div>
+</body>
+</html>
