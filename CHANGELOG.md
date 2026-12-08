@@ -5,6 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- The starter's own template repository can keep CI green before the bootstrap. `86k-check project` accepts a missing `.framework/project.json` when `FRAMEWORK_TEMPLATE_REPOSITORY` is `true`, and `ci-policy` accepts that variable only as `${{ github.event.repository.is_template }}`, so products created from the template still need the file (DOC-12). `86k bootstrap` removes the starter's placeholder `test` script (`STARTER_TEST_SCRIPT`) so the web blueprint installs the real one.
+
 ### Changed
 - The framework repository is public. The guides, README, release notes and the `package.json` template install it over HTTPS (`git+https://github.com/simocontini/86k-ai-framework.git#vX.Y.Z`); the deploy-key and SSH host-key setup for CI is gone. ADR-0003 carries a dated update. The `bootstrap-mvp` skill no longer points to private access when the install fails.
 

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { checkProject } from "../checks/index.mjs";
-import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_NAME, toPackageName } from "../installer/bootstrap.mjs";
+import { blueprintsForDesign, bootstrapProject, isBootstrapped, STARTER_NAME, STARTER_TEST_SCRIPT, toPackageName } from "../installer/bootstrap.mjs";
 import { FRAMEWORK_VERSION, readLock, verify } from "../installer/index.mjs";
 import { buildProjectSettings, DEFAULT_ACCENT, PROJECT_FILE, readProjectSettings, validateProjectSettings } from "../installer/project.mjs";
 
@@ -116,6 +116,21 @@ describe("86k bootstrap", () => {
     assert.equal(toPackageName("  Ops & Billing!  "), "ops-billing");
   });
 
+  it("replaces the starter's placeholder test script with the blueprint's", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true, scripts: { test: STARTER_TEST_SCRIPT } }));
+    bootstrapProject(dir, ANSWERS, { now: NOW });
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    assert.equal(manifest.scripts.test, "pnpm -r --if-present run test");
+  });
+
+  it("keeps a project's own test script", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true, scripts: { test: "vitest run" } }));
+    bootstrapProject(dir, ANSWERS, { now: NOW });
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts.test, "vitest run");
+  });
+
   it("selects only blueprints this framework version provides", () => {
     assert.deepEqual(blueprintsForDesign("86k-admin-ui", []), []);
     assert.deepEqual(blueprintsForDesign("unknown"), []);
@@ -166,6 +181,15 @@ describe("86k-check project", () => {
   it("fails on a missing file when the project requires it", () => {
     const result = checkProject({ cwd: createProject(), config: { project: { required: true } } });
     assert.match(result.errors[0], /not found/);
+  });
+
+  it("allows the missing file only in a GitHub template repository", () => {
+    const required = { project: { required: true } };
+    const template = checkProject({ cwd: createProject(), config: required, env: { FRAMEWORK_TEMPLATE_REPOSITORY: "true" } });
+    assert.deepEqual(template.errors, []);
+    assert.match(template.notes[0], /template repository/);
+    const product = checkProject({ cwd: createProject(), config: required, env: { FRAMEWORK_TEMPLATE_REPOSITORY: "false" } });
+    assert.match(product.errors[0], /not found/);
   });
 
   it("passes for a bootstrapped project", () => {

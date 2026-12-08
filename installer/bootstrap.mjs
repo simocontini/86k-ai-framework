@@ -14,6 +14,12 @@ import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjec
 /** Package name of the starter template repository; the bootstrap renames it after the product. */
 export const STARTER_NAME = "86k-mvp-starter";
 
+/**
+ * Placeholder `test` script of the starter template, which has no code to test before the
+ * bootstrap. The bootstrap removes it so that the web blueprint installs the real script.
+ */
+export const STARTER_TEST_SCRIPT = "node -e \"console.log('No tests before bootstrap: run the bootstrap-mvp skill.')\"";
+
 /** Blueprints applied for each design system choice. Entries missing from this framework version are skipped. */
 export const DESIGN_BLUEPRINTS = {
   "86k-admin-ui": ["web-vite-shadcn", "86k-admin-ui"],
@@ -49,7 +55,19 @@ export function toPackageName(name) {
 }
 
 /**
- * Renames a project still named after the starter: package name and AGENTS.md title.
+ * Drops the starter's placeholder test script; any other test script is kept.
+ * @param {{ scripts?: Record<string, string> }} manifest parsed package.json
+ * @returns {object}
+ */
+function withoutPlaceholderTest(manifest) {
+  if (manifest.scripts?.test !== STARTER_TEST_SCRIPT) return manifest;
+  const { test: _placeholder, ...scripts } = manifest.scripts;
+  return { ...manifest, scripts };
+}
+
+/**
+ * Renames a project still named after the starter: package name and AGENTS.md title. Also drops
+ * the starter's placeholder test script.
  * @param {string} projectRoot project root
  * @param {string} productName product name from the answers
  * @param {boolean} dryRun report without writing
@@ -65,7 +83,7 @@ function renameStarter(projectRoot, productName, dryRun) {
   const title = `# AGENTS.md — ${STARTER_NAME}\n`;
   if (agents?.startsWith(title)) log.push({ path: "AGENTS.md", action: "updated" });
   if (dryRun) return log;
-  fs.writeFileSync(manifestFile, `${JSON.stringify({ ...manifest, name: toPackageName(productName) }, null, 2)}\n`);
+  fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(productName) }, null, 2)}\n`);
   if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
   return log;
 }

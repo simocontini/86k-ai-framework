@@ -151,6 +151,15 @@ jobs:
     assert.equal(errors.length, 4, errors.join("\n"));
   });
 
+  it("accepts the template flag only from GitHub's repository metadata", () => {
+    const withFlag = (value) => goodWorkflow.replace("    runs-on: ubuntu-latest\n", `    runs-on: ubuntu-latest\n    env:\n      FRAMEWORK_TEMPLATE_REPOSITORY: ${value}\n`);
+    const check = (workflow) => checkCiPolicy({ cwd: createRepo({ ".github/workflows/ci.yml": workflow, ".framework/action-pins.json": pins }).dir, config }).errors;
+    assert.deepEqual(check(withFlag("${{ github.event.repository.is_template }}")), []);
+    assert.match(check(withFlag('"true"')).join("\n"), /FRAMEWORK_TEMPLATE_REPOSITORY/);
+    const stepFlag = goodWorkflow.replace("      - run: pnpm exec 86k-check all\n", "      - run: pnpm exec 86k-check all\n        env:\n          FRAMEWORK_TEMPLATE_REPOSITORY: true\n");
+    assert.match(check(stepFlag).join("\n"), /FRAMEWORK_TEMPLATE_REPOSITORY/);
+  });
+
   it("fails when there is no workflow at all", () => {
     const repo = createRepo();
     assert.equal(checkCiPolicy({ cwd: repo.dir, config }).errors.length, 1);
