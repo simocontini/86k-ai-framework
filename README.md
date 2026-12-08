@@ -36,12 +36,12 @@ The default [TypeScript profile layout](standards/profiles/ts-fullstack/structur
 
 ## Quick start
 
-Use the `v0.4.0` tag once it is published. Until then, replace `v0.4.0` in the
-command with the full SHA of an accessible framework commit that contains the
-changes you need. For private repository access, see the [installation guide](docs/getting-started.en.md).
+The framework repository is public: install it over HTTPS from a release tag, with no SSH key
+or deploy key. To try an unreleased revision, replace `v0.4.0` in the command with the full
+commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```

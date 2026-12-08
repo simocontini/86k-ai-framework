@@ -1,6 +1,6 @@
 # Provare il flusso 86k su Replit
 
-Usa un repository GitHub temporaneo con un commit iniziale vuoto. Importalo da GitHub in Replit. In Shell, confronta `node --version` e `pnpm --version` con la [guida all'installazione](getting-started.it.md). Usa un tag del framework pubblicato o lo SHA di un commit accessibile. Configura l'accesso al repository privato come indicato nella guida.
+Usa un repository GitHub temporaneo con un commit iniziale vuoto. Importalo da GitHub in Replit. In Shell, confronta `node --version` e `pnpm --version` con la [guida all'installazione](getting-started.it.md). Usa un tag del framework pubblicato o lo SHA di un commit accessibile. Il repository del framework è pubblico, quindi non serve configurare l'accesso.
 
 ## Prima della funzionalità
 

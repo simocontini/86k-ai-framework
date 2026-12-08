@@ -38,13 +38,12 @@ La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene
 
 ## Avvio rapido
 
-Usa il tag `v0.4.0` quando sarà pubblicato. Fino ad allora, sostituisci `v0.4.0`
-nel comando con lo SHA completo di un commit del framework che puoi scaricare e
-che contiene le modifiche che ti servono. Per l'accesso al repository privato,
-consulta la [guida all'installazione](docs/getting-started.it.md).
+Il repository del framework è pubblico: installalo via HTTPS da un tag di rilascio, senza
+chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.4.0`
+nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+ssh://git@github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```

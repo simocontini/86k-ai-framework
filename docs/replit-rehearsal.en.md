@@ -1,6 +1,6 @@
 # Rehearse the 86k feature workflow on Replit
 
-Use a disposable GitHub repository with an empty baseline commit. Import it from GitHub into Replit. In Shell, check `node --version` and `pnpm --version` against the [installation guide](getting-started.en.md). Use a published framework tag or an accessible, pinned commit. Configure private repository access as described in that guide.
+Use a disposable GitHub repository with an empty baseline commit. Import it from GitHub into Replit. In Shell, check `node --version` and `pnpm --version` against the [installation guide](getting-started.en.md). Use a published framework tag or an accessible, pinned commit. The framework repository is public, so no access setup is needed.
 
 ## Before the feature
 
