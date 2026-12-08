@@ -15,7 +15,9 @@ Before `keel init` this skill is not in the project yet: read it from `node_modu
 3. Read two or three representative features end to end to learn the real conventions: folders, naming, error handling, test style.
 
 ## 2. Install the framework
-List every package the guide's install command would add or change (`@keel/ai-framework` and, when missing or older, `eslint` and `typescript`) and ask the user to approve them all before running it (SEC-A2). Then follow the guide: install them with the framework pinned to a release that contains the `keel` commands and this skill (later than v0.4.0, which still used the `86k` names; until that release exists, pin the full commit SHA of the framework's `main`), run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
+Read the current declarations in `package.json` and list every package the guide's install command would add or change (`@keel/ai-framework` and, when missing or older, `eslint` and `typescript`), with current → new spec, and ask the user to approve them all before running it (SEC-A2). Then follow the guide: install them with the framework pinned to a release that contains the `keel` commands and this skill (later than v0.4.0, which still used the `86k` names; until that release exists, pin the full commit SHA of the framework's `main`), run `pnpm exec keel init --dry-run`, show the diff, then `keel init` (with `--no-gates` when the user wants the CI gates later). The installer keeps existing values and reports conflicts: report them, do not overwrite.
+
+The guide's commands use pnpm. A project on npm or Yarn keeps its own package manager, so its lockfile and CI stay valid: install with `npm install -D` or `yarn add -D` and run the tools with `npx` or `yarn` instead of `pnpm exec`. Moving to pnpm is a separate change that needs the user's approval, with the lockfile and the CI workflow updated together.
 
 ## 3. Write the map
 1. Create `docs/architecture.md`: components and their responsibility, directory map, data flow of one request, where business rules live today, external services, how to run, test and deploy. Only facts you read, each with its path; mark guesses as questions.
@@ -32,7 +34,7 @@ pnpm run lint
 ```
 `--init` rewrites `.framework/approved-dependencies.json` with name-only entries: run it once, when the file holds no approvals yet. If it already has entries (a second adoption run, an earlier upgrade), keep them and add the missing packages by hand with `update-dependency` step 3.2. In both cases, a package the install changed (for example `eslint` from `^8` to `^9.39.5`) also needs an exact entry with `section` and `spec`, because a name-only entry does not approve a changed declaration.
 
-Record what fails. Lint errors on legacy code are never silenced with disables: list them for `refactor-complexity`, or propose a path-scoped exception backed by an ADR with an expiry date (`write-adr`).
+This first run is a diagnosis: the diff-based checks compare `<base>...HEAD` and do not see uncommitted adoption changes yet. The gate that counts runs in step 5, after the commit. Record what fails. Lint errors on legacy code are never silenced with disables: list them for `refactor-complexity`, or propose a path-scoped exception backed by an ADR with an expiry date (`write-adr`).
 
 ## 5. Hand over
 Adoption does not create `.framework/project.json`, which describes a product started from the starter; `AGENTS.md` routes a codebase that predates Keel here, not to `bootstrap-mvp`.

@@ -10,7 +10,7 @@ Rules: `standards/core/06-documentation.md` (DOC-3), `05-testing.md` (TST-2). Ad
 The output is one file, `docs/features/<feature>.md`, started from `docs/features/_template.md`. No design document, brainstorming notes or second spec anywhere else.
 
 ## 1. Look before you ask
-Read `AGENTS.md`, `.framework/project.json`, the specs in `docs/features/` and the code closest to the request. Never ask what the project already answers or reopen what the user has decided. Note what the change would touch and any constraint or conflict you find.
+Read `AGENTS.md` (its Project details), `.framework/project.json` when it exists (a project adopted with `adopt-keel`, or one still in `bootstrap-mvp`, has none: use the README and `docs/architecture.md` instead), the specs in `docs/features/` and the code closest to the request. Never ask what the project already answers or reopen what the user has decided. Note what the change would touch and any constraint or conflict you find.
 
 ## 2. Decide what is missing
 Everything that matters is in the request ("add a CSV export button to the orders list, admins only") → write the spec directly (step 4) and show it.

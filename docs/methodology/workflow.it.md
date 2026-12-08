@@ -56,7 +56,8 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
-- Gli stati 0–2 usano `write-spec` per la spec e, per le funzionalità più
+- Gli stati 0–2 usano `write-spec` quando il lavoro richiede una spec
+  (classi M e L; una modifica di classe S non ne ha) e, per le funzionalità più
   lunghe, `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
   usa `verify-done`, che collega ogni criterio di accettazione a una prova
   aggiornata, e `review-change` rilegge il diff prima della PR.

@@ -24,7 +24,7 @@ Follow `docs/methodology/workflow.en.md`. Report the current state number at eac
 4. More than a few steps → run `plan-work`: the plan goes in the spec's `## Plan` section, never in a separate file.
 
 ## 3. Test first
-Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail.
+Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail. With a plan, write and commit the tests one step at a time as `plan-work` section 4 says, not all at once, so every step can end green.
 1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).
 2. Endpoints → integration tests: success, validation error, unauthenticated, unauthorized/other tenant, not found, conflict.
 3. Run them and confirm they fail for the expected reason. Commit: `test(<feature>): ...`.
@@ -46,4 +46,4 @@ UI: compose the components of `shared/ui` (and `docs/design-system` when present
 Run the `review-change` skill on the diff and fix its findings, then the `update-docs` skill. Commit the results.
 
 ## 6. Verify and open the PR
-Run the `verify-done` skill on the final commit: `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`, fresh, with every acceptance criterion mapped to a passing test. Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. If blocked, stop and report. Then open the PR with the template filled (class, states, evidence).
+Run the `verify-done` skill on the final commit: `pnpm run typecheck && pnpm run lint && pnpm run test` and `pnpm exec keel-check all --base origin/main`, fresh, with every acceptance criterion mapped to a passing test. Fix causes with the `debug-systematically` skill; never disable a rule or skip a test. A fix that changes code goes back through step 5 (review and docs) and is committed before you run `verify-done` again. If blocked, stop and report. Then open the PR with the template filled (class, states, evidence).

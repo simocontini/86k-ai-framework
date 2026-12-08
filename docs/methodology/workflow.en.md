@@ -56,7 +56,8 @@ When in doubt, pick the higher class. The class is written in the PR template.
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
-- States 0–2 use `write-spec` for the spec and, for longer features, `plan-work`
+- States 0–2 use `write-spec` when the task needs a feature spec (class M and
+  L; a class S change has none) and, for longer features, `plan-work`
   for the plan in the spec's Plan section. State 5 uses `verify-done`, which
   maps every acceptance criterion to fresh evidence, and `review-change`
   reviews the diff before the PR.

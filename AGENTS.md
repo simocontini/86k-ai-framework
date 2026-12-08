@@ -3,7 +3,7 @@
 ## First open
 
 - Check the host for the [recommended skills](docs/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow Keel standards when instructions conflict. (DOC-5, SEC-A2)
-- In a consumer project, run `keel init` from its root if the project layout is missing, then inspect `keel status`. An existing codebase is adopted with the `adopt-keel` skill. This framework source repository already has its own layout. (ARC-7, DOC-9)
+- An existing codebase is adopted with the `adopt-keel` skill, which runs `keel init --dry-run` and asks for approval before `keel init` writes anything. In any other consumer project, run `keel init` from its root if the project layout is missing, then inspect `keel status`. This framework source repository already has its own layout. (ARC-7, DOC-9)
 - To start a new product, do not build it in this repository. Create a repository from the `Keel-starter` template and open that one; its agent runs the `bootstrap-mvp` skill. See the [getting started guide](docs/getting-started.en.md). (DOC-12)
 
 ## Required feature workflow
