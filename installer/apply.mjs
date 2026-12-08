@@ -115,7 +115,7 @@ export function verifyPlan(plan, { projectRoot, lockedPaths }) {
   for (const entry of plan) {
     const current = readText(path.join(projectRoot, entry.path));
     if (["managed", "adapter"].includes(entry.kind)) expected.add(entry.path);
-    if (current === null && entry.removable) continue;
+    if (current === null && (entry.removable || entry.layout)) continue;
     if (current === null) errors.push(`Missing ${entry.path}`);
     else if (entry.kind === "managed" && current !== entry.content) errors.push(`${entry.path} differs from the framework version (edited locally or framework upgraded)`);
     else if (entry.kind === "json" && !containsJson(JSON.parse(current), entry.fragment)) errors.push(`${entry.path} lacks the framework settings`);

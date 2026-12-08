@@ -31,15 +31,13 @@ describe("blueprints", () => {
     for (const { description } of listBlueprints()) assert.ok(description.length > 20);
   });
 
-  it("installs blueprint files as project-owned, strips .tpl and renders placeholders", () => {
+  it("installs optional tooling and leaves the product directories empty of source files", () => {
     const dir = createProject();
     install(dir, { blueprints: ["devcontainer", "ts-fullstack-skeleton"] });
     assert.ok(exists(dir, ".devcontainer/devcontainer.json"));
-    assert.ok(exists(dir, "apps/api/src/domain/note.ts"));
-    assert.ok(exists(dir, "packages/notes-domain/src/domain/note-title.ts"));
-    assert.ok(exists(dir, "apps/api/package.json"));
-    assert.ok(!exists(dir, "apps/api/package.json.tpl"));
-    assert.match(fs.readFileSync(path.join(dir, "apps/api/package.json"), "utf8"), /"@demo-app\/api"/);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "apps/api/src/domain")), ["README.md"]);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "packages/domain-shared")), ["README.md"]);
+    assert.ok(!exists(dir, "apps/api/package.json"));
     // the existing root package.json is project-owned: never overwritten without --force
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).name, "demo-app");
     assert.deepEqual(readLock(dir).blueprints, ["devcontainer", "ts-fullstack-skeleton"]);
@@ -60,81 +58,44 @@ describe("blueprints", () => {
     assert.match(execFileSync("node", [BIN, "blueprints"], { encoding: "utf8" }), /ts-fullstack-skeleton/);
   });
 
-  it("keeps a removed notes example out of status and sync while refreshing managed rules", () => {
+  it("creates every profile directory with a one-line README and installs no Notes source", () => {
     const dir = createProject();
-    const rules = ".framework/standards/core/01-architecture.md";
-    const removed = [
-      "apps/api/src/domain/access.ts",
-      "apps/api/src/domain/errors.ts",
-      "apps/api/src/domain/note.ts",
-      "apps/api/src/integration/notes-http.test.ts",
-      "apps/api/src/integration/notes-routes.test.ts",
-      "apps/api/src/lib/http.ts",
-      "apps/api/src/lib/session.ts",
-      "apps/api/src/repositories/note-repository.ts",
-      "apps/api/src/routes/notes-http.ts",
-      "apps/api/src/routes/notes.ts",
-      "apps/api/src/services/note-service.test.ts",
-      "apps/api/src/services/note-service.ts",
-      "apps/web/src/features/notes/NotesPage.tsx",
-      "apps/web/src/features/notes/components/NoteList.tsx",
-      "apps/web/src/features/notes/domain/note-view.test.ts",
-      "apps/web/src/features/notes/domain/note-view.ts",
-      "apps/web/src/features/notes/hooks/useNotes.ts",
-      "apps/web/src/shared/api/client.test.ts",
-      "apps/web/src/shared/api/client.ts",
-      "packages/api-spec/openapi.yaml",
-      "packages/api-spec/scripts/codegen.mjs",
-      "packages/api-spec/scripts/openapi.mjs",
-      "packages/api-spec/src/generated/notes-contract.d.mts",
-      "packages/api-spec/src/generated/notes-contract.mjs",
-      "packages/api-spec/src/notes-schema.test.ts",
-      "packages/api-spec/src/notes-schema.ts",
-      "packages/api-spec/test/contract.test.ts",
-      "packages/notes-domain/package.json",
-      "packages/notes-domain/src/domain/note-title.test.ts",
-      "packages/notes-domain/src/domain/note-title.ts",
-      "packages/db/migrations/0001_create_notes.sql",
-      "docs/features/notes.md",
-      "docs/features/notes.it.md",
+    execFileSync(process.execPath, [BIN, "init"], { cwd: dir });
+    const leaves = [
+      "apps/api/src/routes", "apps/api/src/middleware", "apps/api/src/services", "apps/api/src/domain",
+      "apps/api/src/repositories", "apps/api/src/config", "apps/web/src/app", "apps/web/src/features",
+      "apps/web/src/shared/ui", "apps/web/src/shared/api", "apps/web/src/shared/lib",
+      "packages/api-spec", "packages/contracts", "packages/domain-shared", "packages/db",
+      "docs/features", "docs/adr", "docs/api",
     ];
-    execFileSync(process.execPath, [BIN, "init", "--blueprints", "ts-fullstack-skeleton"], { cwd: dir });
-    for (const file of removed) fs.unlinkSync(path.join(dir, file));
-    const status = execFileSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
-    assert.match(status, /In sync/);
-
-    fs.writeFileSync(path.join(dir, "README.md"), "# My product\n");
-    const originalRules = fs.readFileSync(path.join(dir, rules), "utf8");
-    fs.appendFileSync(path.join(dir, rules), "\nStale wording.\n");
-    execFileSync(process.execPath, [BIN, "sync"], { cwd: dir });
-
-    assert.ok(removed.every((file) => !exists(dir, file)));
-    assert.equal(fs.readFileSync(path.join(dir, "README.md"), "utf8"), "# My product\n");
-    assert.equal(fs.readFileSync(path.join(dir, rules), "utf8"), originalRules);
-    assert.deepEqual(readLock(dir).blueprints, ["ts-fullstack-skeleton"]);
+    for (const directory of leaves) {
+      assert.deepEqual(fs.readdirSync(path.join(dir, directory)), ["README.md"], directory);
+      assert.match(fs.readFileSync(path.join(dir, directory, "README.md"), "utf8"), /^[^\n]+\n$/);
+    }
+    assert.ok(exists(dir, "tsconfig.json"));
     assert.deepEqual(verify(dir), []);
   });
 
-  it("leaves previously installed blueprint files alone when adding another blueprint", () => {
+  it("reports missing and unexpected layers without replacing product files on sync", () => {
     const dir = createProject();
-    const notes = "apps/api/src/routes/notes.ts";
-    execFileSync(process.execPath, [BIN, "init", "--blueprints", "ts-fullstack-skeleton"], { cwd: dir });
-    fs.unlinkSync(path.join(dir, notes));
-    fs.writeFileSync(path.join(dir, "README.md"), "# My product\n");
-    execFileSync(process.execPath, [BIN, "add", "iac-adr", "--force"], { cwd: dir });
-    assert.ok(exists(dir, "docs/adr/0001-production-platform.md"));
-    assert.ok(!exists(dir, notes));
-    assert.equal(fs.readFileSync(path.join(dir, "README.md"), "utf8"), "# My product\n");
-  });
-
-  it("preserves removal when refreshing an installation through the public installer", () => {
-    const dir = createProject();
-    const noteRoute = "apps/api/src/routes/notes.ts";
+    const status = () => spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
     install(dir, { blueprints: ["ts-fullstack-skeleton"] });
-    fs.unlinkSync(path.join(dir, noteRoute));
-    install(dir, readLock(dir));
-    assert.ok(!exists(dir, noteRoute));
-    assert.deepEqual(verify(dir), []);
+    const product = path.join(dir, "apps/api/src/routes/product.ts");
+    const retiredExample = path.join(dir, "apps/api/src/routes/notes.ts");
+    fs.writeFileSync(product, "export const component = 42;\n");
+    fs.writeFileSync(retiredExample, "old sample\n");
+    fs.unlinkSync(retiredExample);
+    fs.mkdirSync(path.join(dir, "apps/api/src/logic"));
+    assert.equal(status().status, 0);
+    assert.match(status().stdout, /Unexpected layer apps\/api\/src\/logic/);
+    fs.unlinkSync(path.join(dir, "packages/contracts/README.md"));
+    fs.rmdirSync(path.join(dir, "packages/contracts"));
+    assert.equal(status().status, 1);
+    assert.match(status().stdout, /Missing directory packages\/contracts/);
+    execFileSync(process.execPath, [BIN, "sync"], { cwd: dir });
+    assert.ok(!exists(dir, "packages/contracts"));
+    assert.ok(!fs.existsSync(retiredExample));
+    assert.equal(fs.readFileSync(product, "utf8"), "export const component = 42;\n");
   });
 
   it("merges an existing manifest without overwriting conflicting values, even with force", () => {
@@ -168,9 +129,7 @@ describe("blueprints", () => {
     assert.deepEqual(merged.engines, { pnpm: ">=10", node: ">=22.18" });
     assert.equal(merged.devDependencies["@86k/ai-framework"], "file:./framework.tgz");
     assert.match(merged.devDependencies.eslint, /9\./);
-    const api = JSON.parse(fs.readFileSync(path.join(dir, "apps/api/package.json"), "utf8"));
-    assert.equal(api.name, "@demo-app/api");
-    assert.equal(api.dependencies["@demo-app/notes-domain"], "workspace:*");
+    assert.ok(!exists(dir, "apps/api/package.json"));
   });
 
   it("derives a usable package name when the empty project directory has spaces", () => {
@@ -181,12 +140,12 @@ describe("blueprints", () => {
     assert.equal(root.name, "example-app");
   });
 
-  it("has no pending migrations after the last sample migration disappears from a checkout", () => {
+  it("has no pending migrations in a checkout with no sample migration", () => {
     const dir = createProject();
-    install(dir, { blueprints: ["ts-fullstack-skeleton", "ci-contract-db"] });
-    fs.unlinkSync(path.join(dir, "packages/db/migrations/0001_create_notes.sql"));
-    fs.rmdirSync(path.join(dir, "packages/db/migrations"));
-    const result = spawnSync(process.execPath, ["packages/db/src/migrate.ts"], {
+    const runner = "packages/db/src/migrate.ts";
+    fs.mkdirSync(path.join(dir, path.dirname(runner)), { recursive: true });
+    fs.copyFileSync(path.join(FRAMEWORK_ROOT, "examples/notes", runner), path.join(dir, runner));
+    const result = spawnSync(process.execPath, [runner], {
       cwd: dir,
       env: { ...process.env, DATABASE_URL: "postgresql://127.0.0.1:1/unused" },
       encoding: "utf8",
@@ -202,8 +161,8 @@ describe("blueprints", () => {
     assert.deepEqual(checkWorkflow(workflow, { pins, allowedEvents: DEFAULT_CONFIG.ci.allowedEvents }, "contract-and-db.yml"), []);
   });
 
-  it("ships a skeleton that is clean under the typed preset", async () => {
-    const cwd = path.join(FRAMEWORK_ROOT, "blueprints/ts-fullstack-skeleton/files");
+  it("keeps the repository example clean under the typed preset", async () => {
+    const cwd = path.join(FRAMEWORK_ROOT, "examples/notes");
     const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: createConfig({ typed: true, tsconfigRootDir: cwd }) });
     const results = await eslint.lintFiles(["**/*.{ts,tsx}"]);
     assert.ok(results.length >= 15, `linted ${results.length} files`);

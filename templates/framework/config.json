@@ -2,7 +2,7 @@
   "baseRef": "origin/main",
   "docs": {
     "sourceGlobs": ["apps/**", "packages/**"],
-    "ignoreGlobs": ["**/*.test.*", "**/*.spec.*", "**/e2e/**", "**/generated/**", "packages/api-client/**", "packages/api-schemas/**"],
+    "ignoreGlobs": ["**/*.test.*", "**/*.spec.*", "**/e2e/**", "**/generated/**", "packages/contracts/**"],
     "docGlobs": ["docs/**", "CHANGELOG.md", "**/README.md", "**/README.*.md"]
   },
   "ci": {

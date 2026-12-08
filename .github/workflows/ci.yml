@@ -71,7 +71,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-client
-      - name: Exercise packaged framework and blueprint in an empty repository
+      - name: Exercise the packaged framework and repository example
         env:
           DATABASE_URL: postgres://app:app@127.0.0.1:5432/app
         run: bash .github/scripts/smoke-fresh-consumer.sh --verify-database

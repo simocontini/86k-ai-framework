@@ -29,7 +29,9 @@ patterns and include a small notes reference feature.
 | Templates | `templates/` | CI workflow, PR template, CODEOWNERS, ADR template, `.framework/` config |
 | Installer | `installer/`, `bin/86k.mjs` | `86k init/sync/status`: vendored rules, skills and adapters for Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
 | Claude plugin | `.claude-plugin/`, `plugins/86k-guard/` | Marketplace `86k` with the `86k-guard` hooks plugin |
-| Blueprints | `blueprints/` | Opt-in starting points: `devcontainer`, `ci-contract-db`, `iac-adr`, `ts-fullstack-skeleton` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+| Blueprints | `blueprints/` | Opt-in tooling: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
+
+The default [TypeScript profile layout](standards/profiles/ts-fullstack/structure.md) contains directory READMEs and framework tooling. The [Notes reference](examples/notes/README.md) stays in this repository.
 
 ## Quick start
 

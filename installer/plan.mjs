@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { claudeSettingsFragment, instructionEntries, skillDirsFor } from "./adapters.mjs";
+import { layoutEntries } from "./layout.mjs";
 import { listFiles, readText } from "./files.mjs";
 
 const PATH_REWRITES = [
@@ -90,7 +91,9 @@ function ownedEntries({ frameworkRoot, gates, values }) {
   ];
   if (gates) {
     entries.push(
+      ["package.json", "package.json.tpl"],
       ["eslint.config.mjs", "eslint.config.mjs"],
+      ["tsconfig.json", "tsconfig.json"],
       [".framework/config.json", "framework/config.json"],
       [".framework/approved-dependencies.json", "framework/approved-dependencies.json"],
       [".framework/action-pins.json", "framework/action-pins.json"],
@@ -98,7 +101,7 @@ function ownedEntries({ frameworkRoot, gates, values }) {
       [".github/CODEOWNERS", "github/CODEOWNERS"],
     );
   }
-  return entries.map(([target, source]) => ({ kind: "owned", path: target, content: template(source) }));
+  return entries.map(([target, source]) => ({ kind: "owned", path: target, content: template(source), mergeManifest: target === "package.json" }));
 }
 
 /**
@@ -163,5 +166,5 @@ export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, b
   const projectName = PACKAGE_NAME.test(name) ? name : scope;
   const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
   const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, gates, values })];
-  return [...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools)];
+  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools)];
 }

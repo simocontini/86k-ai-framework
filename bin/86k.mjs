@@ -12,6 +12,7 @@
  * --force overwrites selected project-owned templates. Package manifests keep existing values.
  */
 import process from "node:process";
+import { inspectLayout } from "../installer/layout.mjs";
 import { FRAMEWORK_VERSION, install, listBlueprints, readLock, verify } from "../installer/index.mjs";
 
 /**
@@ -125,7 +126,9 @@ function runStatus(cwd) {
     return 1;
   }
   console.log(`Installed ${lock.framework} (running ${FRAMEWORK_VERSION}), profile ${lock.profile}, tools ${lock.tools.join(", ")}, gates ${lock.gates ? "on" : "off"}.`);
-  const errors = verify(cwd);
+  const layout = inspectLayout(cwd, lock.profile);
+  for (const directory of layout.unexpected) console.log(`  ! Unexpected layer ${directory}`);
+  const errors = [...verify(cwd), ...layout.missing.map((directory) => `Missing directory ${directory}. Run '86k init' to create the layout.`)];
   for (const error of errors) console.log(`  ✗ ${error}`);
   if (errors.length === 0) console.log("In sync.");
   return errors.length === 0 ? 0 : 1;

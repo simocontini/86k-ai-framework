@@ -16,6 +16,8 @@ Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [No
 - Added the `eslint-disables` gate and a production dependency audit in the distributed workflow.
 
 ### Changed
+- Init creates the TypeScript profile directories with one-line READMEs, plus generic TypeScript tooling. Status reports missing and unexpected layers.
+- Notes now lives in the repository-only example. The TypeScript blueprint name remains a compatibility alias, and layered ESLint boundaries use the documented paths.
 - Claude Code, Replit, Cursor and Copilot adapters point to `AGENTS.md`. Codex reads it directly. Sync preserves locally edited adapter content and reports the conflict.
 - The TypeScript reference feature demonstrates notes CRUD, generic tenant scoping, and a title rule shared by the frontend and backend.
 - Blueprint manifests can mark reference files as removable. `86k sync` refreshes managed files without recreating example files. `86k add` applies project files only for the selected blueprints. The migration example exits successfully when the checkout has no migration files.

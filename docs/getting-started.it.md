@@ -91,10 +91,7 @@ pnpm exec 86k init --dry-run                         # mostra cosa cambierebbe
 
 Codex legge direttamente `AGENTS.md` alla radice. Gli adattatori degli altri strumenti indirizzano gli agenti allo stesso file. `86k-check adapters` e `86k status` segnalano rimandi mancanti e istruzioni aggiuntive negli adattatori. Durante l'aggiornamento, `86k sync` sostituisce gli adattatori generati rimasti intatti. Se segnala istruzioni locali, spostale in `AGENTS.md` e ripristina il rimando mostrato da `86k status`.
 
-Compila in `AGENTS.md` la sezione del progetto, poi
-sostituisci `@OWNER/tech-leads` in `CODEOWNERS`. Verifica che il progetto disponga
-degli script previsti dal profilo (`typecheck`, `lint`, `test`, `test:e2e`,
-`codegen` e `db:migrate`). Il blueprint `ts-fullstack-skeleton` fornisce gli script iniziali.
+Compila la sezione del progetto in `AGENTS.md` e indica il tuo team in `CODEOWNERS`. La [mappa delle cartelle](../standards/profiles/ts-fullstack/structure.md) elenca le directory che `86k init` crea con un README di una riga. L'installer integra gli script di qualità in un `package.json` esistente, segnala i conflitti e conserva i valori del progetto. Configura gli script per test, API e migrazioni in base al runtime scelto. `86k status` segnala le cartelle mancanti come errori e i livelli inattesi come avvisi.
 
 ## 3. Plugin di controllo per Claude Code
 `86k init --tools claude` abilita in `.claude/settings.json` il plugin `86k-guard` del marketplace `86k`.
@@ -143,7 +140,7 @@ selezioni i controlli obbligatori, verifica i nomi mostrati nella pull request.
 ## 7. Blueprint (punti di partenza opzionali)
 ```
 pnpm exec 86k blueprints                                  # elenco
-pnpm exec 86k init --blueprints ts-fullstack-skeleton,devcontainer,ci-contract-db
+pnpm exec 86k init --blueprints devcontainer,ci-contract-db
 pnpm install --no-frozen-lockfile
 pnpm exec 86k add iac-adr                                 # su un progetto già installato
 ```
@@ -153,47 +150,13 @@ pnpm exec 86k add iac-adr                                 # su un progetto già 
 | `devcontainer` | `.devcontainer/` (Node 22 + pnpm, PostgreSQL 16 con Compose e client PostgreSQL), `.env.example` | INF-1 |
 | `ci-contract-db` | `.github/workflows/contract-and-db.yml` valida gli esempi di risposta OpenAPI, verifica il codice generato, applica le migrazioni e richiede zero file pendenti al secondo passaggio | API-2, DB-4 |
 | `iac-adr` | `docs/adr/0001-production-platform.md` (checklist di decisione), `infra/README.md` | INF-2..INF-9 |
-| `ts-fullstack-skeleton` | Workspace TypeScript con CRUD delle note, isolamento tramite `tenantId` e una regola per il titolo condivisa in `packages/notes-domain`. Include test unitari. | ARC, API, DB, TST |
 
 I file dei blueprint appartengono al progetto. Applicali con `init` o `add`.
 Con `add`, `--force` si applica soltanto ai blueprint richiesti. Durante
 l'installazione normale i file esistenti vengono conservati. Scegli lo
 strumento IaC e il provider nell'ADR.
 
-Se trova un `package.json` nella radice del progetto, `ts-fullstack-skeleton`
-aggiunge gli script e le impostazioni mancanti. Se i due manifest assegnano
-valori diversi alla stessa chiave, l'installer segnala il conflitto e conserva
-il valore del progetto, anche con `--force`. Viene conservato anche il riferimento
-al framework fissato allo SHA di un commit.
-
-Dopo `init`, o dopo un `add` che modifica i manifest del workspace, rigenera
-`pnpm-lock.yaml` con `pnpm install --no-frozen-lockfile` dalla radice del progetto.
-Rivedi e committa le modifiche del blueprint e il lockfile prima di eseguire
-`pnpm install --frozen-lockfile` in CI.
-
-Per rimuovere l'esempio Note, usa i percorsi indicati in `removable.notes` nel
-manifest di `ts-fullstack-skeleton`. Rimuovi i file dell'esempio o sostituiscili
-con una tua funzionalità e aggiorna i link nel README del progetto. Se cancelli
-anche `packages/notes-domain`, rimuovi i
-riferimenti nei manifest di API e web e aggiorna il lockfile. Conserva le
-migrazioni già applicate (DB-1). Un checkout senza file di migrazione supera
-il controllo del database se il registro è vuoto. Quando togli l'esempio, sostituisci lo script
-di codegen con il generatore del contratto del progetto. `86k status` accetta
-l'assenza dei file rimovibili e `86k sync` lascia intatti i file dei blueprint.
-
-### Verificare l'esempio TypeScript
-
-- `pnpm run typecheck` e `pnpm run lint` usano il `tsconfig.json` incluso.
-- `pnpm run codegen` valida gli esempi OpenAPI e rigenera i validatori a runtime
-  e i tipi TypeScript. `pnpm run codegen --check` verifica che i file generati
-  nel repository siano aggiornati.
-- `pnpm run test` verifica i confini HTTP, di dominio e del client. Configura i
-  test nel browser del tuo progetto prima di rendere obbligatorio
-  `pnpm run test:e2e`. Fino alla configurazione, il comando esce con un messaggio.
-- Esegui `pnpm run db:migrate` con `DATABASE_URL` e il client PostgreSQL
-  disponibili. `pnpm run db:migrate --expect-no-pending` fallisce se ci sono
-  file da applicare. Ogni file SQL ha un checksum SHA-256. Per registrare il
-  checksum iniziale in un registro precedente, verifica i file già applicati.
+Dopo l'installazione, rigenera e committa `pnpm-lock.yaml` prima di usare `--frozen-lockfile`. Il nome storico `ts-fullstack-skeleton` resta disponibile come alias della struttura predefinita. L'[esempio Note](../examples/notes/README.md) vive nel sorgente del framework e la CI lo usa esplicitamente. L'installer non lo copia. Nei progetti esistenti, i file già copiati restano codice del progetto. Per creare le cartelle mancanti, riesegui `86k init` con gli strumenti e i controlli originari mostrati da `86k status` e rivedi il diff.
 
 Quando usi `ci-contract-db`, aggiungi `pnpm run codegen --check`,
 `pnpm run db:migrate` e `pnpm run db:migrate --expect-no-pending` a
