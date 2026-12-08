@@ -10,7 +10,7 @@ Rules: `standards/core/` and the profile. The human review still follows: this p
 Commit everything the PR will contain first, new files included, and check that `git status` is clean. Then read the diff as a reviewer who has not seen your reasoning: `git diff <base>...HEAD`, where `<base>` is the PR's target branch passed explicitly (`origin/<target>`, for example `origin/release` for a PR into `release`); only when no PR target is known yet, use what `keel-check` resolves without `--base` (`FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
 
 ## 1. Against the spec
-- Every numbered acceptance criterion in `docs/features/<feature>.md` has a test in the diff or already in the repository; nothing outside the spec was built. In a spec-only change (no code for it yet, as in `bootstrap-mvp`) the criteria stay pending: check instead that each one is observable and testable.
+- Every numbered acceptance criterion in `docs/features/<feature>.md` has a test in the diff or already in the repository; nothing outside the spec was built. In a spec-only change (no code for it yet, as in `bootstrap-mvp`) the criteria stay pending: check instead that each one is observable and testable. Setup that `bootstrap-mvp` or `adopt-keel` commits with it (scaffold, design system, framework files) is reviewed against the standards, not against the feature spec.
 - The spec, its plan and the code tell the same story; a decision taken while coding is recorded in the spec.
 
 ## 2. Against the standards
