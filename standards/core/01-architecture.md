@@ -17,7 +17,7 @@ The domain imports nothing but other domain code and the language standard libra
 | ID | Rule | Enforcement |
 |---|---|---|
 | ARC-1 | Business rules MUST live in `domain/` as pure functions: no framework, no I/O, no network, no browser APIs, no environment reads, no clock reads (pass `now` as a parameter). | eslint (layer boundaries) + review |
-| ARC-2 | Data access (ORM, SQL driver, storage SDK) MUST live in `repositories/` only. | eslint |
+| ARC-2 | Product data access MUST go through `repositories/`. The `db` package can own shared drivers, schema and migration tooling. | eslint |
 | ARC-3 | HTTP handlers (`routes/`) MUST only parse input, authorize, call one service and map the result. No business rules, no queries. | eslint + review |
 | ARC-4 | Services (`services/`) orchestrate domain functions and repositories and own transactions. They MUST NOT import the HTTP framework. | eslint |
 | ARC-5 | UI components MUST receive data through props. Data fetching and mutations live in hooks; components MUST NOT call the API. | eslint |

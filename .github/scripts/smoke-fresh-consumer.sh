@@ -8,6 +8,11 @@ scratch="$(mktemp -d "$temp_root/86k-consumer.XXXXXXXX")"
 trap 'cd -- "$temp_root" && rm -rf -- "$scratch"' EXIT
 
 pnpm --dir "$framework_root" pack --out "$scratch/framework.tgz"
+tar -tf "$scratch/framework.tgz" > "$scratch/packed-files.txt"
+if grep -E '^package/examples/|^package/blueprints/ts-fullstack-skeleton/files/' "$scratch/packed-files.txt"; then
+  printf '%s\n' "The package contains the Notes fixture." >&2
+  exit 1
+fi
 
 mkdir -- "$scratch/consumer"
 cd -- "$scratch/consumer"
@@ -39,7 +44,11 @@ NODE
 
 # Make the packaged CLI available for init before creating the consumer lockfile.
 pnpm install --no-lockfile --no-frozen-lockfile
-pnpm exec 86k init --blueprints ts-fullstack-skeleton,ci-contract-db
+pnpm exec 86k init --blueprints ci-contract-db
+pnpm exec 86k status
+test ! -e apps/api/src/routes/notes.ts
+test ! -e packages/api-spec/openapi.yaml
+node "$framework_root/.github/scripts/apply-notes-fixture.mjs" "$framework_root/examples/notes" "$scratch/consumer"
 [[ "$(cd -- node_modules && pwd -P)" == "$scratch/consumer/node_modules" ]]
 mv -- "$scratch/consumer/node_modules" "$scratch/bootstrap-node-modules"
 pnpm install --lockfile-only --no-frozen-lockfile

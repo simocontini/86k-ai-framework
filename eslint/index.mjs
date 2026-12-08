@@ -13,12 +13,14 @@ import tseslint from "typescript-eslint";
 import manifest from "../package.json" with { type: "json" };
 import { layerBoundaries } from "./layers.mjs";
 import { namingRules, typedNamingRules } from "./naming.mjs";
+import configEnv from "./rules/config-env.mjs";
 import filenameCase from "./rules/filename-case.mjs";
+import layerImports from "./rules/layer-imports.mjs";
 import requireDocComment from "./rules/require-doc-comment.mjs";
 
 export const plugin = {
   meta: { name: "86k", version: manifest.version },
-  rules: { "filename-case": filenameCase, "require-doc-comment": requireDocComment },
+  rules: { "config-env": configEnv, "filename-case": filenameCase, "layer-imports": layerImports, "require-doc-comment": requireDocComment },
 };
 
 export const SOURCE_FILES = ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
