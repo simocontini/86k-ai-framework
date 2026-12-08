@@ -6,7 +6,7 @@ La parte automatica gira in CI: il job `Fresh consumer smoke` fa il bootstrap di
 
 ## Preparare
 
-- [ ] Su GitHub crea un repository privato dal template `86k-mvp-starter`. Il repository del framework è pubblico: non servono deploy key né token (vedi la [guida introduttiva](getting-started.it.md)).
+- [ ] Su GitHub crea un repository privato dal template `Keel-starter`. Il repository del framework è pubblico: non servono deploy key né token (vedi la [guida introduttiva](getting-started.it.md)).
 - [ ] Apri il repository nell'agente. Scrivi solo: "Leggi AGENTS.md e costruisci una console per gestire i membri di un workspace: elenco, invito, cambio ruolo, disattivazione."
 
 ## Bootstrap

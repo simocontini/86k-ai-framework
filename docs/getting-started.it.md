@@ -3,8 +3,8 @@
 ## 0. Avviare un nuovo prodotto dalla starter
 
 Per un nuovo prodotto (MVP) non installare il framework a mano e non
-sviluppare in questa repository. Su GitHub apri la repository privata
-`86k-mvp-starter`, scegli **Use this template**, dai alla nuova repository il
+sviluppare in questa repository. Su GitHub apri la repository
+`Keel-starter`, scegli **Use this template**, dai alla nuova repository il
 nome del prodotto e aprila nel tuo agente di sviluppo (Claude Code, Codex,
 Cursor o Replit Agent).
 
@@ -55,14 +55,14 @@ pnpm lo scarica via HTTPS senza chiavi SSH, deploy key o secret in CI. Installa
 il framework con ESLint 9 e TypeScript 5.9 dalla radice del progetto.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 Per provare una revisione non ancora rilasciata, usa lo stesso URL con lo SHA
 completo di un commit del framework che puoi scaricare. Sostituisci `FULL_COMMIT_SHA` nel comando.
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#FULL_COMMIT_SHA" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 Il lockfile registra il commit del tag, quindi `pnpm install --frozen-lockfile`
@@ -117,7 +117,7 @@ aggiungere un'eccezione per percorso in `eslint.config.mjs`, motivata da un ADR 
 
 ## 5. Aggiornare
 ```
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#vX.Y.Z"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y.Z"
 pnpm exec 86k sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec 86k status
 ```

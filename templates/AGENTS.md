@@ -2,9 +2,9 @@
 
 ## First open
 
+- If `.framework/project.json` is missing, this is a new product. Before any other work, open `.agents/skills/bootstrap-mvp/SKILL.md` (Claude Code: `.claude/skills/bootstrap-mvp/SKILL.md`) and follow it step by step. Ask the user every question in it and wait for the answers: never propose a product name, summary or first feature yourself. Work in this repository's root, and never copy components or templates from the framework repository by hand: `86k bootstrap` installs them. Read `.framework/project.json` before product or UI work, and `docs/design-system/README.md` when it exists. (DOC-12, UI-1)
 - Check the host for the [recommended skills](.framework/methodology/recommended-skills.en.md). Tell the user which tools are missing, provide the documented commands, and ask for approval. Install external skills only after explicit user approval. Follow 86k standards when instructions conflict. (DOC-5, SEC-A2)
 - If the project layout is missing, run `86k init` from its root and inspect `86k status`. Read the selected profile before adding product files. (ARC-7, DOC-9)
-- If `.framework/project.json` is missing, run the `bootstrap-mvp` skill before any other work. Read that file before product or UI work, and `docs/design-system/README.md` when it exists. (DOC-12, UI-1)
 
 ## Required feature workflow
 

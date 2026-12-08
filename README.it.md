@@ -1,4 +1,4 @@
-# 86k AI framework
+# Keel AI framework
 
 Framework di sviluppo condiviso per team che costruiscono software con agenti AI
 (Claude Code, Codex, Replit Agent, Cursor, Copilot). Un solo insieme di regole,
@@ -43,14 +43,14 @@ chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci
 nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```
 
 Plugin di controllo per Claude Code:
 ```
-/plugin marketplace add simocontini/86k-ai-framework
+/plugin marketplace add simocontini/Keel
 /plugin install 86k-guard@86k
 ```
 

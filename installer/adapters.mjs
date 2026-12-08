@@ -19,7 +19,7 @@ export const SKILL_DIRS = {
 
 export const MARKETPLACE_NAME = "86k";
 export const GUARD_PLUGIN = "86k-guard";
-export const FRAMEWORK_REPO = "simocontini/86k-ai-framework";
+export const FRAMEWORK_REPO = "simocontini/Keel";
 export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the project constitution (86k AI framework). Skills live in `.agents/skills/`.";
 
 /**

@@ -8,6 +8,11 @@ description: Start a new product (MVP) from the 86k starter. Asks the user what 
 Rules: `standards/core/06-documentation.md` (DOC-12), `docs/methodology/workflow.en.md`.
 Run this skill once per product, before any feature work. Report each step to the user.
 
+Ground rules:
+- Work in the project root: the repository created from the starter, or the folder where the starter's files were copied (without its `.git`). Do not clone the starter into a subfolder and do not treat it as reference material.
+- Do not download the framework repository to copy components, tokens or docs. `pnpm install` fetches the framework and `86k bootstrap` installs the blueprints.
+- Ask steps 2 and 3 in this order. Defaults exist only for the design answers listed in step 3; the product name, summary and first feature always come from the user.
+
 ## 1. Check the starting point
 1. Run `pnpm exec 86k status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
 2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and report the install error: the framework is public over HTTPS, so check the network and the pinned tag or commit.
@@ -27,7 +32,7 @@ Ask in one message and wait for the answers:
    - **Interface language**: Italian with "tu" (default), Italian with "lei", or English.
 3. With a custom design system (B), ask the user to add the files to the repository (for example `design/`), then ask the same brand, logo, assistant and language questions where the files do not answer them.
 
-Never invent answers. When the user says "use the defaults", use the defaults listed above and say so.
+Never invent answers, and never prefill the product name. When the user says "use the defaults", use the design defaults listed above and say so.
 
 ## 4. Run the bootstrap
 Run one command with the answers. Quote values that contain spaces.

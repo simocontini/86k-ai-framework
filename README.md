@@ -41,14 +41,14 @@ or deploy key. To try an unreleased revision, replace `v0.4.0` in the command wi
 commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/86k-ai-framework.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@86k/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec 86k init
 pnpm exec 86k-check all --base origin/main
 ```
 
 Claude Code guard plugin:
 ```
-/plugin marketplace add simocontini/86k-ai-framework
+/plugin marketplace add simocontini/Keel
 /plugin install 86k-guard@86k
 ```
 
