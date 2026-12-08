@@ -118,6 +118,20 @@ describe("86k init", () => {
     assert.deepEqual(verify(dir), []);
   });
 
+  it("upgrades the previous Replit pointer to one that says the repository is the project", () => {
+    const dir = createProject();
+    install(dir, {});
+    const previous = "Read and follow [AGENTS.md](AGENTS.md).\n";
+    fs.writeFileSync(path.join(dir, "replit.md"), previous);
+    const lock = readLock(dir);
+    lock.managed["replit.md"] = sha256(previous);
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    install(dir, lock);
+    assert.match(read(dir, "replit.md"), /already the project/);
+    assert.match(read(dir, "replit.md"), /\[AGENTS\.md\]\(AGENTS\.md\)/);
+    assert.deepEqual(verify(dir), []);
+  });
+
   it("warns about absent recommended skills without blocking status or changing the project", () => {
     const dir = createProject();
     install(dir, { tools: ["codex", "replit"] });
