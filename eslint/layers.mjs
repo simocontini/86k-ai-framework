@@ -5,7 +5,7 @@
  * Canonical workspace files use the dependency map and layer-specific external guards.
  * Conventional paths outside the workspace layout keep the generic folder guards.
  */
-import { CANONICAL_FILES } from "./workspace-layers.mjs";
+import { CANONICAL_FILES, MAPPED_FILES } from "./workspace-layers.mjs";
 
 /**
  * @typedef {object} LayerOptions
@@ -82,7 +82,7 @@ function genericLayerBoundaries(guards) {
   return [
     {
       files: ["**/domain/**"],
-      ignores: CANONICAL_FILES,
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noUi, noData, noHttp, noApiClient, noApiClientFolder, noNodeIo,
@@ -95,7 +95,7 @@ function genericLayerBoundaries(guards) {
     },
     {
       files: ["**/features/*/components/**", "**/shared/ui/**", "**/features/*/*Page.{tsx,jsx}"],
-      ignores: CANONICAL_FILES,
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData, noHttp, noApiClient, noApiClientFolder,
@@ -106,7 +106,7 @@ function genericLayerBoundaries(guards) {
     },
     {
       files: ["**/routes/**"],
-      ignores: CANONICAL_FILES,
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noData,
@@ -116,7 +116,7 @@ function genericLayerBoundaries(guards) {
     },
     {
       files: ["**/services/**"],
-      ignores: CANONICAL_FILES,
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,
@@ -126,7 +126,7 @@ function genericLayerBoundaries(guards) {
     },
     {
       files: ["**/repositories/**"],
-      ignores: CANONICAL_FILES,
+      ignores: MAPPED_FILES,
       rules: {
         "@typescript-eslint/no-restricted-imports": ["error", { patterns: [
           noHttp,

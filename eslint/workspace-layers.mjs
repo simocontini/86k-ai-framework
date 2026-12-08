@@ -7,7 +7,7 @@ const APP_ROOT = "**/apps/{api,web}/src/**";
 const PACKAGE_ROOT = `**/packages/{${PACKAGE_NAMES.join(",")}}/**`;
 const WORKSPACE_PATH = /(?:^|\/)(?:apps\/(?<app>api|web)\/src|packages\/(?<packageName>domain-shared|db|contracts|api-spec))(?=\/|$)/u;
 const SCOPED_PACKAGE = /^(@[^/]+\/(api|web|domain-shared|db|contracts|api-spec))(?:\/(.*))?$/u;
-const FEATURE_PAGE = /(?:Page|\/page)\.[jt]sx?$/u;
+const FEATURE_PAGE = /(?:Page|\/page)(?:\.[jt]sx?)?$/u;
 
 export const CANONICAL_FILES = [APP_ROOT, PACKAGE_ROOT];
 
@@ -28,6 +28,13 @@ const FEATURE_LAYERS = {
 };
 
 const SHARED_LAYERS = { api: "web-shared-api", ui: "web-shared-ui", lib: "web-shared-lib" };
+
+export const MAPPED_FILES = [
+  `**/apps/api/src/{${Object.keys(API_LAYERS).join(",")}}/**`,
+  "**/apps/web/src/{app,features}/**",
+  `**/apps/web/src/shared/{${Object.keys(SHARED_LAYERS).join(",")}}/**`,
+  PACKAGE_ROOT,
+];
 
 /** @typedef {{ filename: string, root: string, layer: string, app?: string, feature?: string }} WorkspaceFile */
 
