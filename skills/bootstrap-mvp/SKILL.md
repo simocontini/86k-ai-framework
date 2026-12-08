@@ -54,7 +54,7 @@ The command installs the framework layout and the web app (`web-vite-shadcn`); w
 
 ## 6. Verify
 1. Commit the bootstrap on a branch (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`): the 86k checks compare `<base>...HEAD` and do not see uncommitted files.
-2. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main` (`--base main` until the repository has an `origin`). Run them after step 5 and the commit so they cover every file of the first PR. Commit any fixes on the same branch. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
+2. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Run them after step 5 and the commit so they cover every file of the first PR. Commit any fixes on the same branch. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
 3. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over
