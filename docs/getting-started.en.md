@@ -183,6 +183,8 @@ For an exceptional case, put a visible `Tests-Waiver: <specific reason>` line an
 
 On first opening a project, read the [recommended skills guide](methodology/recommended-skills.en.md). `86k status` warns when it cannot detect a skill set in project files. Check host-level plugins and ask before installing anything. 86k governs the feature workflow.
 
+The [manual Replit rehearsal](replit-rehearsal.en.md) shows the complete feature workflow and its expected results.
+
 ## Gates reference
 | Command | Blocks when |
 |---|---|
