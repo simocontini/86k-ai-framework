@@ -1,13 +1,21 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { getJson } from "./client.ts";
+import { createClient } from "../../../../../packages/contracts/src/generated/client.mjs";
 
-const isString = (value: unknown): value is string => typeof value === "string";
-
-void it("returns a successful JSON body that passes its validator", async () => {
-  assert.equal(await getJson("data:application/json,%22valid%22", isString), "valid");
+void it("uses the generated list operation and validates its response", async () => {
+  const page = { items: [{ id: "n1", tenantId: "tenant/a", title: "First" }] };
+  const client = createClient({ baseUrl: "https://notes.example.test", fetch: async (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    assert.equal(url.pathname, "/api/v2/tenants/tenant%2Fa/notes");
+    assert.equal(url.searchParams.get("limit"), "2");
+    assert.equal(request.credentials, "same-origin");
+    return Response.json(page);
+  } });
+  assert.deepEqual(await client.listNotes({ path: { tenantId: "tenant/a" }, query: { limit: 2 } }), page);
 });
 
-void it("rejects a successful JSON body that fails its validator", async () => {
-  await assert.rejects(getJson("data:application/json,42", isString), /invalid API response/i);
+void it("rejects malformed success data at the client boundary", async () => {
+  const client = createClient({ baseUrl: "https://notes.example.test", fetch: async () => Response.json({ items: [42] }) });
+  await assert.rejects(client.listNotes({ path: { tenantId: "tenant-1" } }));
 });

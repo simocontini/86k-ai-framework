@@ -11,6 +11,8 @@ const FIRST_NOTE = { id: "draft", tenantId: "tenant-1", title: "First draft" };
 const SECOND_NOTE = { id: "draft", tenantId: "tenant-2", title: "Other tenant's draft" };
 const PRIVATE_NOTE = { id: "private-note", tenantId: "tenant-2", title: "Private note" };
 
+const PAGE = { afterId: "", limit: 20 };
+
 function buildService(generateId = () => "new-note") {
   const repository = createInMemoryNoteRepository([FIRST_NOTE, SECOND_NOTE, PRIVATE_NOTE]);
   return createNoteService({ repository, generateId });
@@ -18,7 +20,7 @@ function buildService(generateId = () => "new-note") {
 
 void describe("note service", () => {
   void it("lists only notes in the selected tenant for a viewer", async () => {
-    assert.deepEqual(await buildService().listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
+    assert.deepEqual(await buildService().listNotes(VIEWER, "tenant-1", PAGE), [FIRST_NOTE]);
   });
 
   void it("gets the note that matches both the tenant and note ID", async () => {
@@ -28,7 +30,7 @@ void describe("note service", () => {
 
   void it("denies even an admin outside their listed tenants", async () => {
     const service = buildService();
-    await assert.rejects(service.listNotes(ADMIN, "tenant-2"), { code: "forbidden" });
+    await assert.rejects(service.listNotes(ADMIN, "tenant-2", PAGE), { code: "forbidden" });
     await assert.rejects(service.getNote(ADMIN, "tenant-2", "draft"), { code: "forbidden" });
     await assert.rejects(service.createNote(ADMIN, "tenant-2", { title: "New title" }), { code: "forbidden" });
     await assert.rejects(service.updateNote(ADMIN, "tenant-2", "draft", { title: "New title" }), { code: "forbidden" });
@@ -46,7 +48,7 @@ void describe("note service", () => {
     const service = buildService();
     await assert.rejects(service.createNote(VIEWER, "tenant-1", { title: "New title" }), { code: "forbidden" });
     await assert.rejects(service.updateNote(VIEWER, "tenant-1", "draft", { title: "New title" }), { code: "forbidden" });
-    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
+    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1", PAGE), [FIRST_NOTE]);
   });
 
   void it("creates a note with a trimmed title for an editor", async () => {
@@ -60,7 +62,7 @@ void describe("note service", () => {
   void it("keeps the existing note when an ID conflicts within a tenant", async () => {
     const service = buildService(() => "draft");
     await assert.rejects(service.createNote(EDITOR, "tenant-1", { title: "New title" }), { code: "conflict" });
-    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
+    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1", PAGE), [FIRST_NOTE]);
   });
 
   void it("updates only the selected tenant's note for an editor", async () => {
@@ -80,14 +82,14 @@ void describe("note service", () => {
 
     await assert.rejects(service.createNote(EDITOR, "tenant-1", input), error);
     await assert.rejects(service.updateNote(EDITOR, "tenant-1", "draft", input), error);
-    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
+    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1", PAGE), [FIRST_NOTE]);
   });
 
   void it("denies deletion to viewers and editors", async () => {
     const service = buildService();
     await assert.rejects(service.deleteNote(VIEWER, "tenant-1", "draft"), { code: "forbidden" });
     await assert.rejects(service.deleteNote(EDITOR, "tenant-1", "draft"), { code: "forbidden" });
-    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1"), [FIRST_NOTE]);
+    assert.deepEqual(await service.listNotes(VIEWER, "tenant-1", PAGE), [FIRST_NOTE]);
   });
 
   void it("deletes only the selected tenant's note for an admin", async () => {
@@ -96,7 +98,7 @@ void describe("note service", () => {
 
     await service.deleteNote(ADMIN, "tenant-1", "draft");
 
-    assert.deepEqual(await service.listNotes(user, "tenant-1"), []);
+    assert.deepEqual(await service.listNotes(user, "tenant-1", PAGE), []);
     assert.deepEqual(await service.getNote(user, "tenant-2", "draft"), SECOND_NOTE);
   });
 });

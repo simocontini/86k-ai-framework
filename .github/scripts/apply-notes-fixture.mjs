@@ -15,7 +15,7 @@ const manifest = {
 };
 
 for (const file of listFiles(source)) {
-  if (file === "package.json.tpl" || file.split("/").includes("node_modules")) continue;
+  if ([".gitignore", "package.json.tpl"].includes(file) || file.split("/").includes("node_modules")) continue;
   const target = file.replace(/\.tpl$/, "");
   writeText(path.join(consumer, target), fs.readFileSync(path.join(source, file), "utf8"));
 }

@@ -10,7 +10,9 @@ export function NotesPage({ tenantId }: { tenantId: string }) {
       <h1>Notes</h1>
       {notes.isPending && <p>Loading notes…</p>}
       {notes.isError && <p>We could not load the notes.</p>}
-      {notes.isSuccess && <NoteList rows={notes.data} />}
+      {notes.data && <NoteList rows={notes.data} />}
+      {notes.hasNextPage && <button type="button" disabled={notes.isFetchingNextPage}
+        onClick={() => { void notes.fetchNextPage(); }}>Load more notes</button>}
     </main>
   );
 }

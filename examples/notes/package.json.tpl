@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "node --test \"apps/**/*.test.ts\" \"packages/**/*.test.ts\"",
     "test:e2e": "pnpm --filter ./apps/web run test:e2e",
-    "codegen": "pnpm --filter ./packages/api-spec run codegen",
+    "codegen": "86k codegen",
+    "test:routes": "node scripts/report-routes.mjs",
     "db:migrate": "pnpm --filter ./packages/db run migrate",
     "check": "86k-check all"
   },

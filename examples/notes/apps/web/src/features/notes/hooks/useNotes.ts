@@ -1,16 +1,16 @@
-/**
- * Owns fetching and display selection for the Notes page (ARC-5).
- */
-import { useQuery } from "@tanstack/react-query";
-import { isNoteList } from "../../../../../../packages/contracts/src/generated/notes-contract.mjs";
-import { getJson } from "../../../shared/api/client.ts";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { notesClient } from "../../../shared/api/client.ts";
 import { toNoteRows } from "../domain/note-view.ts";
 
-/** Loads display rows for the selected tenant's notes. */
+/** Loads selected tenant pages on demand and orders the displayed rows by title. */
 export function useNotes(tenantId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["tenants", tenantId, "notes"],
-    queryFn: () => getJson(`/api/tenants/${encodeURIComponent(tenantId)}/notes`, isNoteList),
-    select: (body) => toNoteRows(body.items),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => notesClient.listNotes({
+      path: { tenantId }, query: pageParam === undefined ? {} : { cursor: pageParam }, signal,
+    }),
+    getNextPageParam: (page) => page.nextCursor,
+    select: (data) => toNoteRows(data.pages.flatMap((page) => page.items)),
   });
 }

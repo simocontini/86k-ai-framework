@@ -5,7 +5,7 @@ import type { Note } from "../domain/note.ts";
 
 /** Persistence operations scoped by the tenant and, for individual notes, the note ID. */
 export interface NoteRepository {
-  list(tenantId: string): Promise<Note[]>;
+  list(tenantId: string, afterId: string, limit: number): Promise<Note[]>;
   find(tenantId: string, noteId: string): Promise<Note | null>;
   /** Returns null when the ID is already in use for this tenant. */
   insert(note: Note): Promise<Note | null>;
@@ -31,8 +31,11 @@ export function createInMemoryNoteRepository(seed: readonly Note[] = []): NoteRe
   for (const note of seed) getOrCreateTenantNotes(note.tenantId).set(note.id, Object.freeze({ ...note }));
 
   return {
-    async list(tenantId) {
-      return [...(notesByTenantId.get(tenantId)?.values() ?? [])];
+    async list(tenantId, afterId, limit) {
+      const notes = notesByTenantId.get(tenantId);
+      if (!notes) return [];
+      const ids = [...notes.keys()].filter((id) => id > afterId).sort().slice(0, limit);
+      return ids.flatMap((id) => notes.get(id) ?? []);
     },
     async find(tenantId, noteId) {
       return notesByTenantId.get(tenantId)?.get(noteId) ?? null;

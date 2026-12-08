@@ -46,7 +46,7 @@ export function decideBash(command) {
   return rule ? { decision: rule.decision, reason: rule.reason } : null;
 }
 
-const MANAGED_PATHS = /(^|\/)(?:\.framework\/(?:standards|methodology|templates)|\.agents\/skills|\.claude\/skills)\//;
+const MANAGED_PATHS = /(^|\/)(?:\.framework\/(?:standards|methodology|templates|tooling)|\.agents\/skills|\.claude\/skills)\//;
 const GATE_CONFIG = /(^|\/)(?:\.framework\/(?:config|approved-dependencies|action-pins)\.json|eslint\.config\.[cm]?[jt]s|\.github\/workflows\/[^/]+\.ya?ml|\.github\/CODEOWNERS)$/;
 const SECRET_FILE = /(^|\/)(?:\.env(?:\.(?!example$|sample$|template$)[^/]+)?|[^/]+\.(?:pem|key|p12|pfx)|id_(?:rsa|ed25519)[^/]*)$/;
 const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|(^|\/)e2e\/)/;

@@ -5,16 +5,22 @@ import type { Note } from "../domain/note.ts";
 import { toErrorResponse, type HttpRequest, type HttpResponse } from "../middleware/http.ts";
 import type { NoteInput, NoteService } from "../services/note-service.ts";
 
+import { encodeCursor } from "./note-pagination.ts";
+
 type TenantParams = { tenantId: string };
 type NoteParams = TenantParams & { noteId: string };
 
 /** Builds the handlers keyed by OpenAPI operation ID. */
 export function createNoteRoutes(service: NoteService) {
   return {
-    async listNotes(request: HttpRequest<unknown, TenantParams>): Promise<HttpResponse<{ items: Note[] }>> {
+    async listNotes(request: HttpRequest<unknown, TenantParams>, page: { afterId: string; limit: number }): Promise<HttpResponse<{ items: Note[]; nextCursor?: string }>> {
       try {
-        const items = await service.listNotes(request.user, request.params.tenantId);
-        return { status: 200, body: { items } };
+        const tenantId = request.params.tenantId;
+        const notes = await service.listNotes(request.user, tenantId, page);
+        const items = notes.slice(0, page.limit);
+        const last = items.at(-1);
+        const continuation = notes.length > items.length && last ? { nextCursor: encodeCursor(tenantId, last.id) } : {};
+        return { status: 200, body: { items, ...continuation } };
       } catch (error) {
         return toErrorResponse(error);
       }

@@ -160,9 +160,21 @@ and `pnpm run db:migrate --expect-no-pending` to `ci.requiredCommands` so policy
 validation requires all three. Keep required commands in dedicated CI steps
 for pull requests that target the configured base branch.
 
+## 8. Design and verify the API
+
+1. Write the feature spec, then declare its HTTP operations in `packages/api-spec/openapi.yaml`. Follow the [API standard](../standards/core/10-api-contracts.md) for versioned paths, auth, pagination, status codes, idempotency and Problem Details.
+2. Run `pnpm exec 86k codegen` before writing implementation or tests. Commit the generated TypeScript declarations, executable validators and fetch client in `packages/contracts/src/generated`. Declare `ajv` and `ajv-formats` as runtime dependencies of the contracts workspace when it imports generated validator helpers, and record their dependency approvals.
+3. At integration test time, emit `.framework/routes.json` from the actual registered handlers. The file follows `{ "routes": [{ "method": "GET", "path": "/api/v1/notes/{id}", "operationId": "getNote" }] }`. Use `writeRouteManifest(cwd, routes)` from `@86k/ai-framework/api` or produce the same format in your adapter. Add the file to `.gitignore` and run the test before the framework gate.
+4. Instantiate the generated client inside `apps/web/src/shared/api`. Feature hooks call that entry point. The client checks the response status, content type and body, including documented errors.
+
+Run `pnpm exec 86k codegen --check` to check freshness or `pnpm exec 86k check api --base origin/main` to check freshness, validate the contract and examples, compare registered routes and enforce the version bump for breaking changes. The distributed workflow installs the pinned comparison binary with SHA-256 verification. For local API checks, place oasdiff 1.42.0 on PATH or set `FRAMEWORK_OASDIFF` to the verified binary. When upgrading an existing CI workflow, copy the new install step and place `86k-check all` after tests so they can write the inventory. [oasdiff releases](https://github.com/oasdiff/oasdiff/releases/tag/v1.42.0)
+
+The built-in profile uses a single OpenAPI 3.1 file with internal references, JSON bodies, and scalar path, query and header parameters. Record any other media type, schema layout or serialization requirement in an ADR before extending the project profile.
+
 ## Gates reference
 | Command | Blocks when |
 |---|---|
+| `86k check api` | contract, examples, generated files, route inventory or version compatibility fail |
 | `86k-check adapters` | managed framework files are missing, edited locally or from another version |
 | `86k-check ci-policy` | workflow security settings are invalid or a required command is missing, conditional, or allowed to fail |
 | `86k-check dependencies` | a dependency is added or its declaration changes without the matching approval (`--verify-registry` checks registry-backed packages on npm) |
