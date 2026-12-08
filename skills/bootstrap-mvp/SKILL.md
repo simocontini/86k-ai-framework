@@ -53,10 +53,10 @@ The command installs the framework layout and the web app (`web-vite-shadcn`); w
 3. Add a `CHANGELOG.md` entry.
 
 ## 6. Verify
-1. Commit the bootstrap on a branch (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`): the 86k checks compare `<base>...HEAD` and do not see uncommitted files.
-2. Run `pnpm install`, then the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Run them after step 5 and the commit so they cover every file of the first PR. Commit any fixes on the same branch. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
+1. Run `pnpm install`, then commit everything on a branch, including the updated `pnpm-lock.yaml` (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`). Do this after step 5: the 86k checks compare `<base>...HEAD` and do not see uncommitted files.
+2. Run the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec 86k-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
 3. Fix causes. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over
-1. Push the branch and open a PR for human review. Without an `origin`, ask the user to connect a GitHub repository first.
+1. Without an `origin`, ask the user to connect a GitHub repository. If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review.
 2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature. With `86k-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.
