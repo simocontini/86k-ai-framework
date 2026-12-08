@@ -1,4 +1,4 @@
-# 86k AI framework
+# Keel AI framework
 
 Shared development framework for teams that build software with AI coding agents
 (Claude Code, Codex, Replit Agent, Cursor, Copilot). One set of rules, procedures
