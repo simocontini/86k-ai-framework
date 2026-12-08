@@ -12,6 +12,7 @@
       "pnpm run typecheck",
       "pnpm run lint",
       "pnpm run test",
+      "bash .framework/tooling/install-oasdiff.sh",
       "pnpm exec 86k-check all"
     ]
   }

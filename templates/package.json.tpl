@@ -7,6 +7,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "codegen": "86k codegen",
     "check": "86k-check all"
   },
   "devDependencies": {

@@ -13,6 +13,7 @@ pnpm run codegen --check
 pnpm run typecheck
 pnpm run lint
 pnpm test
+pnpm run test:routes
 ```
 
 For a local PostgreSQL database, set `DATABASE_URL` and run `pnpm run db:migrate`. The `devcontainer` blueprint provides a local database.

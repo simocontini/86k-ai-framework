@@ -14,7 +14,7 @@ export interface NoteInput {
 
 /** Notes use cases for an authenticated session and a selected tenant. */
 export interface NoteService {
-  listNotes(user: SessionUser, tenantId: string): Promise<Note[]>;
+  listNotes(user: SessionUser, tenantId: string, page: { afterId: string; limit: number }): Promise<Note[]>;
   getNote(user: SessionUser, tenantId: string, noteId: string): Promise<Note>;
   createNote(user: SessionUser, tenantId: string, input: NoteInput): Promise<Note>;
   updateNote(user: SessionUser, tenantId: string, noteId: string, input: NoteInput): Promise<Note>;
@@ -40,9 +40,9 @@ function requireNote(note: Note | null): Note {
 export function createNoteService(dependencies: { repository: NoteRepository; generateId: () => string }): NoteService {
   const { repository, generateId } = dependencies;
   return {
-    async listNotes(user, tenantId) {
+    async listNotes(user, tenantId, page) {
       assertNoteAccess(user, tenantId, "read");
-      return repository.list(tenantId);
+      return repository.list(tenantId, page.afterId, page.limit + 1);
     },
     async getNote(user, tenantId, noteId) {
       assertNoteAccess(user, tenantId, "read");

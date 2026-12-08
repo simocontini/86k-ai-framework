@@ -1,17 +1,20 @@
 openapi: 3.1.0
 info:
   title: Notes Reference API
-  version: 0.1.0
+  version: 2.0.0
   description: Source of truth for the Notes HTTP contract (API-1).
 security:
   - SessionCookie: []
 paths:
-  /api/tenants/{tenantId}/notes:
+  /api/v2/tenants/{tenantId}/notes:
     parameters:
       - $ref: "#/components/parameters/TenantId"
     get:
       operationId: listNotes
-      summary: List notes in the tenant
+      summary: List one page of notes in stable ID order
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
           description: Notes in the tenant
@@ -36,7 +39,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
         "500": { $ref: "#/components/responses/UnexpectedError" }
-  /api/tenants/{tenantId}/notes/{noteId}:
+  /api/v2/tenants/{tenantId}/notes/{noteId}:
     parameters:
       - $ref: "#/components/parameters/TenantId"
       - $ref: "#/components/parameters/NoteId"
@@ -82,12 +85,22 @@ components:
       name: tenantId
       in: path
       required: true
-      schema: { type: string, minLength: 1 }
+      schema: { $ref: "#/components/schemas/Identifier" }
     NoteId:
       name: noteId
       in: path
       required: true
-      schema: { type: string, minLength: 1 }
+      schema: { $ref: "#/components/schemas/Identifier" }
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of notes in a page.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque continuation token from the preceding response for the same tenant.
+      schema: { $ref: "#/components/schemas/Cursor" }
   requestBodies:
     NoteInput:
       required: true
@@ -96,12 +109,19 @@ components:
           schema: { $ref: "#/components/schemas/NoteInput" }
           example: { title: First note }
   schemas:
-    NonEmptyString:
+    Identifier:
       type: string
-      pattern: '[\s\S]'
+      minLength: 1
+      maxLength: 128
+    Cursor:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      pattern: '^[A-Za-z0-9_-]+$'
     NoteTitle:
       type: string
       pattern: '\S'
+      maxLength: 200
       description: Surrounding whitespace is trimmed before saving.
     NoteInput:
       type: object
@@ -114,8 +134,8 @@ components:
       additionalProperties: false
       required: [id, tenantId, title]
       properties:
-        id: { $ref: "#/components/schemas/NonEmptyString" }
-        tenantId: { $ref: "#/components/schemas/NonEmptyString" }
+        id: { $ref: "#/components/schemas/Identifier" }
+        tenantId: { $ref: "#/components/schemas/Identifier" }
         title: { $ref: "#/components/schemas/NoteTitle" }
     NoteList:
       type: object
@@ -124,23 +144,28 @@ components:
       properties:
         items:
           type: array
+          maxItems: 100
           items: { $ref: "#/components/schemas/Note" }
-    Error:
+        nextCursor:
+          $ref: "#/components/schemas/Cursor"
+    Problem:
       type: object
-      additionalProperties: false
-      required: [code, message]
+      required: [type, title, status, detail]
       properties:
-        code: { type: string }
-        message: { type: string }
-        details:
+        type: { type: string, format: uri, maxLength: 200 }
+        title: { type: string, minLength: 1, maxLength: 100 }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string, maxLength: 500 }
+        instance: { type: string, format: uri-reference, maxLength: 500 }
+        errors:
           type: array
+          maxItems: 20
           items:
             type: object
-            additionalProperties: false
             required: [path, message]
             properties:
-              path: { type: string }
-              message: { type: string }
+              path: { type: string, maxLength: 128 }
+              message: { type: string, maxLength: 200 }
   responses:
     Note:
       description: Note in the tenant
@@ -155,51 +180,44 @@ components:
           schema: { $ref: "#/components/schemas/Note" }
           example: { id: note-1, tenantId: tenant-1, title: First note }
     InvalidInput:
-      description: The request path or JSON body failed validation
+      description: Invalid note
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          examples:
-            InvalidBody:
-              value: { code: validation_failed, message: Invalid note }
-            InvalidPath: { $ref: "#/components/examples/InvalidPath" }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note" }
     InvalidPath:
-      description: The path failed validation
+      description: Invalid note path or query
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          examples:
-            InvalidPath: { $ref: "#/components/examples/InvalidPath" }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:validation_failed", title: "Invalid request", status: 400, detail: "Invalid note path or query" }
     Unauthorized:
-      description: No valid session was supplied
+      description: A valid session is required
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          example: { code: unauthorized, message: A valid session is required }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:unauthorized", title: "Unauthorized", status: 401, detail: "A valid session is required" }
     Forbidden:
-      description: The session lacks tenant access or permission for the operation
+      description: You cannot access these notes
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          example: { code: forbidden, message: You cannot access these notes }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:forbidden", title: "Forbidden", status: 403, detail: "You cannot access these notes" }
     NotFound:
-      description: The note does not exist in the tenant
+      description: Note not found
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          example: { code: not_found, message: Note not found }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:not_found", title: "Not found", status: 404, detail: "Note not found" }
     Conflict:
-      description: A note with the ID already exists in the tenant
+      description: A note with that ID already exists
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          example: { code: conflict, message: A note with that ID already exists }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:conflict", title: "Conflict", status: 409, detail: "A note with that ID already exists" }
     UnexpectedError:
-      description: An unexpected error occurred
+      description: Unexpected error. Try again or contact support.
       content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-          example: { code: internal_error, message: Unexpected error. Try again or contact support. }
-  examples:
-    InvalidPath:
-      value: { code: validation_failed, message: Invalid note path }
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          example: { type: "urn:86k:notes:internal_error", title: "Internal server error", status: 500, detail: "Unexpected error. Try again or contact support." }

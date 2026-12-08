@@ -21,7 +21,7 @@ git config user.name "86k CI"
 git config user.email "ci@86k.invalid"
 git commit --allow-empty -m "Create consumer baseline"
 base="$(git rev-parse HEAD)"
-printf 'node_modules/\n' > .gitignore
+printf 'node_modules/\n.framework/routes.json\n' > .gitignore
 
 node --input-type=module - "$framework_root/package.json" <<'NODE'
 import fs from "node:fs";
@@ -61,7 +61,8 @@ git commit -m "Install framework in the consumer"
 pnpm run typecheck
 pnpm run lint
 pnpm run test
-pnpm run codegen --check
+pnpm run test:routes
+pnpm exec 86k codegen --check
 if [[ "${1:-}" == "--verify-database" ]]; then
   : "${DATABASE_URL:?The database smoke test requires DATABASE_URL}"
   pnpm run db:migrate

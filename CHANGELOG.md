@@ -8,6 +8,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [Note di rilascio in italiano](docs/releases/v0.4.0.it.md)
 
 ### Added
+- `86k codegen` generates OpenAPI types, JSON validators and a validated fetch client. `86k check api` checks the contract and examples, generated output, runtime route parity and version compatibility.
 - Root and installed `AGENTS.md` define the eight-step feature procedure. The adapter gate rejects extra instructions or missing pointers.
 - `86k-check rule-ids` validates references to framework rules in code and documentation.
 - A regression test keeps examples and documentation free of product-specific terms.
@@ -16,6 +17,7 @@ Planned for `v0.4.0`. [English release notes](docs/releases/v0.4.0.en.md) · [No
 - Added the `eslint-disables` gate and a production dependency audit in the distributed workflow.
 
 ### Changed
+- The Notes reference uses versioned paths, bounded cursor pagination and Problem Details. The distributed CI runs the API gate after the integration tests.
 - Init creates the TypeScript profile directories with one-line READMEs, plus generic TypeScript tooling. Status reports missing and unexpected layers.
 - Notes now lives in the repository-only example. The TypeScript blueprint name remains a compatibility alias, and layered ESLint boundaries use the documented paths.
 - Claude Code, Replit, Cursor and Copilot adapters point to `AGENTS.md`. Codex reads it directly. Sync preserves locally edited adapter content and reports the conflict.

@@ -49,6 +49,7 @@ function vendoredEntries(frameworkRoot) {
     ["standards", ".framework/standards"],
     ["docs/methodology", ".framework/methodology"],
     ["templates/adr", ".framework/templates/adr"],
+    ["templates/framework/tooling", ".framework/tooling"],
   ];
   return sources.flatMap(([from, to]) =>
     listFiles(path.join(frameworkRoot, from)).map((file) => ({

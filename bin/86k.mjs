@@ -6,6 +6,8 @@
  *   86k add <blueprint>[,<blueprint>] [--force] [--dry-run]   add blueprints to an installed project
  *   86k sync [--dry-run]       rewrite managed files from the installed framework version (settings from .framework/lock.json)
  *   86k status                 show installed version, tools and drift
+ *   86k codegen [--check]      generate or verify OpenAPI artifacts
+ *   86k check <name>          run one or all framework checks
  *   86k blueprints             list available blueprints
  *
  * --no-gates skips lint/CI/dependency files (adoption on a project whose CI is not ready yet).
@@ -135,10 +137,25 @@ function runStatus(cwd) {
 }
 
 /**
- * Entry point.
- * @returns {number} exit code
+ * Generates or verifies the project contract without changing application code.
+ * @param {string} cwd project root
+ * @param {string[]} args command options
+ * @returns {Promise<number>} exit status
  */
-function main() {
+async function runCodegen(cwd, args) {
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) throw new Error("Usage: 86k codegen [--check]");
+  const { syncContract } = await import("../api/files.mjs");
+  const check = args[0] === "--check";
+  const count = await syncContract(cwd, { check });
+  console.log(`${count} OpenAPI artifact(s) ${check ? "verified" : "generated"}.`);
+  return 0;
+}
+
+/**
+ * Entry point.
+ * @returns {Promise<number>} exit code
+ */
+async function main() {
   const [command, ...rest] = process.argv.slice(2);
   const cwd = process.cwd();
   const flags = parseFlags(rest);
@@ -148,12 +165,14 @@ function main() {
     if (command === "blueprints") return runListBlueprints();
     if (command === "sync") return runSync(cwd, flags);
     if (command === "status") return runStatus(cwd);
+    if (command === "codegen") return await runCodegen(cwd, rest);
+    if (command === "check") return await (await import("../checks/cli.mjs")).runChecks(rest);
   } catch (error) {
     console.error(error.message);
     return 2;
   }
-  console.error("Usage: 86k <init|add|sync|status|blueprints> [options]");
+  console.error("Usage: 86k <init|add|sync|status|blueprints|codegen|check> [options]");
   return 2;
 }
 
-process.exitCode = main();
+process.exitCode = await main();

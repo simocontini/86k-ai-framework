@@ -12,31 +12,35 @@ export interface HttpRequest<Body = unknown, Params extends Record<string, strin
   body: Body;
 }
 
-/** Common API error envelope. */
-export interface ErrorBody {
-  code: DomainErrorCode | "unauthorized" | "method_not_allowed" | "internal_error";
-  message: string;
-  details?: readonly { path: string; message: string }[];
-}
+const PROBLEMS = {
+  validation_failed: [400, "Invalid request"],
+  unauthorized: [401, "Unauthorized"],
+  forbidden: [403, "Forbidden"],
+  not_found: [404, "Not found"],
+  method_not_allowed: [405, "Method not allowed"],
+  conflict: [409, "Conflict"],
+  internal_error: [500, "Internal server error"],
+} as const satisfies Record<DomainErrorCode | "unauthorized" | "method_not_allowed" | "internal_error", readonly [number, string]>;
 
-const STATUS_BY_CODE = { validation_failed: 400, forbidden: 403, not_found: 404, conflict: 409 } as const satisfies Record<DomainErrorCode, number>;
+type ProblemCode = keyof typeof PROBLEMS;
+type Status = (typeof PROBLEMS)[ProblemCode][0];
+type FieldError = { path: string; message: string };
+type ProblemResponse = { status: Status; body: { type: string; title: string; status: Status; detail: string; errors?: readonly FieldError[] } };
 
-/** Response with a JSON body or an empty 204. */
+/** A successful JSON response, an empty 204, or RFC 9457 Problem Details. */
 export type HttpResponse<Body = unknown> =
   | { status: 200 | 201; body: Body }
   | { status: 204 }
-  | { status: (typeof STATUS_BY_CODE)[DomainErrorCode] | 401 | 405 | 500; body: ErrorBody };
+  | ProblemResponse;
 
-/**
- * Maps an error to the error envelope; unexpected errors never leak details (SEC-10).
- * @param error thrown value
- * @returns HTTP response with the envelope
- */
+/** Creates the public Problem Details body, with matching transport and body statuses. */
+export function problem(code: ProblemCode, detail: string, errors: readonly FieldError[] = []): ProblemResponse {
+  const [status, title] = PROBLEMS[code];
+  return { status, body: { type: `urn:86k:notes:${code}`, title, status, detail, ...(errors.length > 0 ? { errors } : {}) } };
+}
+
+/** Maps known failures and redacts unexpected errors at the HTTP boundary (SEC-10). */
 export function toErrorResponse(error: unknown): HttpResponse<never> {
-  if (error instanceof DomainError) {
-    const body: ErrorBody = { code: error.code, message: error.message };
-    if (error.details.length > 0) body.details = error.details;
-    return { status: STATUS_BY_CODE[error.code], body };
-  }
-  return { status: 500, body: { code: "internal_error", message: "Unexpected error. Try again or contact support." } };
+  if (error instanceof DomainError) return problem(error.code, error.message, error.details);
+  return problem("internal_error", "Unexpected error. Try again or contact support.");
 }
