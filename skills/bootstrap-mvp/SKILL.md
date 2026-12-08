@@ -11,7 +11,7 @@ Run this skill once per product, before any feature work. Report each step to th
 Ground rules:
 - Work in the project root: the repository created from the starter, or the folder where the starter's files were copied (without its `.git`). Do not clone the starter into a subfolder and do not treat it as reference material.
 - Do not download the framework repository to copy components, tokens or docs. `pnpm install` fetches the framework and `86k bootstrap` installs the blueprints.
-- Ask steps 2 and 3 in this order. Defaults exist only for the design answers listed in step 3; the product name, summary and first feature always come from the user.
+- Ask steps 2 and 3 in this order and wait for each answer. The product name, summary and first feature always come from the user. Always ask the design system question, even when you have already seen the 86k Admin UI files: a default applies only after the user chooses it or says "use the defaults".
 
 ## 1. Check the starting point
 1. Run `pnpm exec 86k status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
@@ -23,9 +23,9 @@ Ask in one message and wait for the answers:
 2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description.
 
 ## 3. Ask the design questions
-Ask in one message and wait for the answers:
-1. **Design system**: "Do you have a design system to load? A) No, use the 86k Admin UI default. B) Yes, I will provide it (tokens file, archive or shadcn preset)."
-2. With the default (A), also ask:
+1. Ask this question on its own and wait for the answer. Do not assume A, and do not skip it because the starter ships the 86k Admin UI:
+   **Design system**: "Do you have a design system to load? A) No, use the 86k Admin UI default. B) Yes, I will provide it (tokens file, archive or shadcn preset)."
+2. With the default (A), ask in one message and wait for the answers:
    - **Brand colour**: a hex value for `accent` (default `#2557D6`);
    - **Logo**: an SVG file, or none (the wordmark is used);
    - **AI assistant**: whether the product has one (yes/no);
