@@ -56,14 +56,17 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
-- Gli stati 0–2 usano `write-spec` quando il lavoro richiede una spec
-  (classe M, e lavoro di classe L su una funzionalità; una dipendenza,
-  un'infrastruttura o un'altra modifica di classe L senza una funzionalità
-  dietro non ne ha bisogno e lo spiega nella PR; una modifica di classe S ne ha
-  bisogno solo quando tocca il codice di una funzionalità la cui spec manca o
-  non ha criteri di accettazione: `keel-check specs` richiede allora una spec
-  valida prima della prima modifica al codice o insieme a essa) e, per le funzionalità più
-  lunghe, `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
+- Gli stati 0–2 usano `write-spec` quando il lavoro crea o modifica la spec di
+  una funzionalità: lavoro di classe M che cambia il contratto o una spec,
+  lavoro di classe L su una funzionalità e una modifica di classe S al codice di
+  una funzionalità la cui spec manca o non ha criteri di accettazione. Una
+  dipendenza, un'infrastruttura o un'altra modifica di classe L senza una
+  funzionalità dietro non richiede una spec e lo spiega nella PR. In ogni
+  classe, `keel-check specs` rifiuta una spec modificata senza criteri di
+  accettazione e una spec committata dopo la prima modifica al codice della sua
+  funzionalità nel branch: la spec si modifica prima di quel codice o insieme a
+  esso, mai dopo. Per le funzionalità più lunghe, gli stati 0–2 usano anche
+  `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
   usa `verify-done`, che collega ogni criterio di accettazione a una prova
   aggiornata, e `review-change` rilegge il diff prima della PR.
 - Lo stato 3 segue la skill `tdd`: ogni criterio di accettazione della spec in

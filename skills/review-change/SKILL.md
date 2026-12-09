@@ -1,6 +1,6 @@
 ---
 name: review-change
-description: Review your own diff against the spec and the Keel standards (layers, naming, complexity, comments, tests, API contract, UI, security) and fix the findings before opening the pull request. Use after verify-done and before opening or updating any pull request with code changes.
+description: Review your own diff against the spec and the Keel standards (layers, naming, complexity, comments, tests, API contract, UI, security) and fix the findings before opening the pull request. Use before verify-done's final checks and before opening or updating any pull request with code changes.
 ---
 
 # Review the change before the PR

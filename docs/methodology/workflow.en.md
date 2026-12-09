@@ -56,12 +56,15 @@ When in doubt, pick the higher class. The class is written in the PR template.
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
-- States 0–2 use `write-spec` when the task needs a feature spec (class M,
-  and class L work on a feature; a dependency, infrastructure or other class L
-  change with no feature behind it needs none and says why in the PR; a class S
-  change needs one only when it touches feature code whose spec is missing or
-  has no acceptance criteria: `keel-check specs` then needs a valid spec before
-  or with the first code change) and, for longer features, `plan-work`
+- States 0–2 use `write-spec` when the task creates or changes a feature spec:
+  class M work that changes the contract or a spec, class L work on a feature,
+  and a class S change to feature code whose spec is missing or has no
+  acceptance criteria. A dependency, infrastructure or other class L change
+  with no feature behind it needs no spec and says why in the PR. Whatever the
+  class, `keel-check specs` rejects a changed spec with no acceptance criteria,
+  and a spec committed after the first change to its feature's code in the
+  branch: edit the spec before or with that code, never after. For longer
+  features, states 0–2 also use `plan-work`
   for the plan in the spec's Plan section. State 5 uses `verify-done`, which
   maps every acceptance criterion to fresh evidence, and `review-change`
   reviews the diff before the PR.
