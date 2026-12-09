@@ -154,7 +154,7 @@ pnpm exec keel status
 ```
 Poi, in un terminale (non nel prompt di Claude Code), aggiorna i plugin al tag fissato:
 `claude plugin marketplace update keel`, poi `claude plugin update keel@keel` e
-`claude plugin update keel-guard@keel` (prima di Claude Code 2.1.281 aggiungi `--scope project`). Riavvia Claude Code, oppure esegui `/reload-plugins`.
+`claude plugin update keel-guard@keel` (prima di Claude Code 2.1.281 aggiungi `--scope` con l'ambito in cui l'hai installato: `user`, `project` o `local`). Riavvia Claude Code, oppure esegui `/reload-plugins`.
 Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
 fornisce le nuove versioni del preset ESLint e dei controlli. `keel sync` aggiorna
 regole, skill e adattatori gestiti. Aggiorna al nuovo tag la specifica del framework in
