@@ -61,7 +61,7 @@ The starter's own template repository is the exception: its CI sets
 check accepts the missing file only when GitHub reports a template repository. The
 `ci-policy` check rejects any other value. Until the bootstrap the starter's `test`
 script is a placeholder; `keel bootstrap` replaces it with the web blueprint's script.
-The sections below cover adopting the framework in an existing project.
+The sections below cover adopting the framework in an existing project. An agent can do it with the `adopt-keel` skill: it follows these steps, maps the current architecture into `docs/architecture.md` and `AGENTS.md`, and lists the gaps without rewriting working code. Before `keel init` the skill is not in the project yet, so start the agent with: "Follow https://github.com/simocontini/Keel/blob/main/skills/adopt-keel/SKILL.md to adopt Keel in this repository."
 
 ## 1. Install the package
 

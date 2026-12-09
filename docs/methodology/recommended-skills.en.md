@@ -5,7 +5,7 @@ On first opening the repository, inspect the host's available skills and `keel s
 | Skill set | Use in the feature procedure | Upstream release verified on 2026-12-08 |
 |---|---|---|
 | GitHub Spec Kit | Draft the spec, plan and tasks for steps 1–2. Put acceptance criteria in `docs/features/` and keep OpenAPI as the API contract. | [v1.4.8](https://github.com/github/spec-kit/tree/4ffb98d96e958f51492544e31a6edeee2f029cfd) |
-| Superpowers (optional) | Keel already includes its test-driven development and systematic debugging skills, adapted as `tdd` and `debug-systematically`. Install the full set only for its other skills. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
+| Superpowers (optional) | Keel already includes adapted versions of its brainstorming, planning, test-driven development, debugging and verification skills (`write-spec`, `plan-work`, `tdd`, `debug-systematically`, `verify-done`). Install the full set only for its other skills. | [v7.0.2](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/README.md#installation) |
 | BMad Method | Optional analysis and coordination for larger projects. | [v7.2.1](https://github.com/bmad-code-org/bmad-installer/blob/v7.2.1/README.md) |
 
 The release references and installation instructions were checked against upstream sources. Keel tests exercise repository detection. Marketplace commands resolve the version served by each host. Check the installed version in the host before recording it in your project.
@@ -32,7 +32,7 @@ For Replit, check existing `.agents/skills/speckit-*` first. Use the generic int
 
 ## Superpowers
 
-Keel ships `tdd` and `debug-systematically`, adapted from the Superpowers `test-driven-development` and `systematic-debugging` skills (MIT). They start from the acceptance criteria in `docs/features/<feature>.md` and close every bug with a regression test. When the full set is installed, use the Keel skills for testing and debugging, and do not use its brainstorming or planning skills to write separate design or plan documents: the spec in `docs/features/` stays the only one.
+Keel ships `write-spec`, `plan-work`, `tdd`, `debug-systematically` and `verify-done`, adapted from the Superpowers `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging` and `verification-before-completion` skills (MIT, attribution in each skill's `NOTICE.md`). They all work on the spec in `docs/features/<feature>.md`: the criteria, the plan in its Plan section, the tests that prove each criterion. When the full set is installed, use the Keel skills for these steps, and do not let its skills write design or plan documents elsewhere: the spec in `docs/features/` stays the only one.
 
 | Agent | Install or use |
 |---|---|
@@ -64,7 +64,7 @@ After installation, run `bmad setup` and `bmad status` in the agent. [BMad insta
 
 ## Resolve overlaps
 
-- Spec Kit and BMad can both create specs, plans or task lists. Give one tool responsibility for a feature. Preserve `docs/features/<feature>.md` and the OpenAPI contract as the Keel deliverables.
+- Spec Kit and BMad can both create specs, plans or task lists, like the Keel `write-spec` and `plan-work` skills. Give one tool responsibility for a feature. Preserve `docs/features/<feature>.md` and the OpenAPI contract as the Keel deliverables.
 - BMad context files and Spec Kit integration hooks can add project instructions. Keep instruction adapters as pointers and consolidate project rules in `AGENTS.md`. Review changes to CI, permissions and Claude settings before accepting them. (DOC-11, SEC-A2)
 - Superpowers may offer a branch completion or review workflow. Follow the repository's branch permissions and mandatory human PR review. The agent may propose an option to the user. (GIT-1, SEC-A7)
 - When a skill suggests skipping a framework step, follow the procedure in `AGENTS.md` and run the Keel checks in order. (TST-10, SEC-A3)

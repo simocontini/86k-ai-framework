@@ -5,6 +5,19 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- Six workflow skills that all work on the one feature spec in `docs/features/<feature>.md`:
+  - `write-spec` turns a vague request into the spec with numbered, testable acceptance criteria, asking one targeted question at a time (adapted from Superpowers `brainstorming`, MIT; question ideas from Spec Kit `/clarify`);
+  - `plan-work` writes small, ordered steps linked to the criteria in the spec's new `## Plan` section, never in a separate file (adapted from Superpowers `writing-plans`, MIT);
+  - `verify-done` runs the gates fresh and maps every criterion to a passing test before any "done" claim (adapted from Superpowers `verification-before-completion`, MIT);
+  - `review-change` reviews the diff against the spec and the core standards before the PR, calling `security-review` for class M and L changes;
+  - `adopt-keel` installs Keel in an existing codebase, maps its architecture into `docs/architecture.md` and `AGENTS.md`, sets the dependency baseline and lists the gaps without rewriting code (ideas from BMad Method `document-project`, MIT);
+  - `update-dependency` upgrades one package at a time with the changelog read, the approval entry updated and the checks run between updates (DEP-1, DEP-5).
+  `AGENTS.md`, the existing skills, the workflow and getting started guides and the TST and DEP standards call them, and the skill test checks every caller. Adapted skills carry the upstream licence in `NOTICE.md`.
+
+### Changed
+- The spec template numbers the acceptance criteria, so plans and tests can refer to them, and adds an optional `## Plan` section.
+
 ### Fixed
 - `keel init` no longer changes an existing project's choices when it merges `package.json`: it does not add `"type": "module"` (which broke CommonJS `.js` files) or `"private": true` (which stopped a published package from publishing) to a manifest that leaves them out, and it does not add `eslint` or `typescript` to `devDependencies` when the project already declares them in `dependencies`, `optionalDependencies` or `peerDependencies`. A dependency the project already declares in the same section is still compared, so a differing version is reported. Other missing fields are still filled in and differing values are still reported as conflicts.
 
