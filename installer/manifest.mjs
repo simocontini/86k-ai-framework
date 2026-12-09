@@ -24,7 +24,9 @@ function projectSafeDefaults(current, defaults) {
   for (const section of DEPENDENCY_SECTIONS) {
     if (!isRecord(safe[section])) continue;
     const others = DEPENDENCY_SECTIONS.filter((other) => other !== section && isRecord(current[other]));
-    safe[section] = Object.fromEntries(Object.entries(safe[section]).filter(([name]) => !others.some((other) => Object.hasOwn(current[other], name))));
+    const declaredHere = isRecord(current[section]) ? current[section] : {};
+    const addsDuplicate = (name) => !Object.hasOwn(declaredHere, name) && others.some((other) => Object.hasOwn(current[other], name));
+    safe[section] = Object.fromEntries(Object.entries(safe[section]).filter(([name]) => !addsDuplicate(name)));
   }
   return safe;
 }
