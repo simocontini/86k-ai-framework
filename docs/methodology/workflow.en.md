@@ -63,7 +63,9 @@ When in doubt, pick the higher class. The class is written in the PR template.
   with no feature behind it needs no spec and says why in the PR. Whatever the
   class, `keel-check specs` rejects a changed spec with no acceptance criteria,
   and a spec committed after the first change to its feature's code in the
-  branch: edit the spec before or with that code, never after. For longer
+  branch unless it already had acceptance criteria at the merge base: write a
+  new spec before or with that code, never after, while a spec that was
+  already valid at the merge base came first and can be edited later. For longer
   features, states 0–2 also use `plan-work`
   for the plan in the spec's Plan section. State 5 uses `verify-done`, which
   maps every acceptance criterion to fresh evidence, and `review-change`

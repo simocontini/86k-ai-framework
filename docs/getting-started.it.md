@@ -223,7 +223,7 @@ La [prova manuale su Replit](replit-rehearsal.it.md) descrive il flusso completo
 | `keel-check docs` | è cambiato codice senza documentazione e senza `Docs-Impact: none - <motivo>` |
 | `keel-check eslint-disables` | una direttiva inline disattiva tutte le regole o una regola del preset, oppure manca una motivazione specifica per una regola esterna |
 | `keel-check project` | `.framework/project.json` esiste ma non rispetta lo schema o punta a file inesistenti |
-| `keel-check specs` | il codice in `features/<nome>/` cambia senza `docs/features/<nome>.md`, la specifica non ha un elenco "Criteri di accettazione" (o "Acceptance criteria") oppure è stata committata dopo il codice (`Spec-Impact: none - <motivo>` la esenta) |
+| `keel-check specs` | il codice in `features/<nome>/` cambia senza `docs/features/<nome>.md`, la specifica non ha un elenco "Criteri di accettazione" (o "Acceptance criteria") oppure è stata committata dopo il codice senza avere criteri di accettazione alla merge base (`Spec-Impact: none - <motivo>` la esenta) |
 | `keel-check rule-ids` | il codice o la documentazione citano un ID di regola assente dagli standard di base |
 | `keel-check secrets` | le righe aggiunte sembrano credenziali, o sono committati file di chiavi/env (`--all` analizza tutta la repo) |
 | `eslint` | complessità, dimensioni, nomi, confini fra livelli, JSDoc mancante, costrutti insicuri |
