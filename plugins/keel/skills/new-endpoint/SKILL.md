@@ -11,7 +11,8 @@ Rules: `.framework/standards/core/10-api-contracts.md`, `07-security.md`, profil
 2. **Contract first** — edit `packages/api-spec/openapi.yaml`:
    - `operationId` verb-first camelCase (`listNotes`, `createNote`);
    - request schema with formats, `maxLength`, `maxItems`, required fields;
-   - every response: success + 400/401/403/404/409/422 as applicable, all using the common problem response (API-4);
+   - success response with the operation's own payload schema;
+   - error responses 400/401/403/404/409/422 as applicable, all using the common problem response (API-4);
    - one example per response; pagination for lists;
    - money in minor units, dates `YYYY-MM-DD`.
    Breaking change? Keep existing consumers compatible or introduce a new API version (API-5) and say so in the PR.

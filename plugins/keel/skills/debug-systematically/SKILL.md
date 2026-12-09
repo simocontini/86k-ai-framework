@@ -16,7 +16,7 @@ Guessing is slower than investigating, even for "obvious" bugs and under time pr
 ## 1. Root cause
 1. **Read the error completely**: message, stack trace, file and line, rule ID of a failed check.
 2. **Reproduce it** with the narrowest command: one test (`pnpm --filter <app> exec vitest run <file> -t "<name>"`), one check (`pnpm exec keel-check <check> --base origin/main`), one request. Not reproducible → gather more data; do not guess.
-3. **Check what changed**: `git diff origin/main...HEAD`, recent commits, dependencies, generated code freshness (`keel codegen`), environment.
+3. **Check what changed**: `git diff origin/main...HEAD`, recent commits, dependencies, generated code freshness (`pnpm exec keel codegen --check`, which reports drift without rewriting files), environment.
 4. **Find where it breaks across layers** (UI → hook → API client → route → service → domain → repository → database): check the data entering and leaving each layer once, then investigate only the layer where it goes wrong. Remove temporary logging before committing, and never log secrets or personal data (SEC).
 5. **Trace backwards** from the bad value to where it originates. Fix at the source, not where it shows up.
 

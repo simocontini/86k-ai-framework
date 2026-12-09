@@ -45,7 +45,9 @@ pnpm exec keel bootstrap --name "<product name>" --summary "<one sentence>" \
 # logo provided:          --logo design/logo.svg
 ```
 
-The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
+The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`.
+
+With `--design custom` the command only records where the design files are (`design.source`): it does not read or apply them. Tell the user so, then, on the bootstrap branch and before the checks in step 6, map the supplied tokens (colours, typography, radius, spacing) onto the web app's token files in `apps/web/src/shared/ui/` (`tokens.css`, `theme.css`, `brand.css`) in their own commit, and list in the PR what was mapped and what the files did not cover. Ask the user before guessing any value the files leave out. Do not edit managed framework files to work around an error: fix the answers and run it again.
 
 ## 5. Record
 1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
