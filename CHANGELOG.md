@@ -17,6 +17,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ### Changed
 - The spec template numbers the acceptance criteria, so plans and tests can refer to them, and adds an optional `## Plan` section.
+- The `adopt-keel` skill no longer asks to remove an added `"type": "module"`, `"private": true` or duplicate `devDependencies` entry after `keel init`, which now leaves them out itself. The workflow and getting started guides say that a spec which already had acceptance criteria at the merge base can be edited after the code, as `keel-check specs` now accepts.
 
 ### Fixed
 - `keel init` no longer changes an existing project's choices when it merges `package.json`: it does not add `"type": "module"` (which broke CommonJS `.js` files) or `"private": true` (which stopped a published package from publishing) to a manifest that leaves them out, and it does not add `eslint` or `typescript` to `devDependencies` when the project already declares them in `dependencies`, `optionalDependencies` or `peerDependencies`. A dependency the project already declares in the same section is still compared, so a differing version is reported. Other missing fields are still filled in and differing values are still reported as conflicts.

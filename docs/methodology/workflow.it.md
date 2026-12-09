@@ -64,8 +64,10 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
   funzionalità dietro non richiede una spec e lo spiega nella PR. In ogni
   classe, `keel-check specs` rifiuta una spec modificata senza criteri di
   accettazione e una spec committata dopo la prima modifica al codice della sua
-  funzionalità nel branch: la spec si modifica prima di quel codice o insieme a
-  esso, mai dopo. Per le funzionalità più lunghe, gli stati 0–2 usano anche
+  funzionalità nel branch: una spec nuova si scrive prima di quel codice o
+  insieme a esso, mai dopo. Una spec che aveva già criteri di accettazione alla
+  merge base è venuta prima, quindi si può modificare anche più avanti nel
+  branch. Per le funzionalità più lunghe, gli stati 0–2 usano anche
   `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
   usa `verify-done`, che collega ogni criterio di accettazione a una prova
   aggiornata, e `review-change` rilegge il diff prima della PR.
