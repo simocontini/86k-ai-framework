@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { checkSpecs, DEFAULT_CONFIG } from "../checks/index.mjs";
 import { countAcceptanceCriteria, isSpecLate, touchedFeatures } from "../checks/specs.mjs";
@@ -68,6 +69,22 @@ describe("specs check", () => {
     repo.write({ "docs/features/invites.md": `${SPEC}- Given a member, when they open invites, then they see none.\n` });
     repo.commit("docs: refine invites spec");
     assert.deepEqual(checkSpecs({ cwd: repo.dir, base: repo.base, config }).errors, []);
+  });
+
+  it("reads the spec at the merge base, so a spec added later on the target branch does not count", () => {
+    const repo = createRepo();
+    const run = (...args) => execFileSync("git", args, { cwd: repo.dir, encoding: "utf8" }).trim();
+    run("checkout", "-q", "-b", "feature");
+    repo.write(CODE);
+    repo.commit("feat: invites");
+    repo.write({ "docs/features/invites.md": SPEC });
+    repo.commit("docs: invites spec");
+    run("checkout", "-q", "main");
+    repo.write({ "docs/features/invites.md": SPEC });
+    repo.commit("docs: invites spec on main");
+    const target = run("rev-parse", "HEAD");
+    run("checkout", "-q", "feature");
+    assert.match(checkSpecs({ cwd: repo.dir, base: target, config }).errors[0], /committed after/);
   });
 
   it("skips the template and accepts a waiver with a reason for feature code", () => {
