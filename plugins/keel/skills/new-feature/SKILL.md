@@ -29,7 +29,7 @@ When `plan-work` ran in step 2.3, its section 4 already wrote the tests and the 
 Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail. With a plan, write and commit the tests one step at a time as `plan-work` section 4 says, not all at once, so every step can end green.
 1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).
 2. Endpoints → integration tests: success, validation error, unauthenticated, unauthorized/other tenant, not found, conflict.
-3. Run them and confirm they fail for the expected reason. Commit: `test(<feature>): ...`.
+3. Run them and confirm that the tests for added or changed behaviour fail for the expected reason; a test for behaviour the change keeps may already pass. Commit: `test(<feature>): ...`.
 
 ## 4. Implement (frontend layout)
 Make one failing test pass at a time with the smallest change, then refactor while green (`tdd` steps 4–6).
