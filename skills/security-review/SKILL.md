@@ -7,7 +7,7 @@ description: Review a change for security issues against the Keel SEC standard (
 
 Rules: `standards/core/07-security.md`. Output a table: finding, rule ID, file:line, severity (high/medium/low), fix.
 
-1. Scope: `git diff <base>...HEAD`, where `<base>` is the PR's target branch as `origin/<target>` (the base `review-change` passes; `origin/main` when no target is known). List entry points touched (routes, jobs, webhooks, uploads, CLI, AI calls).
+1. Scope: `git diff <base>...HEAD`, where `<base>` is the PR's target branch as `origin/<target>` (the base `review-change` passes; when no target is known, the base `keel-check` resolves without `--base`: `FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`). List entry points touched (routes, jobs, webhooks, uploads, CLI, AI calls).
 2. For each entry point check:
    - **SEC-1** input validated by the generated schema before use; no raw `req.body` persisted;
    - **SEC-2** authorization server-side, deny by default, tenant/owner checked on every record (try: another tenant's id);
