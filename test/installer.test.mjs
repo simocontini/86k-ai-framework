@@ -8,6 +8,7 @@ import { checkAdapters, DEFAULT_CONFIG } from "../checks/index.mjs";
 import { FRAMEWORK_VERSION, install, readLock, verify } from "../installer/index.mjs";
 import { sha256 } from "../installer/files.mjs";
 import { rewriteFrameworkPaths } from "../installer/plan.mjs";
+import { prepareManifest } from "../installer/manifest.mjs";
 
 /**
  * Creates an empty project directory with a package.json.
@@ -82,6 +83,12 @@ describe("keel init", () => {
     assert.equal(Object.hasOwn(manifest.devDependencies, "typescript"), false);
     assert.ok(Object.hasOwn(manifest.devDependencies, "@keel/ai-framework"));
     assert.equal(manifest.scripts.lint, "eslint .");
+  });
+
+  it("still reports a differing version of a dependency the project also declares in another section", () => {
+    const source = JSON.stringify({ devDependencies: { eslint: "^8.57.0" }, peerDependencies: { eslint: ">=8" } });
+    const template = JSON.stringify({ devDependencies: { eslint: "^9.39.5" } });
+    assert.deepEqual(prepareManifest(source, template).conflicts, ["devDependencies.eslint"]);
   });
 
   it("skips gate files with --no-gates", () => {
