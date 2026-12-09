@@ -86,7 +86,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.1** — standards, methodology, skills, ESLint preset, `keel-check`, templates.
 - **v0.2** — `keel init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `keel-guard` hooks plugin; `adapters` gate.
 - **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
-- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.5.0.en.md)
+- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
 - **v0.5** — `keel` Claude Code plugin with the `/keel-*` commands and the Keel skills, for users new to the framework; workflow skills for spec, plan, verification, review, adoption and dependency updates. [Release notes](docs/releases/v0.5.0.en.md)
 - **Next** — MCP server, Replit template, ESLint 10 and a changelog-driven `keel sync` report.
 

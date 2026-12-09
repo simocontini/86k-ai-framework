@@ -24,7 +24,7 @@ Follow `.framework/methodology/workflow.en.md`. Report the current state number 
 4. Schema involved and no plan → run `new-migration` now.
 
 ## 3. Test first
-When `plan-work` ran in step 2.3, its section 4 already wrote the tests and the code step by step: skip steps 3 and 4 and go to step 5. A plan that adds or changes an endpoint must put every applicable test of `new-endpoint` step 4 in that endpoint's own step, committed as its failing tests before its implementation (success, validation error, unauthenticated, wrong role, other tenant's resource, not found, conflict); `plan-work` section 4 checks this before it starts, and you confirm it before skipping.
+When `plan-work` ran in step 2.3, its section 4 already wrote the tests and the code step by step: skip steps 3 and 4 and go to step 5. A plan that adds or changes an endpoint must put every applicable test of `new-endpoint` step 4 in that endpoint's own step, committed with its tests before its implementation, those for added or changed behaviour failing (success, validation error, unauthenticated, wrong role, other tenant's resource, not found, conflict); `plan-work` section 4 checks this before it starts, and you confirm it before skipping.
 
 Follow the `tdd` skill: each acceptance criterion in the spec becomes at least one test that you watch fail. With a plan, write and commit the tests one step at a time as `plan-work` section 4 says, not all at once, so every step can end green.
 1. Domain rules → unit tests in `features/<feature>/domain/<feature>.test.ts` (frontend) or `domain/*.test.ts` (backend).
