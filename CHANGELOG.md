@@ -6,7 +6,7 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 ## [Unreleased]
 
 ### Fixed
-- `keel-check specs` no longer rejects an edit made after the code to a spec that already had acceptance criteria at the base: that spec came before the branch's code. A spec added on the branch, or one that had no criteria at the base, must still be committed before or with the first code change (DOC-3).
+- `keel-check specs` no longer rejects an edit made after the code to a spec that already had acceptance criteria at the base: that spec came before the branch's code. The base version is read at the merge base with `HEAD`, so a spec added later on the target branch does not count. A spec added on the branch, or one that had no criteria at the base, must still be committed before or with the first code change (DOC-3).
 
 ### Changed (breaking)
 - Renamed from 86k to Keel: the package is `@keel/ai-framework`, the commands are `keel` and `keel-check`, the ESLint rules are `keel/*`, the Claude Code marketplace and plugin are `keel` and `keel-guard`, the default design system is `keel-admin-ui`, the OpenAPI extension is `x-keel-idempotent`, the secret allow marker is `keel-allow-secret`, the Cursor rule file is `keel-framework.mdc` and the starter package is `keel-starter`. There are no aliases for the old names.
