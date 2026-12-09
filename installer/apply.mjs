@@ -1,6 +1,7 @@
 /**
  * Applies an installation plan and verifies an existing installation.
  */
+import fs from "node:fs";
 import path from "node:path";
 import { readText, sha256, writeText } from "./files.mjs";
 import { prepareManifest } from "./manifest.mjs";
@@ -79,6 +80,57 @@ function planWrite(entry, current, force, previousHash) {
 }
 
 /**
+ * True when a lock path names a file inside the project: relative, without `..`, and with its
+ * parent directory resolving (symbolic links followed) inside the project root.
+ * @param {string} projectRoot project root
+ * @param {string} file path from the lock
+ * @returns {boolean}
+ */
+export function isInsideProject(projectRoot, file) {
+  if (path.isAbsolute(file) || file.split(/[\\/]/).includes("..")) return false;
+  const parent = path.dirname(path.join(projectRoot, file));
+  if (!fs.existsSync(parent)) return true;
+  const root = fs.realpathSync(projectRoot);
+  const resolved = fs.realpathSync(parent);
+  return resolved === root || resolved.startsWith(root + path.sep);
+}
+
+/**
+ * Plans the removal of files an earlier framework version managed and the plan no longer contains
+ * (for example `.claude/skills/` once Claude Code takes the skills from the `keel` plugin). A file is
+ * removed only while it still matches the hash in the lock; a locally edited one is kept and reported.
+ * @param {Set<string>} planned managed and adapter paths of the current plan
+ * @param {Record<string, string>} previous managed hashes from the existing lock
+ * @param {string} projectRoot project root
+ * @returns {{ path: string, action: string, conflicts?: string[] }[]}
+ */
+export function staleEntries(planned, previous, projectRoot) {
+  return Object.entries(previous)
+    .filter(([file]) => !planned.has(file))
+    .flatMap(([file, hash]) => {
+      if (!isInsideProject(projectRoot, file)) return [{ path: file, action: "unchanged", conflicts: ["lock entry points outside the project: left untouched"] }];
+      const current = readText(path.join(projectRoot, file));
+      if (current === null) return [];
+      if (sha256(current) === hash) return [{ path: file, action: "removed" }];
+      return [{ path: file, action: "unchanged", conflicts: ["no longer part of the framework and edited locally: move what you need, then remove it"] }];
+    });
+}
+
+/**
+ * Deletes a file and the parent directories it leaves empty, up to the project root.
+ * @param {string} projectRoot project root
+ * @param {string} file path relative to the root
+ */
+function removeManaged(projectRoot, file) {
+  fs.rmSync(path.join(projectRoot, file), { force: true });
+  let dir = path.dirname(path.join(projectRoot, file));
+  while (dir.startsWith(projectRoot + path.sep) && fs.readdirSync(dir).length === 0) {
+    fs.rmdirSync(dir);
+    dir = path.dirname(dir);
+  }
+}
+
+/**
  * Applies the plan to the project and writes the lock file.
  * @param {object[]} plan entries from buildPlan
  * @param {{ projectRoot: string, force?: boolean, dryRun?: boolean, lock: Record<string, unknown>, previous?: Record<string, string>, shouldApply?: (entry: object) => boolean }} options
@@ -96,8 +148,11 @@ export function applyPlan(plan, { projectRoot, force = false, dryRun = false, lo
     log.push(report);
   }
   const managed = Object.fromEntries(plan.filter((entry) => ["managed", "adapter"].includes(entry.kind)).map((entry) => [entry.path, sha256(entry.content)]));
+  const stale = staleEntries(new Set(Object.keys(managed)), previous, projectRoot);
+  log.push(...stale);
   if (!dryRun) {
     for (const [file, content] of writes) writeText(file, content);
+    for (const entry of stale.filter((item) => item.action === "removed")) removeManaged(projectRoot, entry.path);
     writeText(path.join(projectRoot, LOCK_FILE), `${JSON.stringify({ ...lock, managed }, null, 2)}\n`);
   }
   return log;

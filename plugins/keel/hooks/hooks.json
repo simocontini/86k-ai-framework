@@ -1,0 +1,10 @@
+{
+  "description": "Keel: tell Claude at session start where the project is in the Keel workflow and which command comes next.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs\"", "timeout": 10 }]
+      }
+    ]
+  }
+}

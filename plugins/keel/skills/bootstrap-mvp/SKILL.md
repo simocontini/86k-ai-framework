@@ -1,0 +1,62 @@
+---
+name: bootstrap-mvp
+description: Start a new product (MVP) from the Keel starter. Asks the user what to build and which design system to use, runs `keel bootstrap`, verifies the gates and opens the first PR. Use on the first open of a project whose `.framework/project.json` is missing, or when the user asks to start a new MVP.
+---
+
+# Bootstrap an MVP
+
+Rules: `.framework/standards/core/06-documentation.md` (DOC-12), `.framework/methodology/workflow.en.md`.
+Run this skill once per product, before any feature work. Report each step to the user. A repository that already has product code and was not created from the starter is adopted with `adopt-keel` instead.
+
+Ground rules:
+- Work in the project root: the repository created from the starter, or the folder where the starter's files were copied (without its `.git`). Do not clone the starter into a subfolder and do not treat it as reference material.
+- Do not download the framework repository to copy components, tokens or docs. `pnpm install` fetches the framework and `keel bootstrap` installs the blueprints.
+- Ask steps 2 and 3 in this order and wait for each answer. The product name, summary and first feature always come from the user. Always ask the design system question, even when you have already seen the Keel Admin UI files: a default applies only after the user chooses it or says "use the defaults".
+
+## 1. Check the starting point
+1. Run `pnpm exec keel status`. If `.framework/project.json` already records a completed bootstrap, stop: the product is set up. Continue with the feature workflow in `AGENTS.md`.
+2. Confirm that dependencies install (`pnpm install`). If the framework package cannot be fetched, stop and report the install error: the framework is public over HTTPS, so check the network and the pinned tag or commit.
+3. If the folder is not a Git repository, run `git init -b main`. If the current branch is not `main` and no `main` exists, rename it (`git branch -m main`). If the repository has no commit yet (for example after `keel new` in an empty folder), commit the starter files on `main` as the baseline (`chore: start from Keel starter`): the Keel checks compare against it.
+
+## 2. Ask the product questions
+Ask in one message and wait for the answers:
+1. **Product**: its name and one sentence on what it does and for whom.
+2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description with the `write-spec` skill.
+
+## 3. Ask the design questions
+1. Ask this question on its own and wait for the answer. Do not assume A, and do not skip it because the starter ships the Keel Admin UI:
+   **Design system**: "Do you have a design system to load? A) No, use the Keel Admin UI default. B) Yes, I will provide it (tokens file, archive or shadcn preset)."
+2. With the default (A), ask in one message and wait for the answers:
+   - **Brand colour**: a hex value for `accent` (default `#2557D6`);
+   - **Logo**: an SVG file, or none (the wordmark is used);
+   - **AI assistant**: whether the product has one (yes/no);
+   - **Interface language**: Italian with "tu" (default), Italian with "lei", or English.
+3. With a custom design system (B), ask the user to add the files to the repository (for example `design/`), then ask the same brand, logo, assistant and language questions where the files do not answer them.
+
+Never invent answers, and never prefill the product name. When the user says "use the defaults", use the design defaults listed above and say so.
+
+## 4. Run the bootstrap
+Run one command with the answers. Quote values that contain spaces.
+
+```sh
+pnpm exec keel bootstrap --name "<product name>" --summary "<one sentence>" \
+  --design keel-admin-ui --accent "#2557D6" --assistant no --locale it-tu
+# custom design system:   --design custom --source design/
+# logo provided:          --logo design/logo.svg
+```
+
+The command installs the framework layout and the web app (`web-vite-shadcn`); with `keel-admin-ui` it also adds the design system components to `apps/web/src/shared/ui` and their reference to `docs/design-system`. It applies the brand colour and the interface language, approves the blueprint's dependencies, then writes `.framework/project.json`. Do not edit managed framework files to work around an error: fix the answers and run it again.
+
+## 5. Record
+1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
+2. Write the first feature's spec in `docs/features/<feature>.md` with the acceptance criteria from step 2, numbered (`write-spec` step 4).
+3. Add a `CHANGELOG.md` entry.
+
+## 6. Verify
+1. Run `pnpm install`, then commit everything on a branch, including the updated `pnpm-lock.yaml` (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`). Do this after step 5: the Keel checks compare `<base>...HEAD` and do not see uncommitted files.
+2. Run the commands in `AGENTS.md` step 6 as the `verify-done` skill describes: lint, typecheck, tests and `pnpm exec keel-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch and run the gates again, until they pass on the committed HEAD. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
+3. Fix causes with the `debug-systematically` skill. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
+
+## 7. Hand over
+1. Without an `origin`, ask the user to connect a GitHub repository. If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review.
+2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature, which writes its tests first with `tdd`; bugs go through `debug-systematically`. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.

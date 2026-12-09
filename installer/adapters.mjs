@@ -1,16 +1,16 @@
 /**
  * Adapter definitions: which files each AI tool needs so it reads the framework.
  * Sources (checked 2026-12-07): Codex, Cursor, Copilot and Replit discover skills in
- * `.agents/skills/`; Claude Code reads `CLAUDE.md` and `.claude/skills/`; Cursor reads
+ * `.agents/skills/`; Claude Code reads `CLAUDE.md` and gets the skills from the `keel` plugin
+ * (ADR-0010), so `.claude/skills/` is not written; Cursor reads
  * `.cursor/rules/*.mdc`; Copilot reads `.github/copilot-instructions.md`; Replit reads `replit.md`.
  * See docs/adr/0004-adapters-and-vendored-rules.md.
  */
 
 export const TOOLS = ["claude", "codex", "replit", "cursor", "copilot"];
 
-/** Skill directory per tool (several tools share `.agents/skills`). */
+/** Skill directory per tool (several tools share `.agents/skills`; Claude Code uses the `keel` plugin). */
 export const SKILL_DIRS = {
-  claude: ".claude/skills",
   codex: ".agents/skills",
   replit: ".agents/skills",
   cursor: ".agents/skills",
@@ -19,6 +19,7 @@ export const SKILL_DIRS = {
 
 export const MARKETPLACE_NAME = "keel";
 export const GUARD_PLUGIN = "keel-guard";
+export const KEEL_PLUGIN = "keel";
 export const FRAMEWORK_REPO = "simocontini/Keel";
 /** Replit pointer: Replit Agent scaffolds its own project unless told that this repository is the project. */
 export const REPLIT_POINTER = [
@@ -35,7 +36,7 @@ export const LEGACY_REPLIT_POINTER = "> Read `AGENTS.md` first: it is the projec
  * @returns {string[]}
  */
 export function skillDirsFor(tools) {
-  return [...new Set(tools.map((tool) => SKILL_DIRS[tool]))].sort();
+  return [...new Set(tools.map((tool) => SKILL_DIRS[tool]).filter(Boolean))].sort();
 }
 
 /**
@@ -70,12 +71,13 @@ export function instructionEntries(tools) {
 }
 
 /**
- * Claude Code project settings fragment enabling the guard plugin from the framework marketplace.
+ * Claude Code project settings fragment enabling the `keel` plugin (commands and skills) and the
+ * `keel-guard` hooks plugin from the framework marketplace.
  * @returns {{ extraKnownMarketplaces: object, enabledPlugins: object }}
  */
 export function claudeSettingsFragment() {
   return {
     extraKnownMarketplaces: { [MARKETPLACE_NAME]: { source: { source: "github", repo: FRAMEWORK_REPO } } },
-    enabledPlugins: { [`${GUARD_PLUGIN}@${MARKETPLACE_NAME}`]: true },
+    enabledPlugins: { [`${KEEL_PLUGIN}@${MARKETPLACE_NAME}`]: true, [`${GUARD_PLUGIN}@${MARKETPLACE_NAME}`]: true },
   };
 }

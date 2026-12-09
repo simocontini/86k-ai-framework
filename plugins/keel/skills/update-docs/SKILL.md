@@ -1,0 +1,21 @@
+---
+name: update-docs
+description: Update project documentation at the end of every task so the docs check passes and the docs stay true (feature pages, CHANGELOG, README, glossary, ADR status, lessons). Use before opening or updating any pull request that changes code.
+---
+
+# Update docs
+
+Rules: `.framework/standards/core/06-documentation.md`.
+
+1. List what changed: `git diff --name-only origin/main...HEAD`.
+2. For each user-visible change:
+   - `docs/features/<feature>.md`: behaviour, roles, rules, edge cases, API operations; remove what no longer exists;
+   - `CHANGELOG.md` under `## Unreleased` → Added / Changed / Fixed / Removed / Security, one line each, user language.
+3. New commands, env variables or setup steps → `README.md` (and `AGENTS.md` if agents need them; keep it ≤ 200 lines).
+4. New domain terms or non-English terms → `docs/glossary.md`.
+5. Decisions taken → ADR (`write-adr`); ADR implemented → update its status line.
+6. Something surprising learned (pitfall, root cause, tool behaviour) → `docs/lessons/<topic>.md` with the symptom, cause and rule; link it from the relevant doc.
+7. Bilingual guides (`*.en.md` / `*.it.md`): update both in the same commit.
+8. If truly nothing needs documenting (pure refactor, test-only, internal rename), add to the commit body:
+   `Docs-Impact: none - <reason of at least 10 characters>`.
+9. Run `pnpm exec keel-check docs --base origin/main`.

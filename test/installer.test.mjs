@@ -34,15 +34,55 @@ describe("keel init", () => {
     install(dir, {});
     for (const file of [
       "AGENTS.md", "CLAUDE.md", ".framework/lock.json", ".framework/standards/core/03-complexity.md",
-      ".framework/methodology/workflow.it.md", ".agents/skills/new-feature/SKILL.md", ".claude/skills/new-feature/SKILL.md",
-      ".agents/skills/tdd/SKILL.md", ".claude/skills/debug-systematically/SKILL.md", ".agents/skills/tdd/NOTICE.md",
+      ".framework/methodology/workflow.it.md", ".agents/skills/new-feature/SKILL.md",
+      ".agents/skills/tdd/SKILL.md", ".agents/skills/debug-systematically/SKILL.md", ".agents/skills/tdd/NOTICE.md",
       ".cursor/rules/keel-framework.mdc", ".github/copilot-instructions.md", "replit.md", ".github/workflows/ci.yml",
       "eslint.config.mjs", ".framework/config.json", "docs/glossary.md", "CHANGELOG.md",
     ]) assert.ok(fs.existsSync(path.join(dir, file)), file);
     assert.match(read(dir, "AGENTS.md"), /# AGENTS\.md — demo-app/);
     assert.match(read(dir, "AGENTS.md"), new RegExp(`v${FRAMEWORK_VERSION.replace(/\./g, "\\.")}`));
     assert.equal(read(dir, "CLAUDE.md").trim(), "@AGENTS.md");
+    assert.ok(!fs.existsSync(path.join(dir, ".claude/skills")), "Claude Code takes the skills from the keel plugin");
     assert.deepEqual(verify(dir), []);
+  });
+
+  it("never removes a stale lock entry outside the project, even when its hash matches", () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "keel-escape-"));
+    const outside = path.join(parent, "sibling.md");
+    fs.writeFileSync(outside, "keep me\n");
+    const dir = path.join(parent, "project");
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-app" }));
+    fs.mkdirSync(path.join(dir, "linked"));
+    fs.symlinkSync(parent, path.join(dir, "linked/up"));
+    install(dir, {});
+    const lock = readLock(dir);
+    for (const file of ["../sibling.md", outside, "linked/up/sibling.md"]) lock.managed[file] = sha256("keep me\n");
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    const log = install(dir, lock);
+    assert.equal(fs.readFileSync(outside, "utf8"), "keep me\n");
+    assert.ok(!log.some((item) => item.action === "removed"));
+    assert.equal(log.filter((item) => item.conflicts?.some((text) => text.includes("outside the project"))).length, 3);
+  });
+
+  it("removes the Claude skill copies of an older version on sync, keeping edited ones", () => {
+    const dir = createProject();
+    install(dir, {});
+    const lock = readLock(dir);
+    const legacy = { ".claude/skills/tdd/SKILL.md": "# tdd\n", ".claude/skills/tdd/NOTICE.md": "MIT\n", ".claude/skills/plan-work/SKILL.md": "# plan\n" };
+    for (const [file, content] of Object.entries(legacy)) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, file), content);
+      lock.managed[file] = sha256(content);
+    }
+    fs.writeFileSync(path.join(dir, ".claude/skills/plan-work/SKILL.md"), "# plan, edited\n");
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    const log = install(dir, lock);
+    assert.deepEqual(log.filter((item) => item.action === "removed").map((item) => item.path).sort(), [".claude/skills/tdd/NOTICE.md", ".claude/skills/tdd/SKILL.md"]);
+    assert.ok(!fs.existsSync(path.join(dir, ".claude/skills/tdd")), "empty skill folder removed");
+    assert.equal(read(dir, ".claude/skills/plan-work/SKILL.md"), "# plan, edited\n");
+    assert.ok(log.find((item) => item.path === ".claude/skills/plan-work/SKILL.md").conflicts.length > 0);
+    assert.ok(!Object.keys(readLock(dir).managed).some((file) => file.startsWith(".claude/skills/")));
   });
 
   it("points skills to the vendored rules", () => {
@@ -66,6 +106,7 @@ describe("keel init", () => {
     const settings = JSON.parse(read(dir, ".claude/settings.json"));
     assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });
     assert.equal(settings.enabledPlugins["keel-guard@keel"], true);
+    assert.equal(settings.enabledPlugins["keel@keel"], true);
     assert.equal(read(dir, "replit.md"), "# Existing replit notes\n");
     assert.equal(read(dir, ".github/copilot-instructions.md").trim(), "Read and follow [AGENTS.md](../AGENTS.md).");
     assert.ok(verify(dir).some((error) => error.includes("replit.md")));
@@ -179,6 +220,16 @@ describe("keel init", () => {
     assert.equal(status.status, 0, status.stderr);
     const skillWarnings = status.stderr.split("\n").filter((line) => line && !line.includes(".framework/project.json"));
     assert.deepEqual(skillWarnings, []);
+  });
+
+  it("finds external skills in Claude Code's own skill folder of a Claude-only project", () => {
+    const dir = createProject({
+      ".claude/skills/test-driven-development/SKILL.md": "# TDD\n",
+      ".claude/skills/systematic-debugging/SKILL.md": "# Debugging\n",
+    });
+    install(dir, { tools: ["claude"] });
+    const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
+    assert.doesNotMatch(status.stderr, /Optional Superpowers was not detected/);
   });
 
   it("reports stale managed files from an older framework version", () => {
