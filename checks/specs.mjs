@@ -1,11 +1,12 @@
 /**
  * Check `specs` (standards DOC-3 and TST-2): feature code ships after its spec. A change under
  * `features/<name>/` needs `docs/features/<name>.md` with testable acceptance criteria, and a spec
- * added on the branch must be committed no later than the first commit that touches the feature.
+ * added on the branch, or one that had no acceptance criteria at the base, must be committed no later
+ * than the first commit that touches the feature.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { changedFiles, commitMessages, git } from "./lib/git.mjs";
+import { changedFiles, commitMessages, git, showFile } from "./lib/git.mjs";
 import { matchesAny } from "./lib/glob.mjs";
 import { createResult } from "./result.mjs";
 
@@ -76,16 +77,30 @@ export function isSpecLate(commits, specFile, featureFiles) {
 }
 
 /**
+ * Tells whether the spec already had acceptance criteria at the merge base of `base` and HEAD, so it
+ * came before any branch code. The target branch's tip is not used: a spec added there later does not count.
+ * @param {string} base base ref
+ * @param {string} specFile spec path
+ * @param {string} cwd repository root
+ * @returns {boolean}
+ */
+function isValidAtBase(base, specFile, cwd) {
+  const original = showFile(git(["merge-base", base, "HEAD"], cwd), specFile, cwd);
+  return original !== null && countAcceptanceCriteria(original) > 0;
+}
+
+/**
  * Validates one feature: its spec exists, has acceptance criteria and was not written after the code.
- * @param {{ cwd: string, name: string, files: string[], specsDir: string, commits: string[][], changed: string[] }} context
+ * A spec that was already valid at the base may be edited later in the branch.
+ * @param {{ cwd: string, base: string, name: string, files: string[], specsDir: string, commits: string[][], changed: string[] }} context
  * @returns {string | null} error message
  */
-function checkFeature({ cwd, name, files, specsDir, commits, changed }) {
+function checkFeature({ cwd, base, name, files, specsDir, commits, changed }) {
   const specFile = `${specsDir}/${name}.md`;
   const absolute = path.join(cwd, specFile);
   if (!fs.existsSync(absolute)) return `Feature "${name}" changed (${files[0]}) without ${specFile}. Write the spec with acceptance criteria first (DOC-3).`;
   if (countAcceptanceCriteria(fs.readFileSync(absolute, "utf8")) === 0) return `${specFile} has no list item under an "Acceptance criteria" heading (TST-2).`;
-  if (changed.includes(specFile) && isSpecLate(commits, specFile, files)) return `${specFile} was committed after the first change to feature "${name}". Commit the spec before or with the code (DOC-3).`;
+  if (changed.includes(specFile) && isSpecLate(commits, specFile, files) && !isValidAtBase(base, specFile, cwd)) return `${specFile} was committed after the first change to feature "${name}". Commit the spec before or with the code (DOC-3).`;
   return null;
 }
 
@@ -104,7 +119,7 @@ export function checkSpecs({ cwd, base, config }) {
     .map((file) => `${file} has no list item under an "Acceptance criteria" heading (TST-2).`);
   const features = touchedFeatures(changed, config.specs);
   const commits = features.size > 0 ? commitFiles(base, cwd) : [];
-  const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, name, files, specsDir, commits, changed })).filter((error) => error !== null);
+  const featureErrors = [...features].map(([name, files]) => checkFeature({ cwd, base, name, files, specsDir, commits, changed })).filter((error) => error !== null);
   const waiver = featureErrors.length > 0 ? findSpecWaiver(commitMessages(base, cwd)) : null;
   const errors = new Set(specErrors);
   if (waiver !== null) result.notes.push(`Feature specs waived by commit trailer: ${waiver}`);
