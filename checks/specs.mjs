@@ -77,14 +77,15 @@ export function isSpecLate(commits, specFile, featureFiles) {
 }
 
 /**
- * Tells whether the spec already had acceptance criteria at the base, so it came before any branch code.
+ * Tells whether the spec already had acceptance criteria at the merge base of `base` and HEAD, so it
+ * came before any branch code. The target branch's tip is not used: a spec added there later does not count.
  * @param {string} base base ref
  * @param {string} specFile spec path
  * @param {string} cwd repository root
  * @returns {boolean}
  */
 function isValidAtBase(base, specFile, cwd) {
-  const original = showFile(base, specFile, cwd);
+  const original = showFile(git(["merge-base", base, "HEAD"], cwd), specFile, cwd);
   return original !== null && countAcceptanceCriteria(original) > 0;
 }
 
