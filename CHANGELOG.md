@@ -5,6 +5,9 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Fixed
+- `keel init` no longer changes an existing project's choices when it merges `package.json`: it does not add `"type": "module"` (which broke CommonJS `.js` files) or `"private": true` (which stopped a published package from publishing) to a manifest that leaves them out, and it does not add `eslint` or `typescript` to `devDependencies` when the project already declares them in `dependencies`, `optionalDependencies` or `peerDependencies`. Other missing fields are still filled in and differing values are still reported as conflicts.
+
 ### Changed (breaking)
 - Renamed from 86k to Keel: the package is `@keel/ai-framework`, the commands are `keel` and `keel-check`, the ESLint rules are `keel/*`, the Claude Code marketplace and plugin are `keel` and `keel-guard`, the default design system is `keel-admin-ui`, the OpenAPI extension is `x-keel-idempotent`, the secret allow marker is `keel-allow-secret`, the Cursor rule file is `keel-framework.mdc` and the starter package is `keel-starter`. There are no aliases for the old names.
   Migration for an existing project: point the dependency at `"@keel/ai-framework": "git+https://github.com/simocontini/Keel.git#<commit>"` and update its approval entry; replace `86k` with `keel` in `package.json` scripts, CI workflows, `eslint.config.mjs` imports and rule names, and `eslint-disable` comments; set `"designSystem": "keel-admin-ui"` in `.framework/project.json` if it was `86k-admin-ui`; rename `x-86k-idempotent` in OpenAPI files and run `pnpm exec keel codegen`; then run `pnpm exec keel sync` and delete `.cursor/rules/86k-framework.mdc` and the `86k-guard@86k` entry in `.claude/settings.json` if they remain.
