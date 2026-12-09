@@ -1,6 +1,6 @@
 # 0004 — Installer with vendored rules, shared skill directories and a Claude guard plugin
 
-**Status:** Accepted · **Date:** 2026-12-07 · **Deciders:** @simocontini · **Implements:** ADR-0001
+**Status:** Accepted, point 3 on skills superseded by [ADR-0010](0010-claude-code-plugin.md) · **Date:** 2026-12-07 · **Deciders:** @simocontini · **Implements:** ADR-0001
 
 ## Context
 ADR-0001 chose `AGENTS.md` + Agent Skills with thin adapters. To make that real, each tool needs files in

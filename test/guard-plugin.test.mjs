@@ -76,10 +76,11 @@ describe("guard plugin wiring", () => {
     const marketplace = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin/marketplace.json"), "utf8"));
     const plugin = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-    assert.equal(marketplace.plugins[0].source, "./plugins/keel-guard");
-    assert.equal(plugin.name, marketplace.plugins[0].name);
+    const entry = marketplace.plugins.find((item) => item.name === "keel-guard");
+    assert.equal(entry.source, "./plugins/keel-guard");
+    assert.equal(plugin.name, entry.name);
     assert.equal(plugin.version, pkg.version);
-    assert.equal(marketplace.plugins[0].version, pkg.version);
+    assert.equal(entry.version, pkg.version);
     const hooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks/hooks.json"), "utf8")).hooks;
     const commands = Object.values(hooks).flat().flatMap((group) => group.hooks.map((hook) => hook.command));
     for (const command of commands) {

@@ -30,7 +30,7 @@
 This repository publishes standards, procedure skills, lint rules, checks, the installer and platform adapters. Use the same feature workflow for framework changes and record API steps as inapplicable when the change has no API contract.
 
 - Rule changes update the rule, its automated enforcement where practicable, tests, and CHANGELOG. Every new MUST needs a gate or explicit human review with a reason. (DOC-2, DOC-4)
-- Keep stable rule IDs and config and CLI interfaces. Breaking changes require a major version and migration notes. Keep the package, marketplace and plugin versions aligned; use `claude plugin validate .` for marketplace changes.
+- Keep stable rule IDs and config and CLI interfaces. Breaking changes require a major version and migration notes. Keep the package, marketplace and plugin versions aligned; use `claude plugin validate .` for marketplace changes. After changing `skills/`, run `pnpm run sync:plugin-skills` to refresh the copy in the `keel` plugin (ADR-0010).
 - Follow the code limits, exported JSDoc and filename rules. Never commit real secrets in tests. New dependencies need approval and a matching entry in `.framework/approved-dependencies.json`; update existing ones one at a time (`update-dependency` skill). (CPX-1, CMT-1, NAM-1, SEC-A4, DEP-1)
 - Use the [standards index](standards/README.md) and [development workflow](docs/methodology/workflow.en.md). Keep both versions of user guides aligned. (DOC-8)
 

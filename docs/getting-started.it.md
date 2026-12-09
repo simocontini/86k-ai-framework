@@ -2,6 +2,14 @@
 
 ## 0. Avviare un nuovo prodotto dalla starter
 
+Con Claude Code la strada più breve è il plugin `keel`: apri Claude Code in una
+cartella vuota, esegui `/plugin marketplace add simocontini/Keel` e
+`/plugin install keel@keel`, poi `/keel-new` seguito da cosa vuoi costruire.
+Il comando controlla Node.js, pnpm e Git, esegue `keel new` e la skill
+`bootstrap-mvp` descritta sotto. `/keel-feature`, `/keel-fix`, `/keel-done` e
+`/keel-help` guidano poi ogni modifica (vedi la [sezione 3](#3-plugin-per-claude-code)).
+Il resto di questa sezione vale per ogni agente.
+
 Per un nuovo prodotto (MVP) non installare il framework a mano e non
 sviluppare in questa repository. Su GitHub apri la repository
 `Keel-starter`, scegli **Use this template**, dai alla nuova repository il
@@ -103,7 +111,7 @@ pnpm exec keel init --dry-run                         # mostra cosa cambierebbe
 | `AGENTS.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | del progetto: creati una volta, poi sono vostri |
 | `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | del progetto, solo con i controlli attivi |
 | `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | gestiti: copia delle regole |
-| `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | gestiti: skill |
+| `.agents/skills/*` (Codex, Cursor, Copilot, Replit) | gestiti: skill. Claude Code le prende dal plugin `keel`; `keel sync` rimuove le copie `.claude/skills/*` delle versioni precedenti che non sono state modificate |
 | `CLAUDE.md`, `replit.md`, `.cursor/rules/keel-framework.mdc`, `.github/copilot-instructions.md` | adattatori con il solo rimando, per gli strumenti selezionati |
 | `.claude/settings.json` (chiavi unite), prima riga di `replit.md` | adattatori |
 | `.framework/lock.json` | versione, strumenti e hash dei file gestiti |
@@ -112,13 +120,19 @@ Codex legge direttamente `AGENTS.md` alla radice. Gli adattatori degli altri str
 
 Compila la sezione del progetto in `AGENTS.md` e indica il tuo team in `CODEOWNERS`. La [mappa delle cartelle](../standards/profiles/ts-fullstack/structure.md) elenca le directory che `keel init` crea con un README di una riga. L'installer integra gli script di qualità in un `package.json` esistente, segnala i conflitti e conserva i valori del progetto. Non aggiunge `type` o `private` a un manifest che non li ha, così un pacchetto CommonJS o pubblicato resta com'è, e non aggiunge una dipendenza che il manifest dichiara già in un'altra sezione. Configura gli script per test, API e migrazioni in base al runtime scelto. `keel status` segnala le cartelle mancanti come errori e i livelli inattesi come avvisi.
 
-## 3. Plugin di controllo per Claude Code
-`keel init --tools claude` abilita in `.claude/settings.json` il plugin `keel-guard` del marketplace `keel`.
-Dopo aver accettato la fiducia nella cartella, ogni persona lo installa una volta:
+## 3. Plugin per Claude Code
+`keel init --tools claude` abilita in `.claude/settings.json` i plugin `keel` e `keel-guard` del marketplace `keel`,
+e Claude Code propone di installarli dopo che hai accettato la fiducia nella cartella. Per installarli a mano:
 ```
-claude plugin install keel-guard@keel --scope project
+claude plugin marketplace add simocontini/Keel
+claude plugin install keel@keel --scope project
 ```
-Hook: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
+Il plugin `keel` ([ADR-0010](adr/0010-claude-code-plugin.md)) porta le skill di Keel in Claude Code, quindi
+l'installer non le copia più in `.claude/skills/`, e cinque comandi che Claude esegue solo quando li scrivi:
+`/keel-new`, `/keel-feature`, `/keel-fix`, `/keel-done` e `/keel-help`. A inizio sessione dice a Claude a che punto
+del flusso è la cartella e quale comando serve. Dipende da `keel-guard`, che si installa insieme.
+
+Hook di `keel-guard`: lint di ogni file modificato (gli errori tornano a Claude); blocco di `eslint-disable`/`@ts-ignore`, test
 saltati, `--no-verify`, push dello schema, `curl | sh`, scritture su `.env`/chiavi e sui file gestiti; richiesta di
 conferma prima di aggiungere dipendenze, di un force push e di modifiche alla configurazione dei controlli.
 Gli altri strumenti si appoggiano ai controlli della CI.

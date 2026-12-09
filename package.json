@@ -38,7 +38,8 @@
   "scripts": {
     "lint": "eslint .",
     "test": "node --test --test-reporter=spec \"test/**/*.test.mjs\" \"examples/**/*.test.ts\"",
-    "check": "node bin/keel-check.mjs ci-policy && node bin/keel-check.mjs secrets --all"
+    "check": "node bin/keel-check.mjs ci-policy && node bin/keel-check.mjs secrets --all",
+    "sync:plugin-skills": "node .github/scripts/sync-plugin-skills.mjs"
   },
   "dependencies": {
     "ajv": "^8.20.0",

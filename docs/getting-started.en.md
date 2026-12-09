@@ -2,6 +2,14 @@
 
 ## 0. Start a new product from the starter
 
+With Claude Code the shortest path is the `keel` plugin: open Claude Code in an
+empty folder, run `/plugin marketplace add simocontini/Keel` and
+`/plugin install keel@keel`, then `/keel-new` followed by what you want to build.
+The command checks Node.js, pnpm and Git, runs `keel new` and the `bootstrap-mvp`
+skill below. `/keel-feature`, `/keel-fix`, `/keel-done` and `/keel-help` then guide
+every change (see [section 3](#3-claude-code-plugins)). The rest of this section
+works with every agent.
+
 For a new product (MVP), do not install the framework by hand and do not build
 in this repository. On GitHub open the `Keel-starter` repository,
 choose **Use this template**, name the new repository after the product, and
@@ -101,7 +109,7 @@ pnpm exec keel init --dry-run                         # show what would change
 | `AGENTS.md`, `CHANGELOG.md`, `docs/glossary.md`, `.github/pull_request_template.md` | owned: created once, then yours |
 | `eslint.config.mjs`, `.framework/config.json`, `approved-dependencies.json`, `action-pins.json`, `.github/workflows/ci.yml`, `.github/CODEOWNERS` | owned, only with gates |
 | `.framework/standards/`, `.framework/methodology/`, `.framework/templates/adr/` | managed: vendored rules |
-| `.agents/skills/*` (Codex, Cursor, Copilot, Replit), `.claude/skills/*` (Claude Code) | managed: skills |
+| `.agents/skills/*` (Codex, Cursor, Copilot, Replit) | managed: skills. Claude Code takes them from the `keel` plugin; `keel sync` removes the `.claude/skills/*` copies of earlier versions that were not edited |
 | `CLAUDE.md`, `replit.md`, `.cursor/rules/keel-framework.mdc`, `.github/copilot-instructions.md` | reference-only adapters for selected tools |
 | `.claude/settings.json` (keys merged), first line of `replit.md` | adapters |
 | `.framework/lock.json` | version, tools and hashes of managed files |
@@ -110,13 +118,19 @@ Codex loads the root `AGENTS.md` directly. The other tool adapters direct agents
 
 Fill in the project section in `AGENTS.md` and set your team in `CODEOWNERS`. The [directory map](../standards/profiles/ts-fullstack/structure.md) lists the profile folders created by `keel init` with one-line READMEs. The installer merges the quality scripts into an existing `package.json`, reports conflicts and keeps the existing values. It does not add `type` or `private` to a manifest that leaves them out, so a CommonJS or published package stays as it is, and it does not add a dependency that the manifest already declares in another section. Configure your test, API and migration scripts for the chosen runtime. `keel status` reports missing folders as errors and unexpected layers as warnings.
 
-## 3. Claude Code guard plugin
-`keel init --tools claude` enables the `keel-guard` plugin from the `keel` marketplace in `.claude/settings.json`.
-After trusting the folder each contributor installs it once:
+## 3. Claude Code plugins
+`keel init --tools claude` enables the `keel` and `keel-guard` plugins from the `keel` marketplace in
+`.claude/settings.json`, and Claude Code offers to install them after you trust the folder. To install them by hand:
 ```
-claude plugin install keel-guard@keel --scope project
+claude plugin marketplace add simocontini/Keel
+claude plugin install keel@keel --scope project
 ```
-Hooks: lint every edited file (errors go back to Claude), deny `eslint-disable`/`@ts-ignore`, skipped tests,
+The `keel` plugin ([ADR-0010](adr/0010-claude-code-plugin.md)) carries the Keel skills for Claude Code, so the
+installer no longer copies them to `.claude/skills/`, and five commands that Claude runs only when you type them:
+`/keel-new`, `/keel-feature`, `/keel-fix`, `/keel-done` and `/keel-help`. At session start it tells Claude where the
+folder is in the workflow and which command fits next. It depends on `keel-guard`, which installs with it.
+
+`keel-guard` hooks: lint every edited file (errors go back to Claude), deny `eslint-disable`/`@ts-ignore`, skipped tests,
 `--no-verify`, schema push, `curl | sh`, writes to `.env`/keys and to managed files; ask before adding dependencies,
 force pushes and edits to gate configuration. Other tools rely on the CI gates.
 

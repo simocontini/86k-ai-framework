@@ -10,6 +10,34 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 
 🇬🇧 [English version](README.md)
 
+## Inizia qui
+
+**Con Claude Code** (consigliato se è la prima volta):
+
+1. Crea una cartella vuota per il tuo prodotto e apri Claude Code al suo interno.
+2. Installa il plugin Keel:
+   ```
+   /plugin marketplace add simocontini/Keel
+   /plugin install keel@keel
+   ```
+3. Scrivi `/keel-new` seguito da cosa vuoi costruire, per esempio `/keel-new una dashboard admin per il mio negozio`.
+   Claude controlla gli strumenti, crea il progetto, ti fa qualche domanda e apre la prima pull request.
+
+Poi, per ogni modifica:
+
+| Comando | Quando |
+|---|---|
+| `/keel-feature <idea>` | una nuova funzione: spec, test prima, codice |
+| `/keel-fix <problema>` | un errore o un controllo che fallisce |
+| `/keel-done` | esegue tutti i controlli, rivede e apre la pull request |
+| `/keel-help` | ti dice a che punto è il progetto e cosa fare dopo |
+
+Se un altro plugin usa già uno di questi nomi, scrivilo con il prefisso del plugin, per esempio `/keel:keel-new`.
+In un progetto che ha già del codice, `/keel-new` propone di aggiungere Keel senza riscrivere il tuo codice.
+
+**Con un altro agente** (Codex, Cursor, Replit Agent): parti dal template `Keel-starter`, vedi la
+[guida introduttiva](docs/getting-started.it.md). **Per integrare Keel a mano**: [Avvio rapido](#avvio-rapido).
+
 ## Principi
 1. **Una fonte di verità per tutti gli strumenti** — `AGENTS.md` + Agent Skills, adattatori minimi per strumento ([ADR-0001](docs/adr/0001-cross-tool-open-standards.md)).
 2. **Prima i controlli** — ogni MUST ha un controllo, e i controlli bloccano ([ADR-0002](docs/adr/0002-enforcement-first-blocking-gates.md)).
@@ -27,7 +55,7 @@ runtime e costruisce il proprio starter. I blueprint opzionali forniscono strume
 | Controlli | `eslint/`, `checks/`, `bin/` | Preset ESLint (complessità, dimensioni, nomi, confini fra livelli, JSDoc) e controlli `keel-check` (adapters, api, ci-policy, dependencies, docs, eslint-disables, project, rule-ids, secrets, specs, tests) |
 | Template | `templates/` | Workflow CI, template PR, CODEOWNERS, template ADR, configurazione `.framework/` |
 | Installer | `installer/`, `bin/keel.mjs` | `keel init/sync/status`: copia delle regole, skill e adattatori per Claude Code, Codex, Replit, Cursor, Copilot ([ADR-0004](docs/adr/0004-adapters-and-vendored-rules.md)) |
-| Plugin Claude | `.claude-plugin/`, `plugins/keel-guard/` | Marketplace `keel` con il plugin di hook `keel-guard` |
+| Plugin Claude | `.claude-plugin/`, `plugins/keel/`, `plugins/keel-guard/` | Marketplace `keel`: il plugin `keel` (comandi, skill, suggerimento a inizio sessione) e il plugin di hook `keel-guard` ([ADR-0010](docs/adr/0010-claude-code-plugin.md)) |
 | Blueprint | `blueprints/` | Strumenti opzionali: `devcontainer`, `ci-contract-db`, `iac-adr` ([ADR-0005](docs/adr/0005-blueprints-and-optional-iac.md)) |
 
 Le regole (`standards/`), le skill e gli ADR sono in inglese; guide e metodologia in inglese e italiano.
@@ -48,11 +76,7 @@ pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
 
-Plugin di controllo per Claude Code:
-```
-/plugin marketplace add simocontini/Keel
-/plugin install keel-guard@keel
-```
+In Claude Code installa il plugin `keel` come in [Inizia qui](#inizia-qui): abilita anche gli hook di `keel-guard`.
 
 ```js
 // eslint.config.mjs
@@ -65,7 +89,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.2** — installer `keel init/sync/status`; adattatori per Claude Code, Codex, Replit, Cursor, Copilot; marketplace Claude con il plugin di hook `keel-guard`; controllo `adapters`.
 - **v0.3** — blueprint: devcontainer/docker-compose con Postgres, template di progetto `ts-fullstack-skeleton`, IaC opzionale tramite ADR; workflow CI per contratto e migrazioni; standard INF.
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
-- **Prossimi passi** — ESLint 10 e report di `keel sync` guidato dal changelog.
+- **v0.5 (in corso)** — plugin `keel` per Claude Code con i comandi `/keel-*` e le skill di Keel, per chi usa il framework per la prima volta.
+- **Prossimi passi** — server MCP, template Replit, ESLint 10 e report di `keel sync` guidato dal changelog.
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).
 
