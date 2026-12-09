@@ -30,7 +30,7 @@ Work from the inside out, one layer at a time: domain → service → HTTP (afte
 
 ## 3. Verify red (mandatory)
 Run only that test with its package's runner, for example `pnpm --filter <app> exec vitest run <file> -t "<name>"`. It must **fail**, not error, and fail because the behaviour is missing:
-- passes at once → it tests existing behaviour; fix the test;
+- passes at once → it tests existing behaviour; fix the test, unless it deliberately covers behaviour the change keeps (for example an existing role check that a changed endpoint must still enforce): then name that in the commit and keep it as coverage;
 - errors (import, typo, setup) → fix the error and run again until it fails for the right reason.
 
 ## 4. Green: the smallest code that passes
@@ -43,12 +43,12 @@ Remove duplication, improve names, extract helpers, keep complexity ≤ 15 (`ref
 Next criterion, next failing test. Commit the failing tests before the code that makes them pass, `test(<feature>): …` then `feat(<feature>): …` or `fix(<area>): …`: the commit order is the TST-2 evidence. In the PR, map each acceptance criterion to its tests.
 
 ## Red flags: stop and start over
-"Too simple to test", "I'll add tests after", "I already tested it by hand", "keep this code as a reference", "deleting it wastes time", "it's the spirit, not the ritual", a test that passed at once, a failure you cannot explain. Tests written after the code pass at once and prove nothing. Weakening, skipping or deleting a test to get green is forbidden (TST-7).
+"Too simple to test", "I'll add tests after", "I already tested it by hand", "keep this code as a reference", "deleting it wastes time", "it's the spirit, not the ritual", a test for new or changed behaviour that passed at once, a failure you cannot explain. Tests written after the code pass at once and prove nothing. Weakening, skipping or deleting a test to get green is forbidden (TST-7).
 
 ## Done when
 Confirm with `verify-done` before saying so:
 - [ ] Every acceptance criterion in the spec has a test, and every new exported function is covered.
-- [ ] You watched each test fail for the expected reason before implementing.
+- [ ] You watched each test for new or changed behaviour fail for the expected reason before implementing.
 - [ ] The full suite passes with clean output (no unexpected warnings or errors).
 - [ ] Edge cases and error paths in the spec's rules are tested.
 

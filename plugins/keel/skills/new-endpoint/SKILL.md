@@ -13,7 +13,7 @@ Rules: `.framework/standards/core/10-api-contracts.md`, `07-security.md`, profil
    - request schema with formats, `maxLength`, `maxItems`, required fields;
    - success response with the operation's own payload schema when it has a body, or an empty `204` when it has none;
    - error responses 400/401/403/404/409/422 as applicable, all using the common problem response (API-4);
-   - one example per response; pagination for lists;
+   - one example per response with a body (an empty `204` has none); pagination for lists;
    - money in minor units, dates `YYYY-MM-DD`.
    Breaking change? Keep existing consumers compatible or introduce a new API version (API-5) and say so in the PR.
 3. **Regenerate**: `pnpm run codegen`. Never edit generated files. Commit contract + generated code together.

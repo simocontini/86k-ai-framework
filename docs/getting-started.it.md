@@ -152,9 +152,9 @@ pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y
 pnpm exec keel sync        # riscrive i file gestiti; quelli del progetto restano intatti
 pnpm exec keel status
 ```
-In Claude Code aggiorna poi i plugin al tag fissato e riavvia Claude Code:
+Poi, in un terminale (non nel prompt di Claude Code), aggiorna i plugin al tag fissato:
 `claude plugin marketplace update keel`, poi `claude plugin update keel@keel` e
-`claude plugin update keel-guard@keel`.
+`claude plugin update keel-guard@keel`. Riavvia Claude Code, oppure esegui `/reload-plugins`.
 Leggi il `CHANGELOG.md` del framework prima di aggiornare. Il pacchetto installato
 fornisce le nuove versioni del preset ESLint e dei controlli. `keel sync` aggiorna
 regole, skill e adattatori gestiti. Aggiorna al nuovo tag la specifica del framework in
