@@ -80,6 +80,22 @@ function planWrite(entry, current, force, previousHash) {
 }
 
 /**
+ * True when a lock path names a file inside the project: relative, without `..`, and with its
+ * parent directory resolving (symbolic links followed) inside the project root.
+ * @param {string} projectRoot project root
+ * @param {string} file path from the lock
+ * @returns {boolean}
+ */
+export function isInsideProject(projectRoot, file) {
+  if (path.isAbsolute(file) || file.split(/[\\/]/).includes("..")) return false;
+  const parent = path.dirname(path.join(projectRoot, file));
+  if (!fs.existsSync(parent)) return true;
+  const root = fs.realpathSync(projectRoot);
+  const resolved = fs.realpathSync(parent);
+  return resolved === root || resolved.startsWith(root + path.sep);
+}
+
+/**
  * Plans the removal of files an earlier framework version managed and the plan no longer contains
  * (for example `.claude/skills/` once Claude Code takes the skills from the `keel` plugin). A file is
  * removed only while it still matches the hash in the lock; a locally edited one is kept and reported.
@@ -92,6 +108,7 @@ export function staleEntries(planned, previous, projectRoot) {
   return Object.entries(previous)
     .filter(([file]) => !planned.has(file))
     .flatMap(([file, hash]) => {
+      if (!isInsideProject(projectRoot, file)) return [{ path: file, action: "unchanged", conflicts: ["lock entry points outside the project: left untouched"] }];
       const current = readText(path.join(projectRoot, file));
       if (current === null) return [];
       if (sha256(current) === hash) return [{ path: file, action: "removed" }];

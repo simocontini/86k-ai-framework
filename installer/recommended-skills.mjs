@@ -4,7 +4,7 @@ import path from "node:path";
 import { readJson } from "../checks/lib/config.mjs";
 import { SKILL_DIRS } from "./adapters.mjs";
 
-const NATIVE_SKILL_DIRS = { cursor: ".cursor/skills", copilot: ".github/skills" };
+const NATIVE_SKILL_DIRS = { claude: ".claude/skills", cursor: ".cursor/skills", copilot: ".github/skills" };
 const SPEC_KIT = [".specify/init-options.json", ".specify/memory/constitution.md"];
 
 function hasFile(root, file) {

@@ -8,8 +8,11 @@ disable-model-invocation: true
 
 The user may be new to software development. Reply in the user's language. Never say the work is done before the checks below pass, and never skip, weaken or disable a check to make it pass.
 
-1. Run `git status` and `git log --oneline main..HEAD`. If you are on `main`, or there is nothing to deliver, say so and stop. Commit pending changes that belong to this work.
-2. Follow the `verify-done` skill: run lint, typecheck, tests and `pnpm exec keel-check all --base origin/main` fresh (`--base main` when `origin/main` does not exist), and map each acceptance criterion in the spec to a passing test. When a check fails, follow `debug-systematically` to find its cause, fix it with a commit and run the checks again.
+1. Find the target branch: `baseRef` in `.framework/config.json` (default `origin/main`); below it is called `<base>`. Run `git status` and `git log --oneline <base>..HEAD`.
+   - On the target branch with uncommitted changes: show them, propose a branch name `feat/<name>` or `fix/<name>`, and with the user's approval run `git switch -c <name>` (the changes move with it), then continue. Do not discard anything.
+   - Nothing to deliver: say so and stop.
+   Commit pending changes that belong to this work.
+2. Follow the `verify-done` skill: run lint, typecheck, tests and `pnpm exec keel-check all` fresh (it uses `baseRef`; when that remote ref does not exist yet, pass `--base` with the local branch name), and map each acceptance criterion in the spec to a passing test. When a check fails, follow `debug-systematically` to find its cause, fix it with a commit and run the checks again.
 3. Follow the `review-change` skill on the diff; for a class M or L change it calls `security-review`. Fix the findings with commits.
 4. Follow the `update-docs` skill.
 5. Run the checks of step 2 once more if anything changed since they passed.

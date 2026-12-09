@@ -46,6 +46,25 @@ describe("keel init", () => {
     assert.deepEqual(verify(dir), []);
   });
 
+  it("never removes a stale lock entry outside the project, even when its hash matches", () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "keel-escape-"));
+    const outside = path.join(parent, "sibling.md");
+    fs.writeFileSync(outside, "keep me\n");
+    const dir = path.join(parent, "project");
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "demo-app" }));
+    fs.mkdirSync(path.join(dir, "linked"));
+    fs.symlinkSync(parent, path.join(dir, "linked/up"));
+    install(dir, {});
+    const lock = readLock(dir);
+    for (const file of ["../sibling.md", outside, "linked/up/sibling.md"]) lock.managed[file] = sha256("keep me\n");
+    fs.writeFileSync(path.join(dir, ".framework/lock.json"), JSON.stringify(lock));
+    const log = install(dir, lock);
+    assert.equal(fs.readFileSync(outside, "utf8"), "keep me\n");
+    assert.ok(!log.some((item) => item.action === "removed"));
+    assert.equal(log.filter((item) => item.conflicts?.some((text) => text.includes("outside the project"))).length, 3);
+  });
+
   it("removes the Claude skill copies of an older version on sync, keeping edited ones", () => {
     const dir = createProject();
     install(dir, {});
@@ -201,6 +220,16 @@ describe("keel init", () => {
     assert.equal(status.status, 0, status.stderr);
     const skillWarnings = status.stderr.split("\n").filter((line) => line && !line.includes(".framework/project.json"));
     assert.deepEqual(skillWarnings, []);
+  });
+
+  it("finds external skills in Claude Code's own skill folder of a Claude-only project", () => {
+    const dir = createProject({
+      ".claude/skills/test-driven-development/SKILL.md": "# TDD\n",
+      ".claude/skills/systematic-debugging/SKILL.md": "# Debugging\n",
+    });
+    install(dir, { tools: ["claude"] });
+    const status = spawnSync(process.execPath, [BIN, "status"], { cwd: dir, encoding: "utf8" });
+    assert.doesNotMatch(status.stderr, /Optional Superpowers was not detected/);
   });
 
   it("reports stale managed files from an older framework version", () => {
