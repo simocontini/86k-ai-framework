@@ -70,6 +70,20 @@ describe("keel init", () => {
     assert.ok(verify(dir).some((error) => error.includes("replit.md")));
   });
 
+  it("keeps an existing project's module mode, publish status and dependency sections", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "legacy-lib", dependencies: { eslint: "^8.57.0" }, peerDependencies: { typescript: "^5.0.0" } }));
+    install(dir, {});
+    const manifest = JSON.parse(read(dir, "package.json"));
+    assert.equal(Object.hasOwn(manifest, "type"), false);
+    assert.equal(Object.hasOwn(manifest, "private"), false);
+    assert.deepEqual(manifest.dependencies, { eslint: "^8.57.0" });
+    assert.equal(Object.hasOwn(manifest.devDependencies, "eslint"), false);
+    assert.equal(Object.hasOwn(manifest.devDependencies, "typescript"), false);
+    assert.ok(Object.hasOwn(manifest.devDependencies, "@keel/ai-framework"));
+    assert.equal(manifest.scripts.lint, "eslint .");
+  });
+
   it("skips gate files with --no-gates", () => {
     const dir = createProject();
     install(dir, { gates: false, tools: ["claude"] });
