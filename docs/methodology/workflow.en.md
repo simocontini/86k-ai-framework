@@ -9,7 +9,7 @@ Start with the eight-step feature procedure in the project’s root `AGENTS.md`.
 
 | Class | Examples | Mandatory states |
 |---|---|---|
-| **S — small** | typo, copy change, config value, dependency patch bump, pure rename inside one module | 0, 4, 5, 7 (+ 6 if user-visible) |
+| **S — small** | typo, copy change, config value, dependency patch bump, pure rename inside one module | 0, 4, 5, 7 (+ 6 if user-visible; + 2 when it touches feature code without a valid spec) |
 | **M — feature / fix** | new screen, new endpoint, bug fix, behaviour change | all states 0–9 (2 only if the contract or a spec changes) |
 | **L — structural** | new module or service, schema change, new dependency, security/auth change, new infrastructure, deviation from a MUST | all states + ADR in state 2 + design review before state 4 |
 
@@ -56,9 +56,12 @@ When in doubt, pick the higher class. The class is written in the PR template.
   `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
-- States 0–2 use `write-spec` when the task needs a feature spec (class M and
-  L; a class S change has none, unless it touches feature code that has no
-  spec yet: `keel-check specs` then needs one before or with the first code change) and, for longer features, `plan-work`
+- States 0–2 use `write-spec` when the task needs a feature spec (class M,
+  and class L work on a feature; a dependency, infrastructure or other class L
+  change with no feature behind it needs none and says why in the PR; a class S
+  change needs one only when it touches feature code whose spec is missing or
+  has no acceptance criteria: `keel-check specs` then needs a valid spec before
+  or with the first code change) and, for longer features, `plan-work`
   for the plan in the spec's Plan section. State 5 uses `verify-done`, which
   maps every acceptance criterion to fresh evidence, and `review-change`
   reviews the diff before the PR.

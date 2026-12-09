@@ -9,7 +9,7 @@ Segui gli otto passi di `AGENTS.md` alla radice del progetto. Scrivi i criteri d
 
 | Classe | Esempi | Stati obbligatori |
 |---|---|---|
-| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente) |
+| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente; + 2 quando tocca il codice di una funzionalità senza una spec valida) |
 | **M — funzionalità / correzione** | nuova schermata, nuovo endpoint, correzione di un bug, cambio di comportamento | tutti gli stati 0–9 (il 2 solo se cambiano contratto o specifica) |
 | **L — strutturale** | nuovo modulo o servizio, modifica dello schema, nuova dipendenza, sicurezza/autenticazione, nuova infrastruttura, deroga a un MUST | tutti gli stati + ADR nello stato 2 + revisione del design prima dello stato 4 |
 
@@ -57,9 +57,12 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
 - Gli stati 0–2 usano `write-spec` quando il lavoro richiede una spec
-  (classi M e L; una modifica di classe S non ne ha, salvo quando tocca il
-  codice di una funzionalità ancora senza spec: `keel-check specs` la richiede
-  prima della prima modifica al codice o insieme a essa) e, per le funzionalità più
+  (classe M, e lavoro di classe L su una funzionalità; una dipendenza,
+  un'infrastruttura o un'altra modifica di classe L senza una funzionalità
+  dietro non ne ha bisogno e lo spiega nella PR; una modifica di classe S ne ha
+  bisogno solo quando tocca il codice di una funzionalità la cui spec manca o
+  non ha criteri di accettazione: `keel-check specs` richiede allora una spec
+  valida prima della prima modifica al codice o insieme a essa) e, per le funzionalità più
   lunghe, `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
   usa `verify-done`, che collega ogni criterio di accettazione a una prova
   aggiornata, e `review-change` rilegge il diff prima della PR.

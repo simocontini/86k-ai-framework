@@ -18,5 +18,7 @@ Rules: `standards/core/07-security.md`. Output a table: finding, rule ID, file:l
 3. Secrets: `pnpm exec keel-check secrets --base <base>`.
 4. Dependencies: `pnpm exec keel-check dependencies --base <base> --verify-registry`; run the package manager audit.
 5. CI changes: `pnpm exec keel-check ci-policy`.
+
+A project on npm or Yarn runs these commands with `npx` or `yarn` instead of `pnpm exec`, and its own audit (`npm audit`, `yarn audit` or `yarn npm audit --all --recursive`).
 6. Tests: confirm unauthorized/other-tenant tests exist for each new operation (TST-4).
 7. Report findings; fix high severity before review. Never mark a finding as accepted yourself: accepted risk needs an ADR approved by a human.
