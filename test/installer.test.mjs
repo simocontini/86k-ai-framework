@@ -8,6 +8,7 @@ import { checkAdapters, DEFAULT_CONFIG } from "../checks/index.mjs";
 import { FRAMEWORK_VERSION, install, readLock, verify } from "../installer/index.mjs";
 import { sha256 } from "../installer/files.mjs";
 import { rewriteFrameworkPaths } from "../installer/plan.mjs";
+import { prepareManifest } from "../installer/manifest.mjs";
 
 /**
  * Creates an empty project directory with a package.json.
@@ -68,6 +69,26 @@ describe("keel init", () => {
     assert.equal(read(dir, "replit.md"), "# Existing replit notes\n");
     assert.equal(read(dir, ".github/copilot-instructions.md").trim(), "Read and follow [AGENTS.md](../AGENTS.md).");
     assert.ok(verify(dir).some((error) => error.includes("replit.md")));
+  });
+
+  it("keeps an existing project's module mode, publish status and dependency sections", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "legacy-lib", dependencies: { eslint: "^8.57.0" }, peerDependencies: { typescript: "^5.0.0" } }));
+    install(dir, {});
+    const manifest = JSON.parse(read(dir, "package.json"));
+    assert.equal(Object.hasOwn(manifest, "type"), false);
+    assert.equal(Object.hasOwn(manifest, "private"), false);
+    assert.deepEqual(manifest.dependencies, { eslint: "^8.57.0" });
+    assert.equal(Object.hasOwn(manifest.devDependencies, "eslint"), false);
+    assert.equal(Object.hasOwn(manifest.devDependencies, "typescript"), false);
+    assert.ok(Object.hasOwn(manifest.devDependencies, "@keel/ai-framework"));
+    assert.equal(manifest.scripts.lint, "eslint .");
+  });
+
+  it("still reports a differing version of a dependency the project also declares in another section", () => {
+    const source = JSON.stringify({ devDependencies: { eslint: "^8.57.0" }, peerDependencies: { eslint: ">=8" } });
+    const template = JSON.stringify({ devDependencies: { eslint: "^9.39.5" } });
+    assert.deepEqual(prepareManifest(source, template).conflicts, ["devDependencies.eslint"]);
   });
 
   it("skips gate files with --no-gates", () => {

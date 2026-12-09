@@ -123,7 +123,7 @@ describe("blueprints", () => {
     const merged = JSON.parse(fs.readFileSync(root, "utf8"));
     assert.equal(merged.name, existing.name);
     assert.equal(merged.packageManager, existing.packageManager);
-    assert.equal(merged.type, "module");
+    assert.equal(Object.hasOwn(merged, "type"), false);
     assert.equal(merged.scripts.lint, existing.scripts.lint);
     assert.equal(merged.scripts.preview, existing.scripts.preview);
     assert.match(merged.scripts.typecheck, /tsc/);
