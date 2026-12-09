@@ -9,7 +9,7 @@ Start with the eight-step feature procedure in the project’s root `AGENTS.md`.
 
 | Class | Examples | Mandatory states |
 |---|---|---|
-| **S — small** | typo, copy change, config value, dependency patch bump, pure rename inside one module | 0, 4, 5, 7 (+ 6 if user-visible) |
+| **S — small** | typo, copy change, config value, dependency patch bump, pure rename inside one module | 0, 4, 5, 7 (+ 6 if user-visible; + 2 when it touches feature code without a valid spec) |
 | **M — feature / fix** | new screen, new endpoint, bug fix, behaviour change | all states 0–9 (2 only if the contract or a spec changes) |
 | **L — structural** | new module or service, schema change, new dependency, security/auth change, new infrastructure, deviation from a MUST | all states + ADR in state 2 + design review before state 4 |
 
@@ -50,10 +50,24 @@ When in doubt, pick the higher class. The class is written in the PR template.
 ## 4. How agents use this workflow
 
 - The skills in `skills/` implement states 1–6 for the common tasks
-  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
-  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
+  (`write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`,
+  `tdd`, `debug-systematically`, `verify-done`, `review-change`,
+  `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`,
+  `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - An agent reports the current state at each step ("State 3 — tests written,
   4 failing as expected") so the human can stop it early.
+- States 0–2 use `write-spec` when the task creates or changes a feature spec:
+  class M work that changes the contract or a spec, class L work on a feature,
+  and a class S change to feature code whose spec is missing or has no
+  acceptance criteria. A dependency, infrastructure or other class L change
+  with no feature behind it needs no spec and says why in the PR. Whatever the
+  class, `keel-check specs` rejects a changed spec with no acceptance criteria,
+  and a spec committed after the first change to its feature's code in the
+  branch: edit the spec before or with that code, never after. For longer
+  features, states 0–2 also use `plan-work`
+  for the plan in the spec's Plan section. State 5 uses `verify-done`, which
+  maps every acceptance criterion to fresh evidence, and `review-change`
+  reviews the diff before the PR.
 - State 3 follows the `tdd` skill: each acceptance criterion in the spec in
   `docs/features/` becomes at least one test that is watched failing. The spec
   stays the only source: no separate plan or test list.

@@ -30,7 +30,7 @@ State it: "The cause is X because Y." Test it with the smallest change, one vari
 1. **Write the failing test first** with the `tdd` skill: it reproduces the bug at the lowest layer that shows it, is named after the correct behaviour, and fails for the bug's reason. Commit it: `test(<area>): reproduce <bug>`.
 2. **Update the spec** when the expected behaviour was missing or wrong in `docs/features/<feature>.md`: add or fix the acceptance criterion or rule there. No separate bug document.
 3. **Fix the root cause once.** No unrelated improvements or refactoring in the same commit: `fix(<area>): <what was wrong>`.
-4. **Verify**: the new test passes, then the full suite and the gate that failed (lint, typecheck, `keel-check all`).
+4. **Verify** with `verify-done`: the new test passes, then the full suite and the gate that failed (lint, typecheck, `keel-check all`).
 
 A failure with no product behaviour behind it (a lint error, a stale generated file, a CI configuration mistake) closes with the failing gate passing again. If its cause was a code defect, that defect still gets a regression test.
 

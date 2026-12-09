@@ -5,6 +5,19 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- Six workflow skills that all work on the one feature spec in `docs/features/<feature>.md`:
+  - `write-spec` turns a vague request into the spec with numbered, testable acceptance criteria, asking one targeted question at a time (adapted from Superpowers `brainstorming`, MIT; question ideas from Spec Kit `/clarify`);
+  - `plan-work` writes small, ordered steps linked to the criteria in the spec's new `## Plan` section, never in a separate file (adapted from Superpowers `writing-plans`, MIT);
+  - `verify-done` runs the gates fresh and maps every criterion to a passing test before any "done" claim (adapted from Superpowers `verification-before-completion`, MIT);
+  - `review-change` reviews the diff against the spec and the core standards before the PR, calling `security-review` for class M and L changes;
+  - `adopt-keel` installs Keel in an existing codebase, maps its architecture into `docs/architecture.md` and `AGENTS.md`, sets the dependency baseline and lists the gaps without rewriting code (ideas from BMad Method `document-project`, MIT);
+  - `update-dependency` upgrades one package at a time with the changelog read, the approval entry updated and the checks run between updates (DEP-1, DEP-5).
+  `AGENTS.md`, the existing skills, the workflow and getting started guides and the TST and DEP standards call them, and the skill test checks every caller. Adapted skills carry the upstream licence in `NOTICE.md`.
+
+### Changed
+- The spec template numbers the acceptance criteria, so plans and tests can refer to them, and adds an optional `## Plan` section.
+
 ### Changed (breaking)
 - Renamed from 86k to Keel: the package is `@keel/ai-framework`, the commands are `keel` and `keel-check`, the ESLint rules are `keel/*`, the Claude Code marketplace and plugin are `keel` and `keel-guard`, the default design system is `keel-admin-ui`, the OpenAPI extension is `x-keel-idempotent`, the secret allow marker is `keel-allow-secret`, the Cursor rule file is `keel-framework.mdc` and the starter package is `keel-starter`. There are no aliases for the old names.
   Migration for an existing project: point the dependency at `"@keel/ai-framework": "git+https://github.com/simocontini/Keel.git#<commit>"` and update its approval entry; replace `86k` with `keel` in `package.json` scripts, CI workflows, `eslint.config.mjs` imports and rule names, and `eslint-disable` comments; set `"designSystem": "keel-admin-ui"` in `.framework/project.json` if it was `86k-admin-ui`; rename `x-86k-idempotent` in OpenAPI files and run `pnpm exec keel codegen`; then run `pnpm exec keel sync` and delete `.cursor/rules/86k-framework.mdc` and the `86k-guard@86k` entry in `.claude/settings.json` if they remain.

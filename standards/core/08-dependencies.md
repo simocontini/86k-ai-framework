@@ -9,6 +9,8 @@
 | DEP-5 | Major upgrades are separate PRs with the changelog read and the full suite green. | review |
 | DEP-6 | Dependencies from git URLs, tarballs or local paths need an ADR. | review |
 
+The `update-dependency` skill applies DEP-1, DEP-4 and DEP-5 to upgrades: one package per commit, changelog read, approval entry updated and the full checks run between updates.
+
 ### Approval entry
 
 ```json
