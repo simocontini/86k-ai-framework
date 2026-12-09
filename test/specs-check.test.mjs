@@ -61,6 +61,15 @@ describe("specs check", () => {
     assert.deepEqual(checkSpecs({ cwd: vague.dir, base: vague.base, config }).errors, ["docs/features/invites.md has no list item under an \"Acceptance criteria\" heading (TST-2)."]);
   });
 
+  it("accepts an edit after the code to a valid spec that already exists at the base", () => {
+    const repo = createRepo({ "docs/features/invites.md": SPEC });
+    repo.write(CODE);
+    repo.commit("feat: invites");
+    repo.write({ "docs/features/invites.md": `${SPEC}- Given a member, when they open invites, then they see none.\n` });
+    repo.commit("docs: refine invites spec");
+    assert.deepEqual(checkSpecs({ cwd: repo.dir, base: repo.base, config }).errors, []);
+  });
+
   it("skips the template and accepts a waiver with a reason for feature code", () => {
     const repo = createRepo();
     repo.write({ "docs/features/_template.md": "# Template\n", ...CODE });
