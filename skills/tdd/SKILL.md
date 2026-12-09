@@ -18,6 +18,7 @@ If you watched no test fail, you do not know that the test checks the right thin
 2. Each acceptance criterion ("Given … when … then …") becomes at least one test. A criterion you cannot turn into a test is vague: rewrite it in the spec first and tell the user.
 3. A behaviour you need that no criterion or rule covers goes into the spec ("Acceptance criteria" or "Rules and edge cases") before its test.
 4. For a bug fix, the input is the reproduction from `debug-systematically`, not a criterion.
+5. When the spec has a `## Plan` with real steps (from `plan-work`), follow them in order and tick each one when its tests pass. Ignore a leftover template placeholder.
 
 Work from the inside out, one layer at a time: domain → service → HTTP (after the contract and `keel codegen`) → UI. Never write tests for generated code.
 
@@ -45,6 +46,7 @@ Next criterion, next failing test. Commit the failing tests before the code that
 "Too simple to test", "I'll add tests after", "I already tested it by hand", "keep this code as a reference", "deleting it wastes time", "it's the spirit, not the ritual", a test that passed at once, a failure you cannot explain. Tests written after the code pass at once and prove nothing. Weakening, skipping or deleting a test to get green is forbidden (TST-7).
 
 ## Done when
+Confirm with `verify-done` before saying so:
 - [ ] Every acceptance criterion in the spec has a test, and every new exported function is covered.
 - [ ] You watched each test fail for the expected reason before implementing.
 - [ ] The full suite passes with clean output (no unexpected warnings or errors).

@@ -5,6 +5,19 @@ All notable changes to this framework. Format: Keep a Changelog; versioning: Sem
 
 ## [Unreleased]
 
+### Added
+- Six workflow skills that all work on the one feature spec in `docs/features/<feature>.md`:
+  - `write-spec` turns a vague request into the spec with numbered, testable acceptance criteria, asking one targeted question at a time (adapted from Superpowers `brainstorming`, MIT; question ideas from Spec Kit `/clarify`);
+  - `plan-work` writes small, ordered steps linked to the criteria in the spec's new `## Plan` section, never in a separate file (adapted from Superpowers `writing-plans`, MIT);
+  - `verify-done` runs the gates fresh and maps every criterion to a passing test before any "done" claim (adapted from Superpowers `verification-before-completion`, MIT);
+  - `review-change` reviews the diff against the spec and the core standards before the PR, calling `security-review` for class M and L changes;
+  - `adopt-keel` installs Keel in an existing codebase, maps its architecture into `docs/architecture.md` and `AGENTS.md`, sets the dependency baseline and lists the gaps without rewriting code (ideas from BMad Method `document-project`, MIT);
+  - `update-dependency` upgrades one package at a time with the changelog read, the approval entry updated and the checks run between updates (DEP-1, DEP-5).
+  `AGENTS.md`, the existing skills, the workflow and getting started guides and the TST and DEP standards call them, and the skill test checks every caller. Adapted skills carry the upstream licence in `NOTICE.md`.
+
+### Changed
+- The spec template numbers the acceptance criteria, so plans and tests can refer to them, and adds an optional `## Plan` section.
+
 ### Fixed
 - `keel-check specs` no longer rejects an edit made after the code to a spec that already had acceptance criteria at the base: that spec came before the branch's code. The base version is read at the merge base with `HEAD`, so a spec added later on the target branch does not count. A spec added on the branch, or one that had no criteria at the base, must still be committed before or with the first code change (DOC-3).
 

@@ -6,7 +6,7 @@ description: Start a new product (MVP) from the Keel starter. Asks the user what
 # Bootstrap an MVP
 
 Rules: `standards/core/06-documentation.md` (DOC-12), `docs/methodology/workflow.en.md`.
-Run this skill once per product, before any feature work. Report each step to the user.
+Run this skill once per product, before any feature work. Report each step to the user. A repository that already has product code and was not created from the starter is adopted with `adopt-keel` instead.
 
 Ground rules:
 - Work in the project root: the repository created from the starter, or the folder where the starter's files were copied (without its `.git`). Do not clone the starter into a subfolder and do not treat it as reference material.
@@ -21,7 +21,7 @@ Ground rules:
 ## 2. Ask the product questions
 Ask in one message and wait for the answers:
 1. **Product**: its name and one sentence on what it does and for whom.
-2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description.
+2. **First feature**: what the user should be able to do first, as 2–5 testable acceptance criteria. Offer to draft them from a rough description with the `write-spec` skill.
 
 ## 3. Ask the design questions
 1. Ask this question on its own and wait for the answer. Do not assume A, and do not skip it because the starter ships the Keel Admin UI:
@@ -49,12 +49,12 @@ The command installs the framework layout and the web app (`web-vite-shadcn`); w
 
 ## 5. Record
 1. Fill the "Project details" section of `AGENTS.md` with the product sentence and the first feature.
-2. Write the first feature's spec in `docs/features/<feature>.md` with the acceptance criteria from step 2.
+2. Write the first feature's spec in `docs/features/<feature>.md` with the acceptance criteria from step 2, numbered (`write-spec` step 4).
 3. Add a `CHANGELOG.md` entry.
 
 ## 6. Verify
 1. Run `pnpm install`, then commit everything on a branch, including the updated `pnpm-lock.yaml` (`git switch -c chore/bootstrap`, then `chore: bootstrap <product>`). Do this after step 5: the Keel checks compare `<base>...HEAD` and do not see uncommitted files.
-2. Run the commands in `AGENTS.md` step 6: lint, typecheck, tests and `pnpm exec keel-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch and run the gates again, until they pass on the committed HEAD. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
+2. Run the commands in `AGENTS.md` step 6 as the `verify-done` skill describes: lint, typecheck, tests and `pnpm exec keel-check all --base origin/main` (`--base main` when `git rev-parse --verify origin/main` fails). Commit any fixes on the same branch and run the gates again, until they pass on the committed HEAD. Run `pnpm run build` and, when the user can see it, `pnpm run dev` to show the web app.
 3. Fix causes with the `debug-systematically` skill. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over

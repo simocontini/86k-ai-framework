@@ -9,7 +9,7 @@ Segui gli otto passi di `AGENTS.md` alla radice del progetto. Scrivi i criteri d
 
 | Classe | Esempi | Stati obbligatori |
 |---|---|---|
-| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente) |
+| **S — piccolo** | refuso, testo, valore di configurazione, patch di una dipendenza, rinomina interna a un modulo | 0, 4, 5, 7 (+ 6 se visibile all'utente; + 2 quando tocca il codice di una funzionalità senza una spec valida) |
 | **M — funzionalità / correzione** | nuova schermata, nuovo endpoint, correzione di un bug, cambio di comportamento | tutti gli stati 0–9 (il 2 solo se cambiano contratto o specifica) |
 | **L — strutturale** | nuovo modulo o servizio, modifica dello schema, nuova dipendenza, sicurezza/autenticazione, nuova infrastruttura, deroga a un MUST | tutti gli stati + ADR nello stato 2 + revisione del design prima dello stato 4 |
 
@@ -50,10 +50,25 @@ Nel dubbio si sceglie la classe più alta. La classe si indica nel template dell
 ## 4. Come lo usano gli agenti
 
 - Le skill in `skills/` implementano gli stati 1–6 per i compiti ricorrenti
-  (`new-feature`, `new-endpoint`, `new-migration`, `tdd`, `debug-systematically`,
-  `refactor-complexity`, `update-docs`, `security-review`, `write-adr`).
+  (`write-spec`, `plan-work`, `new-feature`, `new-endpoint`, `new-migration`,
+  `tdd`, `debug-systematically`, `verify-done`, `review-change`,
+  `refactor-complexity`, `update-dependency`, `update-docs`, `security-review`,
+  `write-adr`, `adopt-keel`, `bootstrap-mvp`).
 - L'agente dichiara lo stato corrente a ogni passo ("Stato 3 — test scritti,
   4 falliscono come previsto"), così la persona può fermarlo in tempo.
+- Gli stati 0–2 usano `write-spec` quando il lavoro crea o modifica la spec di
+  una funzionalità: lavoro di classe M che cambia il contratto o una spec,
+  lavoro di classe L su una funzionalità e una modifica di classe S al codice di
+  una funzionalità la cui spec manca o non ha criteri di accettazione. Una
+  dipendenza, un'infrastruttura o un'altra modifica di classe L senza una
+  funzionalità dietro non richiede una spec e lo spiega nella PR. In ogni
+  classe, `keel-check specs` rifiuta una spec modificata senza criteri di
+  accettazione e una spec committata dopo la prima modifica al codice della sua
+  funzionalità nel branch: la spec si modifica prima di quel codice o insieme a
+  esso, mai dopo. Per le funzionalità più lunghe, gli stati 0–2 usano anche
+  `plan-work` per il piano nella sezione Plan della spec. Lo stato 5
+  usa `verify-done`, che collega ogni criterio di accettazione a una prova
+  aggiornata, e `review-change` rilegge il diff prima della PR.
 - Lo stato 3 segue la skill `tdd`: ogni criterio di accettazione della spec in
   `docs/features/` diventa almeno un test che si vede fallire. La spec resta
   l'unica fonte: nessun piano o elenco di test separato.
