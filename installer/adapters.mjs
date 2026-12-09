@@ -72,12 +72,14 @@ export function instructionEntries(tools) {
 
 /**
  * Claude Code project settings fragment enabling the `keel` plugin (commands and skills) and the
- * `keel-guard` hooks plugin from the framework marketplace.
+ * `keel-guard` hooks plugin from the framework marketplace, pinned to the release tag of the
+ * installed framework so that the plugin skills match the vendored rules (ADR-0010).
+ * @param {string} version installed framework version
  * @returns {{ extraKnownMarketplaces: object, enabledPlugins: object }}
  */
-export function claudeSettingsFragment() {
+export function claudeSettingsFragment(version) {
   return {
-    extraKnownMarketplaces: { [MARKETPLACE_NAME]: { source: { source: "github", repo: FRAMEWORK_REPO } } },
+    extraKnownMarketplaces: { [MARKETPLACE_NAME]: { source: { source: "github", repo: FRAMEWORK_REPO, ref: `v${version}` } } },
     enabledPlugins: { [`${KEEL_PLUGIN}@${MARKETPLACE_NAME}`]: true, [`${GUARD_PLUGIN}@${MARKETPLACE_NAME}`]: true },
   };
 }

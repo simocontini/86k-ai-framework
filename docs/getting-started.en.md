@@ -78,7 +78,7 @@ fetches it over HTTPS with no SSH key, deploy key or CI secret. Install the
 framework with ESLint 9 and TypeScript 5.9 from the project root.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 To try an unreleased revision, pin the same URL to the full commit SHA of a

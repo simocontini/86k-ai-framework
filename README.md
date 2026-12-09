@@ -65,11 +65,11 @@ The default [TypeScript profile layout](standards/profiles/ts-fullstack/structur
 ## Quick start
 
 The framework repository is public: install it over HTTPS from a release tag, with no SSH key
-or deploy key. To try an unreleased revision, replace `v0.4.0` in the command with the full
+or deploy key. To try an unreleased revision, replace `v0.5.0` in the command with the full
 commit SHA. See the [installation guide](docs/getting-started.en.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -86,8 +86,8 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.1** — standards, methodology, skills, ESLint preset, `keel-check`, templates.
 - **v0.2** — `keel init/sync/status` installer; adapters for Claude Code, Codex, Replit, Cursor, Copilot; Claude marketplace with the `keel-guard` hooks plugin; `adapters` gate.
 - **v0.3** — blueprints: devcontainer/docker-compose with Postgres, `ts-fullstack-skeleton` project template, optional IaC through ADR; contract/migration CI workflow; INF standard.
-- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.4.0.en.md)
-- **v0.5 (in progress)** — `keel` Claude Code plugin with the `/keel-*` commands and the Keel skills, for users new to the framework.
+- **v0.4** — notes reference feature, removable blueprint files, and installation into existing projects. [Release notes](docs/releases/v0.5.0.en.md)
+- **v0.5** — `keel` Claude Code plugin with the `/keel-*` commands and the Keel skills, for users new to the framework; workflow skills for spec, plan, verification, review, adoption and dependency updates. [Release notes](docs/releases/v0.5.0.en.md)
 - **Next** — MCP server, Replit template, ESLint 10 and a changelog-driven `keel sync` report.
 
 For a hands-on import and agent session, use the [Replit workflow checklist](docs/replit-rehearsal.en.md). To check a coding agent on a new product, use the [MVP rehearsal](docs/mvp-rehearsal.en.md).

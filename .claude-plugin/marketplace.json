@@ -8,13 +8,13 @@
       "source": "./plugins/keel",
       "description": "Start and build products the Keel way: /keel-new, /keel-feature, /keel-fix, /keel-done and /keel-help, the Keel skills (spec, plan, TDD, debugging, verification, review) and a session-start hint. Installs keel-guard too.",
       "category": "development",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     {
       "name": "keel-guard",
       "source": "./plugins/keel-guard",
       "description": "Hooks that enforce Keel framework rules while Claude Code works: lint every edited file, block rule bypasses, ask before new dependencies.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     }
   ]
 }
