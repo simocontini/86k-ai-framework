@@ -138,11 +138,12 @@ function blueprintEntries(frameworkRoot, blueprints, values) {
 /**
  * Tool-specific adapters.
  * @param {string[]} tools selected tools
+ * @param {string} version installed framework version
  * @returns {object[]}
  */
-function toolEntries(tools) {
+function toolEntries(tools, version) {
   const entries = instructionEntries(tools);
-  if (tools.includes("claude")) entries.push({ kind: "json", path: ".claude/settings.json", fragment: claudeSettingsFragment() });
+  if (tools.includes("claude")) entries.push({ kind: "json", path: ".claude/settings.json", fragment: claudeSettingsFragment(version) });
   return entries;
 }
 
@@ -168,5 +169,5 @@ export function buildPlan({ frameworkRoot, projectRoot, tools, profile, gates, b
   const projectName = PACKAGE_NAME.test(name) ? name : scope;
   const values = { PROJECT_NAME: projectName, PROJECT_SCOPE: scope, PROFILE: profile, FRAMEWORK_VERSION: version };
   const owned = [...blueprintEntries(frameworkRoot, blueprints, values), ...ownedEntries({ frameworkRoot, gates, values })];
-  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools)];
+  return [...layoutEntries(profile), ...owned, ...vendoredEntries(frameworkRoot), ...skillEntries(frameworkRoot, tools), ...toolEntries(tools, version)];
 }

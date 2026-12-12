@@ -67,11 +67,11 @@ La [struttura TypeScript](standards/profiles/ts-fullstack/structure.md) contiene
 ## Avvio rapido
 
 Il repository del framework è pubblico: installalo via HTTPS da un tag di rilascio, senza
-chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.4.0`
+chiavi SSH né deploy key. Per provare una revisione non rilasciata, sostituisci `v0.5.0`
 nel comando con lo SHA completo del commit. Vedi la [guida all'installazione](docs/getting-started.it.md).
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
 pnpm exec keel init
 pnpm exec keel-check all --base origin/main
 ```
@@ -89,7 +89,7 @@ export default createConfig({ typed: true, tsconfigRootDir: import.meta.dirname 
 - **v0.2** — installer `keel init/sync/status`; adattatori per Claude Code, Codex, Replit, Cursor, Copilot; marketplace Claude con il plugin di hook `keel-guard`; controllo `adapters`.
 - **v0.3** — blueprint: devcontainer/docker-compose con Postgres, template di progetto `ts-fullstack-skeleton`, IaC opzionale tramite ADR; workflow CI per contratto e migrazioni; standard INF.
 - **v0.4** — esempio delle note, file rimovibili nei blueprint e installazione in progetti esistenti. [Note di rilascio](docs/releases/v0.4.0.it.md)
-- **v0.5 (in corso)** — plugin `keel` per Claude Code con i comandi `/keel-*` e le skill di Keel, per chi usa il framework per la prima volta.
+- **v0.5** — plugin `keel` per Claude Code con i comandi `/keel-*` e le skill di Keel, per chi usa il framework per la prima volta; skill di flusso per spec, piano, verifica, review, adozione e aggiornamento delle dipendenze. [Note di rilascio](docs/releases/v0.5.0.it.md)
 - **Prossimi passi** — server MCP, template Replit, ESLint 10 e report di `keel sync` guidato dal changelog.
 
 Per provare importazione e sessione Agent, usa la [checklist per Replit](docs/replit-rehearsal.it.md). Per verificare un agente su un nuovo prodotto, usa la [prova di un nuovo MVP](docs/mvp-rehearsal.it.md).

@@ -78,7 +78,7 @@ fetches it over HTTPS with no SSH key, deploy key or CI secret. Install the
 framework with ESLint 9 and TypeScript 5.9 from the project root.
 
 ```sh
-pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.4.0" "eslint@^9.39.5" "typescript@~5.9.3"
+pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#v0.5.0" "eslint@^9.39.5" "typescript@~5.9.3"
 ```
 
 To try an unreleased revision, pin the same URL to the full commit SHA of a
@@ -149,6 +149,9 @@ pnpm add -D "@keel/ai-framework@git+https://github.com/simocontini/Keel.git#vX.Y
 pnpm exec keel sync        # rewrites managed files; owned files untouched
 pnpm exec keel status
 ```
+Then, in a terminal (not at the Claude Code prompt), refresh the plugins to the pinned tag:
+`claude plugin marketplace update keel`, then `claude plugin update keel@keel` and
+`claude plugin update keel-guard@keel` (before Claude Code 2.1.281, add `--scope` with the scope you installed it in: `user`, `project` or `local`). Restart Claude Code, or run `/reload-plugins` in it.
 Read the framework `CHANGELOG.md` before updating. The installed package supplies
 the new ESLint preset and checks. `keel sync` refreshes the managed rules, skills
 and tool adapters. Update the framework spec in `.framework/approved-dependencies.json`

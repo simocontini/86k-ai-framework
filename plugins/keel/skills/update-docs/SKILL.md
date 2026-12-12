@@ -7,7 +7,7 @@ description: Update project documentation at the end of every task so the docs c
 
 Rules: `.framework/standards/core/06-documentation.md`.
 
-1. List what changed: `git diff --name-only origin/main...HEAD`.
+1. Find the base: the pull request's target branch, else what `keel-check` resolves without `--base` (`FRAMEWORK_BASE_REF`, then `baseRef` in `.framework/config.json`, default `origin/main`); when that remote ref does not exist yet, use the local branch name. The base must be a commit other than `HEAD`: if it resolves to `HEAD` (for example work committed straight on local `main`), ask the user which commit to compare against. List what changed: `git diff --name-only <base>...HEAD`.
 2. For each user-visible change:
    - `docs/features/<feature>.md`: behaviour, roles, rules, edge cases, API operations; remove what no longer exists;
    - `CHANGELOG.md` under `## Unreleased` → Added / Changed / Fixed / Removed / Security, one line each, user language.
@@ -18,4 +18,4 @@ Rules: `.framework/standards/core/06-documentation.md`.
 7. Bilingual guides (`*.en.md` / `*.it.md`): update both in the same commit.
 8. If truly nothing needs documenting (pure refactor, test-only, internal rename), add to the commit body:
    `Docs-Impact: none - <reason of at least 10 characters>`.
-9. Run `pnpm exec keel-check docs --base origin/main`.
+9. Commit the documentation (or the `Docs-Impact` line) first: the check reads only committed changes. Then run `pnpm exec keel-check docs --base <base>` on that commit.

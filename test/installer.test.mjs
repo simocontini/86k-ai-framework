@@ -107,6 +107,7 @@ describe("keel init", () => {
     assert.deepEqual(settings.permissions, { allow: ["Bash(ls)"] });
     assert.equal(settings.enabledPlugins["keel-guard@keel"], true);
     assert.equal(settings.enabledPlugins["keel@keel"], true);
+    assert.equal(settings.extraKnownMarketplaces.keel.source.ref, `v${FRAMEWORK_VERSION}`, "marketplace pinned to the framework release");
     assert.equal(read(dir, "replit.md"), "# Existing replit notes\n");
     assert.equal(read(dir, ".github/copilot-instructions.md").trim(), "Read and follow [AGENTS.md](../AGENTS.md).");
     assert.ok(verify(dir).some((error) => error.includes("replit.md")));
