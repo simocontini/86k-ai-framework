@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { approveBlueprintDependencies } from "./approvals.mjs";
-import { applyBrand, applyLanguage } from "./brand.mjs";
+import { applyBrand, applyLanguage, applyProductName } from "./brand.mjs";
 import { readText } from "./files.mjs";
 import { BLUEPRINTS, FRAMEWORK_ROOT, FRAMEWORK_VERSION, install, readLock } from "./index.mjs";
 import { buildProjectSettings, PROJECT_FILE, readProjectSettings, validateProjectSettings, writeProjectSettings } from "./project.mjs";
@@ -66,8 +66,27 @@ function withoutPlaceholderTest(manifest) {
 }
 
 /**
- * Renames a project still named after the starter: package name and AGENTS.md title. Also drops
- * the starter's placeholder test script.
+ * Starts the product's own changelog: the starter's entries describe the template, not the product.
+ * @param {string} productName product name from the answers
+ * @returns {string} CHANGELOG.md text
+ */
+export function productChangelog(productName) {
+  return [
+    "# Changelog",
+    "",
+    "All notable changes to this project. Format: Keep a Changelog; versioning: SemVer.",
+    "",
+    "## [Unreleased]",
+    "",
+    "### Added",
+    `- ${productName} created from the Keel starter (framework v${FRAMEWORK_VERSION}).`,
+    "",
+  ].join("\n");
+}
+
+/**
+ * Renames a project still named after the starter: package name, AGENTS.md title and a fresh
+ * CHANGELOG.md. Also drops the starter's placeholder test script.
  * @param {string} projectRoot project root
  * @param {string} productName product name from the answers
  * @param {boolean} dryRun report without writing
@@ -77,7 +96,7 @@ function renameStarter(projectRoot, productName, dryRun) {
   const manifestFile = path.join(projectRoot, "package.json");
   const manifest = JSON.parse(readText(manifestFile) ?? "{}");
   if (manifest.name !== STARTER_NAME) return [];
-  const log = [{ path: "package.json", action: "updated" }];
+  const log = [{ path: "package.json", action: "updated" }, { path: "CHANGELOG.md", action: "updated" }];
   const agentsFile = path.join(projectRoot, "AGENTS.md");
   const agents = readText(agentsFile);
   const title = `# AGENTS.md — ${STARTER_NAME}\n`;
@@ -85,6 +104,7 @@ function renameStarter(projectRoot, productName, dryRun) {
   if (dryRun) return log;
   fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(productName) }, null, 2)}\n`);
   if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
+  fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(productName));
   return log;
 }
 
@@ -122,7 +142,11 @@ export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, 
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
   const date = now.toISOString().slice(0, 10);
   const approvals = approveBlueprintDependencies(projectRoot, { frameworkRoot: FRAMEWORK_ROOT, blueprints, version: FRAMEWORK_VERSION, date, dryRun });
-  const brand = [...applyBrand(projectRoot, settings.design.accent, dryRun), ...applyLanguage(projectRoot, settings.design.locale, dryRun)];
+  const brand = [
+    ...applyBrand(projectRoot, settings.design.accent, dryRun),
+    ...applyLanguage(projectRoot, settings.design.locale, dryRun),
+    ...applyProductName(projectRoot, settings.product.name, dryRun),
+  ];
   if (!dryRun) writeProjectSettings(projectRoot, settings);
   return { settings, log: [...renamed, ...log, ...approvals, ...brand, { path: PROJECT_FILE, action: answers.force ? "updated" : "created" }] };
 }

@@ -60,5 +60,8 @@ With `--design custom` the command only records where the design files are (`des
 3. Fix causes with the `debug-systematically` skill. Never disable a rule or skip a test. If a gate blocks and you cannot fix it, stop and report.
 
 ## 7. Hand over
-1. Without an `origin`, ask the user to connect a GitHub repository. If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review.
+1. Without an `origin`, the product needs a GitHub repository. Explain in one sentence that it keeps the code safe and is where changes are reviewed, then:
+   - if `gh auth status` succeeds, propose `gh repo create <package name> --private --source . --remote origin` with the name from `package.json`, and run it only after the user agrees;
+   - otherwise give the steps in plain words: sign in at https://github.com (or create a free account), open https://github.com/new, enter the name, choose Private, do not add a README, .gitignore or licence, create it, and paste the repository URL here; then run `git remote add origin <url>`.
+   If `origin/main` does not exist yet, push the baseline first (`git push -u origin main`). Then push the branch and open a PR against `main` for human review (with `gh pr create` when `gh` is signed in; otherwise give the user the compare link that `git push` prints). If the user prefers to stay local for now, stop here and say the work is committed on `chore/bootstrap` and can be pushed later.
 2. Tell the user what was set up and that the next step is the `new-feature` skill for the first feature, which writes its tests first with `tdd`; bugs go through `debug-systematically`. With `keel-admin-ui`, UI work starts from `docs/design-system/README.md` and the components in `apps/web/src/shared/ui`.
