@@ -120,6 +120,16 @@ describe("keel bootstrap", () => {
     assert.equal(toPackageName("  Ops & Billing!  "), "ops-billing");
   });
 
+  it("keeps the product changelog when a forced bootstrap runs again", () => {
+    const dir = createProject();
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true }));
+    const answers = { ...ANSWERS, name: "Keel starter" };
+    bootstrapProject(dir, answers, { now: NOW });
+    fs.appendFileSync(path.join(dir, "CHANGELOG.md"), "- Bookings feature.\n");
+    bootstrapProject(dir, { ...answers, force: true }, { now: NOW });
+    assert.match(fs.readFileSync(path.join(dir, "CHANGELOG.md"), "utf8"), /- Bookings feature\.\n/);
+  });
+
   it("replaces the starter's placeholder test script with the blueprint's", () => {
     const dir = createProject();
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: STARTER_NAME, private: true, scripts: { test: STARTER_TEST_SCRIPT } }));
