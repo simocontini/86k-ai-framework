@@ -85,18 +85,19 @@ export function productChangelog(productName) {
 }
 
 /**
- * Renames a project still named after the starter: package name, AGENTS.md title and a fresh
- * CHANGELOG.md. Also drops the starter's placeholder test script.
+ * Renames a project still named after the starter: package name, AGENTS.md title and, on the
+ * first bootstrap only, a fresh CHANGELOG.md. Also drops the starter's placeholder test script.
  * @param {string} projectRoot project root
  * @param {string} productName product name from the answers
- * @param {boolean} dryRun report without writing
+ * @param {{ dryRun: boolean, firstRun: boolean }} options report without writing; no earlier bootstrap
  * @returns {{ path: string, action: string }[]}
  */
-function renameStarter(projectRoot, productName, dryRun) {
+function renameStarter(projectRoot, productName, { dryRun, firstRun }) {
   const manifestFile = path.join(projectRoot, "package.json");
   const manifest = JSON.parse(readText(manifestFile) ?? "{}");
   if (manifest.name !== STARTER_NAME) return [];
-  const log = [{ path: "package.json", action: "updated" }, { path: "CHANGELOG.md", action: "updated" }];
+  const log = [{ path: "package.json", action: "updated" }];
+  if (firstRun) log.push({ path: "CHANGELOG.md", action: "updated" });
   const agentsFile = path.join(projectRoot, "AGENTS.md");
   const agents = readText(agentsFile);
   const title = `# AGENTS.md — ${STARTER_NAME}\n`;
@@ -104,7 +105,7 @@ function renameStarter(projectRoot, productName, dryRun) {
   if (dryRun) return log;
   fs.writeFileSync(manifestFile, `${JSON.stringify({ ...withoutPlaceholderTest(manifest), name: toPackageName(productName) }, null, 2)}\n`);
   if (agents?.startsWith(title)) fs.writeFileSync(agentsFile, `# AGENTS.md — ${productName}\n${agents.slice(title.length)}`);
-  fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(productName));
+  if (firstRun) fs.writeFileSync(path.join(projectRoot, "CHANGELOG.md"), productChangelog(productName));
   return log;
 }
 
@@ -131,13 +132,14 @@ function installForBootstrap(projectRoot, blueprints, { tools, dryRun }) {
  * @returns {{ settings: object, log: { path: string, action: string }[] }}
  */
 export function bootstrapProject(projectRoot, answers, { tools, dryRun = false, now = new Date() } = {}) {
-  if (!answers.force && isBootstrapped(readProjectSettings(projectRoot))) {
+  const firstRun = answers.force ? !fs.existsSync(path.join(projectRoot, PROJECT_FILE)) : !isBootstrapped(readProjectSettings(projectRoot));
+  if (!answers.force && !firstRun) {
     throw new Error(`${PROJECT_FILE} already records a completed bootstrap. Change it through a reviewed PR, or pass --force to replace it.`);
   }
   const settings = buildProjectSettings(answers, { version: FRAMEWORK_VERSION, now });
   const errors = validateProjectSettings(settings);
   if (errors.length > 0) throw new Error(`Invalid bootstrap answers:\n- ${errors.join("\n- ")}`);
-  const renamed = renameStarter(projectRoot, settings.product.name, dryRun);
+  const renamed = renameStarter(projectRoot, settings.product.name, { dryRun, firstRun });
   const blueprints = blueprintsForDesign(settings.design.system);
   const log = installForBootstrap(projectRoot, blueprints, { tools, dryRun });
   const date = now.toISOString().slice(0, 10);
